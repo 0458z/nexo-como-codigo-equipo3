@@ -1,0 +1,14 @@
+# Secretos: NUNCA al repositorio
+secrets/*
+!secrets/secretos.example.yml
+!secrets/README.md
+*.pem
+*.key
+*.tfstate
+*.tfstate.*
+.terraform/
+# Vagrant y bitácoras
+.vagrant/
+logs/
+tools/diag-host.txt
+*.retry

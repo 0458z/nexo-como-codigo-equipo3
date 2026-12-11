@@ -1,0 +1,234 @@
+---
+# Proveedor de identidad: Keycloak + PostgreSQL, federado con OpenLDAP.
+- name: Volumen persistente de la base de datos de Keycloak
+  community.docker.docker_volume:
+    name: nexo-keycloak-db
+
+- name: Base de datos de Keycloak (PostgreSQL)
+  community.docker.docker_container:
+    name: nexo-keycloak-db
+    image: "{{ keycloak_db_imagen }}"
+    restart_policy: unless-stopped
+    env:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: "{{ keycloak_db_password }}"
+    volumes: ["nexo-keycloak-db:/var/lib/postgresql/data"]
+    networks: [{ name: "{{ red_docker }}", aliases: [keycloak-db] }]
+    labels: { nexo.sede: xalapa, nexo.servicio: identidad-db }
+  no_log: true
+
+- name: Keycloak
+  community.docker.docker_container:
+    name: nexo-keycloak
+    image: "{{ keycloak_imagen }}"
+    restart_policy: unless-stopped
+    command: ["start"]
+    env:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: "{{ keycloak_db_password }}"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "{{ keycloak_admin_usuario }}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "{{ keycloak_admin_password }}"
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-Xms192m -Xmx512m"
+    ports: ["8080:8080", "127.0.0.1:9000:9000"]
+    networks: [{ name: "{{ red_docker }}", aliases: [keycloak] }]
+    labels: { nexo.sede: xalapa, nexo.servicio: identidad }
+  no_log: true
+
+- name: Esperar a que Keycloak esté listo
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9000/health/ready
+  register: kc_ready
+  until: kc_ready.status == 200
+  retries: 60
+  delay: 5
+
+- name: Configurar Keycloak (realm, federación LDAP y clientes)
+  tags: [keycloak_conf]
+  module_defaults:
+    group/community.general.keycloak:
+      auth_keycloak_url: "{{ keycloak_url_local }}"
+      auth_realm: master
+      auth_username: "{{ keycloak_admin_usuario }}"
+      auth_password: "{{ keycloak_admin_password }}"
+  block:
+    - name: Realm {{ keycloak_realm }}
+      community.general.keycloak_realm:
+        id: "{{ keycloak_realm }}"
+        realm: "{{ keycloak_realm }}"
+        display_name: "Grupo Sierra Verde Agroindustrial"
+        enabled: true
+        ssl_required: none
+        internationalization_enabled: true
+        supported_locales: [es, en]
+        default_locale: es
+        login_with_email_allowed: true
+        registration_allowed: false
+        brute_force_protected: true
+
+    - name: Federación de usuarios con OpenLDAP (solo lectura)
+      community.general.keycloak_user_federation:
+        realm: "{{ keycloak_realm }}"
+        name: ldap-sierraverde
+        provider_id: ldap
+        provider_type: org.keycloak.storage.UserStorageProvider
+        config:
+          enabled: true
+          priority: 0
+          vendor: other
+          editMode: READ_ONLY
+          importEnabled: true
+          syncRegistrations: false
+          connectionUrl: ldap://openldap:389
+          authType: simple
+          bindDn: "{{ ldap_readonly_dn }}"
+          bindCredential: "{{ ldap_readonly_password }}"
+          usersDn: "{{ ldap_base_dn }}"
+          searchScope: 2
+          usernameLDAPAttribute: uid
+          rdnLDAPAttribute: uid
+          uuidLDAPAttribute: entryUUID
+          userObjectClasses: inetOrgPerson, posixAccount
+          pagination: true
+          trustEmail: true
+          useTruststoreSpi: never
+          fullSyncPeriod: -1
+          changedSyncPeriod: -1
+          cachePolicy: DEFAULT
+          batchSizeForSync: 1000
+          krbPrincipalAttribute: krb5PrincipalName
+        mappers:
+          - name: username
+            providerId: user-attribute-ldap-mapper
+            providerType: org.keycloak.storage.ldap.mappers.LDAPStorageMapper
+            config:
+              ldap.attribute: uid
+              user.model.attribute: username
+              read.only: "true"
+              always.read.value.from.ldap: "false"
+              is.mandatory.in.ldap: "true"
+              is.binary.attribute: "false"
+              attribute.force.default: "false"
+          - name: email
+            providerId: user-attribute-ldap-mapper
+            providerType: org.keycloak.storage.ldap.mappers.LDAPStorageMapper
+            config:
+              ldap.attribute: mail
+              user.model.attribute: email
+              read.only: "true"
+              always.read.value.from.ldap: "true"
+              is.mandatory.in.ldap: "false"
+              is.binary.attribute: "false"
+              attribute.force.default: "false"
+          - name: first name
+            providerId: user-attribute-ldap-mapper
+            providerType: org.keycloak.storage.ldap.mappers.LDAPStorageMapper
+            config:
+              ldap.attribute: givenName
+              user.model.attribute: firstName
+              read.only: "true"
+              always.read.value.from.ldap: "true"
+              is.mandatory.in.ldap: "true"
+              is.binary.attribute: "false"
+              attribute.force.default: "false"
+          - name: last name
+            providerId: user-attribute-ldap-mapper
+            providerType: org.keycloak.storage.ldap.mappers.LDAPStorageMapper
+            config:
+              ldap.attribute: sn
+              user.model.attribute: lastName
+              read.only: "true"
+              always.read.value.from.ldap: "true"
+              is.mandatory.in.ldap: "true"
+              is.binary.attribute: "false"
+              attribute.force.default: "false"
+          - name: grupos-ldap
+            providerId: group-ldap-mapper
+            providerType: org.keycloak.storage.ldap.mappers.LDAPStorageMapper
+            config:
+              groups.dn: "ou=Grupos,{{ ldap_base_dn }}"
+              group.name.ldap.attribute: cn
+              group.object.classes: groupOfNames
+              preserve.group.inheritance: "false"
+              ignore.missing.groups: "false"
+              membership.ldap.attribute: member
+              membership.attribute.type: DN
+              membership.user.ldap.attribute: uid
+              mode: READ_ONLY
+              user.roles.retrieve.strategy: LOAD_GROUPS_BY_MEMBER_ATTRIBUTE
+              memberof.ldap.attribute: memberOf
+              drop.non.existing.groups.during.sync: "false"
+              groups.path: /
+          - name: sede
+            providerId: user-attribute-ldap-mapper
+            providerType: org.keycloak.storage.ldap.mappers.LDAPStorageMapper
+            config:
+              ldap.attribute: l
+              user.model.attribute: sede
+              read.only: "true"
+              always.read.value.from.ldap: "true"
+              is.mandatory.in.ldap: "false"
+              is.binary.attribute: "false"
+              attribute.force.default: "false"
+      no_log: "{{ keycloak_no_log | default(true) }}"
+
+    - name: Clientes OIDC (servicios con inicio de sesión único)
+      community.general.keycloak_client:
+        realm: "{{ keycloak_realm }}"
+        client_id: "{{ item.client_id }}"
+        name: "{{ item.nombre }}"
+        enabled: true
+        protocol: openid-connect
+        public_client: false
+        client_authenticator_type: client-secret
+        secret: "{{ item.secreto }}"
+        standard_flow_enabled: true
+        direct_access_grants_enabled: "{{ keycloak_password_grant_pruebas }}"
+        redirect_uris: "{{ item.redirects }}"
+        web_origins: ["+"]
+        attributes:
+          pkce.code.challenge.method: S256
+          post.logout.redirect.uris: "+"
+          # valores que Keycloak agrega por defecto (declarados para que sea idempotente)
+          backchannel.logout.session.required: "true"
+          backchannel.logout.revoke.offline.tokens: "false"
+          realm_client: "false"
+        protocol_mappers:
+          - name: grupos
+            protocol: openid-connect
+            protocolMapper: oidc-group-membership-mapper
+            config:
+              claim.name: groups
+              full.path: "false"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+          - name: sede
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-attribute-mapper
+            config:
+              user.attribute: sede
+              claim.name: sede
+              jsonType.label: String
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+          - name: audiencia
+            protocol: openid-connect
+            protocolMapper: oidc-audience-mapper
+            config:
+              included.client.audience: "{{ item.client_id }}"
+              id.token.claim: "false"
+              access.token.claim: "true"
+      loop: "{{ keycloak_clientes }}"
+      loop_control: { label: "{{ item.client_id }}" }
+      no_log: "{{ keycloak_no_log | default(true) }}"
+
+- name: Sincronizar usuarios y grupos desde LDAP
+  ansible.builtin.include_tasks: sincronizar.yml

@@ -1,0 +1,6 @@
+; Zona {{ dominio }} - Gestionado por NEXO como Código (no editar a mano)
+$TTL 300
+@   IN SOA ns1.{{ dominio }}. hostmaster.{{ dominio }}. (
+        {{ dns_serial }} ; serie (derivada del contenido)
+        3600 600 604800 300 )
+{% include 'registros.j2' %}

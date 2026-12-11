@@ -1,0 +1,15 @@
+# Gestionado por NEXO como Código
+[Unit]
+Description=NEXO - IP de la sede {{ sede_clave }} ({{ sede.ip }}/{{ red.prefijo }}) en {{ iface_puente }}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ip link set {{ iface_puente }} up
+ExecStart=/usr/sbin/ip addr replace {{ sede.ip }}/{{ red.prefijo }} dev {{ iface_puente }}
+ExecStop=-/usr/sbin/ip addr del {{ sede.ip }}/{{ red.prefijo }} dev {{ iface_puente }}
+
+[Install]
+WantedBy=multi-user.target

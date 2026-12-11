@@ -1,0 +1,26 @@
+// Gestionado por NEXO como Código - no editar a mano
+acl nexo_confiables { {% for r in red.redes_confiables %}{{ r }}; {% endfor %}};
+
+options {
+    directory "/var/cache/bind";
+    listen-on { any; };
+    listen-on-v6 { none; };
+    allow-query { any; };
+    recursion yes;
+    allow-recursion { nexo_confiables; };
+    forwarders { {% for f in red.dns_reenviadores %}{{ f }}; {% endfor %}};
+    dnssec-validation no;
+    version "NEXO";
+};
+
+zone "{{ dominio }}" {
+    type primary;
+    file "/etc/bind/zonas/db.{{ dominio }}";
+    allow-transfer { none; };
+};
+
+zone "10.10.in-addr.arpa" {
+    type primary;
+    file "/etc/bind/zonas/db.10.10";
+    allow-transfer { none; };
+};

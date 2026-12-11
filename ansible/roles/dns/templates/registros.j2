@@ -1,0 +1,16 @@
+@               IN NS    ns1.{{ dominio }}.
+@               IN MX 10 mail.{{ dominio }}.
+@               IN TXT   "v=spf1 mx -all"
+_dmarc          IN TXT   "v=DMARC1; p=quarantine; rua=mailto:dmarc@{{ dominio }}; adkim=s; aspf=s"
+; --- nodos de las sedes (config/nexo.yml -> sedes)
+{% for clave, s in sedes.items() %}
+{{ '%-15s' | format(s.hostname) }} IN A     {{ s.ip }}   ; {{ clave }} - {{ s.responsable }}
+{% endfor %}
+; --- servicios (config/nexo.yml -> dns_servicios)
+{% for r in dns_servicios %}
+{{ '%-15s' | format(r.nombre) }} IN {{ '%-5s' | format(r.tipo) }} {{ r.valor }}
+{% endfor %}
+; --- TXT adicionales (DKIM del Integrante B)
+{% for r in dns_txt_extra %}
+{{ r.nombre }} IN {{ r.tipo | default('TXT') }} {{ r.valor }}
+{% endfor %}

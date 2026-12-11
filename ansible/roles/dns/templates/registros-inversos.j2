@@ -1,0 +1,5 @@
+@               IN NS    ns1.{{ dominio }}.
+{% for clave, s in sedes.items() %}
+{% set o = s.ip.split('.') %}
+{{ '%-15s' | format(o[3] ~ '.' ~ o[2]) }} IN PTR   {{ s.hostname }}.{{ dominio }}.
+{% endfor %}

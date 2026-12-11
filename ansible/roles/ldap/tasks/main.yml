@@ -1,0 +1,152 @@
+---
+# Directorio OpenLDAP con OU por sede, usuarios y grupos - todo como código.
+- name: Volúmenes persistentes del directorio
+  community.docker.docker_volume:
+    name: "{{ item }}"
+  loop: [nexo-ldap-datos, nexo-ldap-config]
+
+- name: Contenedor OpenLDAP
+  community.docker.docker_container:
+    name: nexo-ldap
+    image: osixia/openldap:1.5.0
+    hostname: ldap
+    restart_policy: unless-stopped
+    ulimits: ["nofile:1024:1024"]
+    env:
+      LDAP_ORGANISATION: "Grupo Sierra Verde Agroindustrial"
+      LDAP_DOMAIN: "{{ dominio }}"
+      LDAP_BASE_DN: "{{ ldap_base_dn }}"
+      LDAP_ADMIN_PASSWORD: "{{ ldap_admin_password }}"
+      LDAP_CONFIG_PASSWORD: "{{ ldap_config_password }}"
+      LDAP_READONLY_USER: "true"
+      LDAP_READONLY_USER_USERNAME: readonly
+      LDAP_READONLY_USER_PASSWORD: "{{ ldap_readonly_password }}"
+      LDAP_TLS: "false"
+    ports: ["389:389"]
+    volumes:
+      - nexo-ldap-datos:/var/lib/ldap
+      - nexo-ldap-config:/etc/ldap/slapd.d
+    networks: [{ name: "{{ red_docker }}", aliases: [openldap] }]
+    labels: { nexo.sede: xalapa, nexo.servicio: directorio }
+  no_log: true
+
+- name: Esperar a que el directorio acepte conexiones
+  community.general.ldap_search:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "{{ ldap_base_dn }}"
+    scope: base
+  register: ldap_listo
+  until: ldap_listo is succeeded
+  retries: 30
+  delay: 3
+  no_log: true
+
+- name: OU por sede
+  community.general.ldap_entry:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "ou={{ item.ou }},{{ ldap_base_dn }}"
+    objectClass: [organizationalUnit]
+    attributes: { description: "{{ item.descripcion }}" }
+  loop: "{{ ldap_sedes }}"
+  loop_control: { label: "{{ item.ou }}" }
+
+- name: OU de usuarios y equipos dentro de cada sede
+  community.general.ldap_entry:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "ou={{ item[1] }},ou={{ item[0].ou }},{{ ldap_base_dn }}"
+    objectClass: [organizationalUnit]
+  loop: "{{ ldap_sedes | product(['Usuarios', 'Equipos']) | list }}"
+  loop_control: { label: "{{ item[1] }}/{{ item[0].ou }}" }
+
+- name: OU globales (Grupos y Servicios)
+  community.general.ldap_entry:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "ou={{ item }},{{ ldap_base_dn }}"
+    objectClass: [organizationalUnit]
+  loop: [Grupos, Servicios]
+
+- name: Usuarios
+  community.general.ldap_entry:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "uid={{ item.uid }},ou=Usuarios,ou={{ item.sede }},{{ ldap_base_dn }}"
+    objectClass: [inetOrgPerson, posixAccount]
+    attributes:
+      uid: "{{ item.uid }}"
+      cn: "{{ item.nombre }} {{ item.apellido }}"
+      givenName: "{{ item.nombre }}"
+      sn: "{{ item.apellido }}"
+      mail: "{{ item.uid }}@{{ dominio }}"
+      l: "{{ item.sede }}"
+      title: "{{ item.puesto }}"
+      uidNumber: "{{ item.uidnum }}"
+      gidNumber: "10000"
+      homeDirectory: "/home/{{ item.uid }}"
+      loginShell: /bin/bash
+  loop: "{{ ldap_usuarios }}"
+  loop_control: { label: "{{ item.uid }}" }
+
+- name: Atributos de usuario (corrige deriva)
+  community.general.ldap_attrs:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "uid={{ item.uid }},ou=Usuarios,ou={{ item.sede }},{{ ldap_base_dn }}"
+    state: exact
+    attributes:
+      cn: "{{ item.nombre }} {{ item.apellido }}"
+      mail: "{{ item.uid }}@{{ dominio }}"
+      l: "{{ item.sede }}"
+      title: "{{ item.puesto }}"
+  loop: "{{ ldap_usuarios }}"
+  loop_control: { label: "{{ item.uid }}" }
+
+- name: Contraseña inicial de los usuarios (desde secretos)
+  community.general.ldap_passwd:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "uid={{ item.uid }},ou=Usuarios,ou={{ item.sede }},{{ ldap_base_dn }}"
+    passwd: "{{ usuarios_password_inicial }}"
+  loop: "{{ ldap_usuarios }}"
+  loop_control: { label: "{{ item.uid }}" }
+  no_log: true
+
+- name: Calcular DN de los miembros de cada grupo
+  ansible.builtin.set_fact:
+    ldap_miembros: >-
+      {% set r = {} %}{% for g in ldap_grupos %}{% set m = [] %}{% for u in ldap_usuarios if g.cn in u.grupos %}{% set _ = m.append('uid=' ~ u.uid ~ ',ou=Usuarios,ou=' ~ u.sede ~ ',' ~ ldap_base_dn) %}{% endfor %}{% set _ = r.update({g.cn: m}) %}{% endfor %}{{ r }}
+
+- name: Grupos
+  community.general.ldap_entry:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "cn={{ item.cn }},ou=Grupos,{{ ldap_base_dn }}"
+    objectClass: [groupOfNames]
+    attributes:
+      description: "{{ item.descripcion }}"
+      member: "{{ ldap_miembros[item.cn] }}"
+  loop: "{{ ldap_grupos }}"
+  loop_control: { label: "{{ item.cn }}" }
+
+- name: Membresía exacta de los grupos (corrige deriva)
+  community.general.ldap_attrs:
+    server_uri: "{{ ldap_uri }}"
+    bind_dn: "{{ ldap_admin_dn }}"
+    bind_pw: "{{ ldap_admin_password }}"
+    dn: "cn={{ item.cn }},ou=Grupos,{{ ldap_base_dn }}"
+    state: exact
+    attributes:
+      member: "{{ ldap_miembros[item.cn] }}"
+  loop: "{{ ldap_grupos }}"
+  loop_control: { label: "{{ item.cn }}" }

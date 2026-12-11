@@ -1,0 +1,4 @@
+---
+- name: Reiniciar dns
+  ansible.builtin.command: docker restart nexo-dns
+  failed_when: false   # en la primera ejecución el contenedor aún no existe

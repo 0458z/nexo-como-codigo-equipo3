@@ -1,0 +1,48 @@
+---
+# Segundo servicio con inicio de sesión único: intranet de Xalapa
+# (aplicación "whoami" protegida por oauth2-proxy contra Keycloak).
+- name: Aplicación de intranet (backend)
+  community.docker.docker_container:
+    name: nexo-intranet-app
+    image: "{{ whoami_imagen }}"
+    restart_policy: unless-stopped
+    command: ["--port", "8081", "--name", "intranet-xalapa"]
+    ports: ["127.0.0.1:8081:8081"]
+    labels: { nexo.sede: xalapa, nexo.servicio: intranet }
+
+- name: Proxy de autenticación OIDC (oauth2-proxy)
+  community.docker.docker_container:
+    name: nexo-intranet-sso
+    image: "{{ oauth2_proxy_imagen }}"
+    restart_policy: unless-stopped
+    network_mode: host
+    command:
+      - --provider=keycloak-oidc
+      - --oidc-issuer-url={{ keycloak_url_local }}/realms/{{ keycloak_realm }}
+      - --client-id=intranet-xalapa
+      - --client-secret={{ cliente_intranet_secret }}
+      - --redirect-url=http://localhost:4180/oauth2/callback
+      - --http-address=0.0.0.0:4180
+      - --upstream=http://127.0.0.1:8081/
+      - --email-domain=*
+      - --allowed-group=grp-intranet
+      - --cookie-secret={{ oauth2_proxy_cookie_secret }}
+      - --cookie-secure=false
+      - --code-challenge-method=S256
+      - --insecure-oidc-allow-unverified-email=true
+      - --skip-provider-button=true
+      - --pass-user-headers=true
+      - --set-xauthrequest=true
+      - --reverse-proxy=false
+    labels: { nexo.sede: xalapa, nexo.servicio: intranet-sso }
+  no_log: true
+
+- name: Esperar a la intranet (debe redirigir al inicio de sesión)
+  ansible.builtin.uri:
+    url: http://127.0.0.1:4180/
+    follow_redirects: none
+    status_code: [302, 403]
+  register: intranet
+  until: intranet.status in [302, 403]
+  retries: 20
+  delay: 3

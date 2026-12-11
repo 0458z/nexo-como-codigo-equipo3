@@ -1,0 +1,5 @@
+; Zona inversa 10.10.0.0/16 - Gestionado por NEXO como Código
+$TTL 300
+@   IN SOA ns1.{{ dominio }}. hostmaster.{{ dominio }}. (
+        {{ dns_serial }} 3600 600 604800 300 )
+{% include 'registros-inversos.j2' %}

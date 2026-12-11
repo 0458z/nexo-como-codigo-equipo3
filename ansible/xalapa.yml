@@ -1,0 +1,24 @@
+---
+# Sede XALAPA (corporativo) - Integrante A
+# Directorio LDAP, proveedor de identidad (Keycloak), DNS interno y
+# un servicio de intranet protegido por SSO (segundo servicio de prueba).
+- name: Sede Xalapa - identidad, directorio y DNS
+  hosts: all
+  become: true
+  vars_files:
+    - ../config/nexo.yml
+    - ../secrets/secretos.yml
+    - vars/directorio.yml
+    - vars/identidad.yml
+  vars:
+    sede_clave: xalapa
+    sede: "{{ sedes[sede_clave] }}"
+    nexo_dir: /opt/nexo
+    red_docker: nexo-xalapa
+  roles:
+    - comun
+    - docker
+    - dns
+    - ldap
+    - keycloak
+    - intranet

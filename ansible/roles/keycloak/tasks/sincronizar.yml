@@ -1,0 +1,45 @@
+---
+# Dispara la sincronización LDAP -> Keycloak (no cambia configuración).
+- name: Token de administración
+  ansible.builtin.uri:
+    url: "{{ keycloak_url_local }}/realms/master/protocol/openid-connect/token"
+    method: POST
+    body_format: form-urlencoded
+    body:
+      client_id: admin-cli
+      grant_type: password
+      username: "{{ keycloak_admin_usuario }}"
+      password: "{{ keycloak_admin_password }}"
+  register: kc_tok
+  no_log: true
+
+- name: Identificador de la federación LDAP
+  ansible.builtin.uri:
+    url: "{{ keycloak_url_local }}/admin/realms/{{ keycloak_realm }}/components?type=org.keycloak.storage.UserStorageProvider&name=ldap-sierraverde"
+    headers: { Authorization: "Bearer {{ kc_tok.json.access_token }}" }
+  register: kc_fed
+
+- name: Mapeador de grupos
+  ansible.builtin.uri:
+    url: "{{ keycloak_url_local }}/admin/realms/{{ keycloak_realm }}/components?parent={{ kc_fed.json[0].id }}&name=grupos-ldap"
+    headers: { Authorization: "Bearer {{ kc_tok.json.access_token }}" }
+  register: kc_map
+
+- name: Sincronizar grupos LDAP -> Keycloak
+  ansible.builtin.uri:
+    url: "{{ keycloak_url_local }}/admin/realms/{{ keycloak_realm }}/user-storage/{{ kc_fed.json[0].id }}/mappers/{{ kc_map.json[0].id }}/sync?direction=fedToKeycloak"
+    method: POST
+    headers: { Authorization: "Bearer {{ kc_tok.json.access_token }}" }
+  changed_when: false
+
+- name: Sincronización completa de usuarios
+  ansible.builtin.uri:
+    url: "{{ keycloak_url_local }}/admin/realms/{{ keycloak_realm }}/user-storage/{{ kc_fed.json[0].id }}/sync?action=triggerFullSync"
+    method: POST
+    headers: { Authorization: "Bearer {{ kc_tok.json.access_token }}" }
+  register: kc_sync
+  changed_when: false
+
+- name: Resultado de la sincronización
+  ansible.builtin.debug:
+    msg: "{{ kc_sync.json.status | default(kc_sync.json) }}"

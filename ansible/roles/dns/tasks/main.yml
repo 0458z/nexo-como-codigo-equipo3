@@ -1,0 +1,60 @@
+---
+# DNS interno autoritativo para sierraverde.test + recursivo para la red NEXO.
+- name: Directorios del DNS
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: ["{{ nexo_dir }}/dns", "{{ nexo_dir }}/dns/zonas"]
+
+- name: Calcular número de serie de las zonas a partir de su contenido (idempotente)
+  ansible.builtin.set_fact:
+    dns_serial: "{{ ((lookup('ansible.builtin.template', 'registros.j2') ~ lookup('ansible.builtin.template', 'registros-inversos.j2')) | hash('md5'))[:7] | int(base=16) }}"
+
+- name: Configuración de BIND
+  ansible.builtin.template:
+    src: named.conf.j2
+    dest: "{{ nexo_dir }}/dns/named.conf"
+    mode: "0644"
+  notify: Reiniciar dns
+
+- name: Zona directa {{ dominio }}
+  ansible.builtin.template:
+    src: db.directa.j2
+    dest: "{{ nexo_dir }}/dns/zonas/db.{{ dominio }}"
+    mode: "0644"
+  notify: Reiniciar dns
+
+- name: Zona inversa 10.10.in-addr.arpa
+  ansible.builtin.template:
+    src: db.inversa.j2
+    dest: "{{ nexo_dir }}/dns/zonas/db.10.10"
+    mode: "0644"
+  notify: Reiniciar dns
+
+- name: Contenedor DNS (BIND 9)
+  community.docker.docker_container:
+    name: nexo-dns
+    image: internetsystemsconsortium/bind9:9.20
+    restart_policy: unless-stopped
+    ports: ["53:53/udp", "53:53/tcp"]
+    volumes:
+      - "{{ nexo_dir }}/dns/named.conf:/etc/bind/named.conf:ro"
+      - "{{ nexo_dir }}/dns/zonas:/etc/bind/zonas:ro"
+    networks: [{ name: "{{ red_docker }}" }]
+    labels: { nexo.sede: xalapa, nexo.servicio: dns }
+
+- name: Aplicar cambios de zona antes de seguir
+  ansible.builtin.meta: flush_handlers
+
+- name: Verificar sintaxis de las zonas
+  ansible.builtin.command: docker exec nexo-dns named-checkzone {{ dominio }} /etc/bind/zonas/db.{{ dominio }}
+  changed_when: false
+
+- name: Esperar a que el DNS responda
+  ansible.builtin.command: dig +short @127.0.0.1 {{ sede.hostname }}.{{ dominio }} A
+  register: dig_xal
+  until: sede.ip in dig_xal.stdout
+  retries: 15
+  delay: 2
+  changed_when: false

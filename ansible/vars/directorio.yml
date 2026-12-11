@@ -1,0 +1,28 @@
+---
+# Estructura del directorio (OpenLDAP) - como código.
+ldap_uri: ldap://127.0.0.1:389
+ldap_admin_dn: "cn=admin,{{ ldap_base_dn }}"
+ldap_readonly_dn: "cn=readonly,{{ ldap_base_dn }}"
+
+# Una OU por sede, cada una con OU de Usuarios y de Equipos
+ldap_sedes:
+  - { ou: Xalapa,   descripcion: "Corporativo - Xalapa" }
+  - { ou: Coatepec, descripcion: "Sede Coatepec" }
+  - { ou: Cordoba,  descripcion: "Sede Cordoba" }
+  - { ou: Huatusco, descripcion: "Sede Huatusco" }
+
+ldap_grupos:
+  - { cn: grp-ti,           descripcion: "Personal de TI (administración)" }
+  - { cn: grp-trazabilidad, descripcion: "Acceso al portal de trazabilidad de lotes" }
+  - { cn: grp-intranet,     descripcion: "Acceso a la intranet corporativa" }
+  - { cn: grp-correo,       descripcion: "Usuarios de webmail" }
+  - { cn: grp-monitoreo,    descripcion: "Consulta del tablero de monitoreo" }
+
+# Usuarios de prueba creados por código (contraseña inicial: secreto
+# usuarios_password_inicial). "zeta" es el usuario de prueba del SSO.
+ldap_usuarios:
+  - { uid: zeta,     nombre: Zeta,   apellido: Prueba,  sede: Xalapa,   puesto: "Usuario de prueba SSO",       uidnum: 10000, grupos: [grp-ti, grp-trazabilidad, grp-intranet, grp-correo, grp-monitoreo] }
+  - { uid: rsolis,   nombre: Renata, apellido: Solis,   sede: Xalapa,   puesto: "Directora de TI",             uidnum: 10001, grupos: [grp-ti, grp-trazabilidad, grp-intranet, grp-monitoreo] }
+  - { uid: imendoza, nombre: Ivan,   apellido: Mendoza, sede: Coatepec, puesto: "Encargado de sede Coatepec",  uidnum: 10002, grupos: [grp-trazabilidad, grp-correo] }
+  - { uid: turibe,   nombre: Tomas,  apellido: Uribe,   sede: Cordoba,  puesto: "Responsable de TI Cordoba",   uidnum: 10003, grupos: [grp-ti, grp-monitoreo] }
+  - { uid: preyes,   nombre: Paola,  apellido: Reyes,   sede: Huatusco, puesto: "Responsable de calidad",      uidnum: 10004, grupos: [grp-trazabilidad, grp-intranet] }

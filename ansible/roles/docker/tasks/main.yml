@@ -1,0 +1,22 @@
+---
+- name: Motor de contenedores (Docker de Debian)
+  ansible.builtin.apt:
+    name: [docker.io, python3-docker]
+    state: present
+
+- name: Docker activo al arranque
+  ansible.builtin.systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Usuarios administrativos en el grupo docker
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: [docker]
+    append: true
+  loop: ["{{ usuario_vm }}", vagrant]
+
+- name: Red de contenedores de la sede
+  community.docker.docker_network:
+    name: "{{ red_docker }}"

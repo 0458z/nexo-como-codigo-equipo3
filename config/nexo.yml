@@ -1,0 +1,90 @@
+# =====================================================================
+#  NEXO como Código - Configuración NO secreta (sí va al repositorio)
+#  Los secretos viven en secrets/secretos.yml (ignorado por git).
+# =====================================================================
+dominio: sierraverde.test
+ldap_base_dn: dc=sierraverde,dc=test
+zona_horaria: America/Mexico_City
+
+red:
+  # Adaptador físico del anfitrión al que se conectan en MODO PUENTE las VM.
+  # Ver nombres disponibles con:  VBoxManage list bridgedifs
+  adaptador_puente: "Hyper-V Virtual Ethernet Adapter #2"
+  plan: 10.10.0.0/16
+  prefijo: 16
+  dns_reenviadores: [1.1.1.1, 8.8.8.8]
+  # Redes que pueden hacer consultas recursivas al DNS interno
+  redes_confiables: [127.0.0.0/8, 10.10.0.0/16, 192.168.0.0/16, 172.16.0.0/12]
+
+vagrant:
+  box_debian: bento/debian-13
+
+# ---------------------------------------------------------------------
+#  Plan de direccionamiento (10.10.0.0/16) - una /24 por sede
+#    10.10.10.0/24  Xalapa (corporativo)      Integrante A
+#    10.10.20.0/24  Coatepec                  Integrante B
+#    10.10.30.0/24  Córdoba                   Integrante C
+#    10.10.40.0/24  Huatusco                  Integrante C
+#    10.10.100.0/24 Nube (lado VPN)           Integrante C
+# ---------------------------------------------------------------------
+sedes:
+  xalapa:
+    habilitada: true
+    responsable: Integrante A
+    tipo: linux
+    hostname: xal-idm01
+    ip: 10.10.10.10
+    mac_puente: "080027A0100A"
+    memoria: 2560
+    cpus: 2
+    playbook: xalapa.yml
+    # [puerto en el anfitrión (127.0.0.1), puerto en la VM]
+    puertos: [[8080, 8080], [4180, 4180], [1389, 389], [1053, 53]]
+  coatepec:
+    habilitada: false        # Integrante B: cambiar a true al tener su playbook
+    responsable: Integrante B
+    tipo: linux
+    hostname: cot-mail01
+    ip: 10.10.20.10
+    mac_puente: "080027A0200A"
+    memoria: 2048
+    cpus: 2
+    playbook: coatepec.yml
+    puertos: []
+  cordoba:
+    habilitada: false        # Integrante C: nodo Windows Server 2025
+    responsable: Integrante C
+    tipo: windows
+    box: CAMBIAR/windows-server-2025
+    hostname: cor-win01
+    ip: 10.10.30.10
+    mac_puente: "080027A0300A"
+    memoria: 4096
+    cpus: 2
+    playbook: cordoba.yml
+    puertos: []
+  huatusco:
+    habilitada: false        # Integrante C: monitoreo
+    responsable: Integrante C
+    tipo: linux
+    hostname: hua-mon01
+    ip: 10.10.40.10
+    mac_puente: "080027A0400A"
+    memoria: 2048
+    cpus: 2
+    playbook: huatusco.yml
+    puertos: []
+
+# Registros DNS adicionales (servicios) -> se publican en sierraverde.test
+dns_servicios:
+  - { nombre: ns1,      tipo: A,     valor: 10.10.10.10 }
+  - { nombre: ldap,     tipo: CNAME, valor: xal-idm01 }
+  - { nombre: sso,      tipo: CNAME, valor: xal-idm01 }
+  - { nombre: intranet, tipo: CNAME, valor: xal-idm01 }
+  - { nombre: mail,     tipo: CNAME, valor: cot-mail01 }
+  - { nombre: nas,      tipo: A,     valor: 10.10.20.20 }
+  - { nombre: monitoreo, tipo: CNAME, valor: hua-mon01 }
+  - { nombre: portal,   tipo: A,     valor: 10.10.100.10 }
+# Integrante B agrega aquí el registro DKIM generado por su código, p. ej.:
+#  - { nombre: "mail._domainkey", tipo: TXT, valor: "\"v=DKIM1; k=rsa; p=...\"" }
+dns_txt_extra: []

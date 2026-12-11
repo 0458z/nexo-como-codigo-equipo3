@@ -1,0 +1,75 @@
+---
+- name: Nombre de host de la sede
+  ansible.builtin.hostname:
+    name: "{{ sede.hostname }}"
+
+- name: Resolución local del propio nombre
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s'
+    line: "127.0.1.1 {{ sede.hostname }}.{{ dominio }} {{ sede.hostname }}"
+
+- name: Zona horaria
+  community.general.timezone:
+    name: "{{ zona_horaria }}"
+
+- name: Paquetes base
+  ansible.builtin.apt:
+    name: [curl, vim, jq, dnsutils, ldap-utils, chrony, ca-certificates, sudo, openssh-server]
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Usuario administrativo de la sede (credenciales desde secretos)
+  ansible.builtin.user:
+    name: "{{ usuario_vm }}"
+    password: "{{ password_vm | password_hash('sha512', 'nexo' ~ (sede.hostname | regex_replace('[^a-zA-Z0-9]', ''))) }}"
+    shell: /bin/bash
+    groups: [sudo]
+    append: true
+  no_log: true
+
+- name: Permitir inicio de sesión SSH con contraseña (laboratorio)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-nexo.conf
+    content: |
+      # Gestionado por NEXO como Código
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+    mode: "0644"
+  notify: Reiniciar ssh
+
+- name: Localizar la interfaz en modo puente por su MAC
+  ansible.builtin.set_fact:
+    iface_puente: "{{ item }}"
+  loop: "{{ ansible_facts.interfaces }}"
+  when:
+    - (ansible_facts[item | replace('-', '_')].macaddress | default('')) | lower == mac_puente_fmt
+  vars:
+    mac_puente_fmt: "{{ sede.mac_puente | lower | regex_replace('(..)(?!$)', '\\1:') }}"
+
+- name: Comprobar que se encontró la interfaz puente
+  ansible.builtin.assert:
+    that: iface_puente is defined
+    fail_msg: "No hay interfaz con MAC {{ sede.mac_puente }}; interfaces: {{ ansible_facts.interfaces }}"
+
+- name: Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente
+  ansible.builtin.template:
+    src: nexo-ip-sede.service.j2
+    dest: /etc/systemd/system/nexo-ip-sede.service
+    mode: "0644"
+  notify: Reiniciar ip de sede
+
+- name: Habilitar IP de sede
+  ansible.builtin.systemd:
+    name: nexo-ip-sede
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Directorio base de NEXO
+  ansible.builtin.file:
+    path: "{{ nexo_dir }}"
+    state: directory
+    mode: "0750"
