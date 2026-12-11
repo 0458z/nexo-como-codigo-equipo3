@@ -37,13 +37,13 @@ Generada a partir de `config/nexo.yml`, `ansible/` y las bitácoras de `logs/` d
 
 ## Identidad (Keycloak, realm `sierraverde`)
 - Federación LDAP `ldap-sierraverde` (READ_ONLY, bind `cn=readonly`), mapeos: username, email, nombre, apellido, grupos, sede.
-- Clientes OIDC: `portal-trazabilidad` (C), `intranet-xalapa` (A), `webmail` (B).
+- Clientes OIDC: `portal-trazabilidad` (C), `intranet-xalapa` (A), `webmail` (B); ámbito `groups` por defecto en los tres (lo requiere oauth2-proxy).
 
 ## Tiempos medidos (equipo de referencia: i5-8350U, 16 GB, internet doméstico)
 | Operación | Comando | Tiempo |
 |---|---|---|
 | Construcción desde cero (caja ya descargada) | `nexo.ps1 up` | 35 min 39 s (dominado por la descarga de paquetes e imágenes; con caché local ≈ 10 min) |
 | Destrucción | `nexo.ps1 destroy` | 14 s |
-| Pruebas de aceptación (24) | `nexo.ps1 validar` | 14 s — 24/24 OK |
+| Pruebas de aceptación (25) | `nexo.ps1 validar` | 15 s — 25/25 OK |
 | Segunda ejecución (idempotencia) | `nexo.ps1 idempotencia` | 1 min 15 s — `changed=0` |
 | Simulacro: contenedor Keycloak destruido | `nexo.ps1 provision` | **2 min 28 s** (solo se recreó Keycloak; datos intactos) + validación 24/24 en 15 s |

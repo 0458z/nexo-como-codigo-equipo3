@@ -178,6 +178,26 @@
               attribute.force.default: "false"
       no_log: "{{ keycloak_no_log | default(true) }}"
 
+    - name: Ámbito de cliente "groups" (oauth2-proxy lo solicita al filtrar por grupo)
+      community.general.keycloak_clientscope:
+        realm: "{{ keycloak_realm }}"
+        name: groups
+        description: "Membresía de grupos LDAP en el token"
+        protocol: openid-connect
+        attributes:
+          include.in.token.scope: "true"
+          display.on.consent.screen: "false"
+        protocol_mappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-group-membership-mapper
+            config:
+              claim.name: groups
+              full.path: "false"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+
     - name: Clientes OIDC (servicios con inicio de sesión único)
       community.general.keycloak_client:
         realm: "{{ keycloak_realm }}"
@@ -229,6 +249,20 @@
       loop: "{{ keycloak_clientes }}"
       loop_control: { label: "{{ item.client_id }}" }
       no_log: "{{ keycloak_no_log | default(true) }}"
+
+- name: Ámbitos por defecto de cada cliente (incluye "groups")
+  community.general.keycloak_clientscope_type:
+    auth_keycloak_url: "{{ keycloak_url_local }}"
+    auth_realm: master
+    auth_username: "{{ keycloak_admin_usuario }}"
+    auth_password: "{{ keycloak_admin_password }}"
+    realm: "{{ keycloak_realm }}"
+    client_id: "{{ item.client_id }}"
+    default_clientscopes: [web-origins, acr, roles, profile, basic, email, groups]
+    optional_clientscopes: [address, phone, organization, offline_access, microprofile-jwt]
+  loop: "{{ keycloak_clientes }}"
+  loop_control: { label: "{{ item.client_id }}" }
+  no_log: "{{ keycloak_no_log | default(true) }}"
 
 - name: Sincronizar usuarios y grupos desde LDAP
   ansible.builtin.include_tasks: sincronizar.yml

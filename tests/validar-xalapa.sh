@@ -43,6 +43,7 @@ for c in portal-trazabilidad intranet-xalapa; do
     echo "  [OK]    zeta obtuvo token en '$c': usuario=$(echo "$CL" | jq -r .preferred_username) sede=$(echo "$CL" | jq -r .sede) grupos=$(echo "$CL" | jq -c .groups)"; OK=$((OK+1))
   else echo "  [FALLA] zeta no obtuvo token en '$c'"; FALLA=$((FALLA+1)); fi
 done
+prueba "Keycloak acepta el inicio de sesión de la intranet (scope openid email profile groups)" bash -c "curl -s -o /dev/null -w '%{http_code} %{redirect_url}' '$KC/realms/$REALM/protocol/openid-connect/auth?client_id=intranet-xalapa&response_type=code&scope=openid%20email%20profile%20groups&redirect_uri=http%3A%2F%2Flocalhost%3A4180%2Foauth2%2Fcallback&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256' | grep -q '^200 '"
 prueba "Intranet protegida: redirige a Keycloak sin sesión" bash -c "curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:4180/ | grep -q '^302 .*realms/$REALM'"
 echo "== Resultado: $OK correctas, $FALLA fallidas =="
 [ "$FALLA" -eq 0 ]
