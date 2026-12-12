@@ -1,0 +1,26 @@
+15:30:41 Estado inicial:
+15:30:41   Personalities : [raid6] [raid5] [raid4] 
+15:30:41   md127 : active raid5 sdd[3] sdc[1] sdb[0]
+15:30:41         2093056 blocks super 1.2 level 5, 512k chunk, algorithm 2 [3/3] [UUU]
+15:30:41         
+15:30:41   unused devices: <none>
+15:30:41 FALLA simulada en el disco /dev/sdc (mdadm --fail)
+15:30:41   Personalities : [raid6] [raid5] [raid4] 
+15:30:41   md127 : active raid5 sdd[3] sdb[0]
+15:30:41         2093056 blocks super 1.2 level 5, 512k chunk, algorithm 2 [3/2] [U_U]
+15:30:41         
+15:30:41   unused devices: <none>
+15:30:41 Deteccion: esperando el correo de alerta de mdadm (mdmonitor revisa cada 60 s) en el buzon de ana...
+15:31:07   ALERTA RECIBIDA por correo (27 s): Subject: Fail event on /dev/md127:cot-mail01
+15:31:07 Reemplazo del disco /dev/sdc (serie VB9a74ad18-77f21a2e, puerto SATA 2): apagado, disco nuevo en blanco, arranque
+15:31:48 Reconstruccion SOLO con el codigo: sede.ps1 provision
+15:32:26 provision: changed=1
+15:32:31   Personalities : [raid6] [raid5] [raid4] [raid0] [raid1] [raid10] 
+15:32:31   md127 : active raid5 sdc[4] sda[3] sdb[0]
+15:32:31         2093056 blocks super 1.2 level 5, 512k chunk, algorithm 2 [3/3] [UUU]
+15:32:31         
+15:32:31   unused devices: <none>
+15:32:31                State : clean 
+15:32:31       Active Devices : 3
+15:32:31       Failed Devices : 0
+15:32:31 TIEMPO TOTAL DE RECUPERACION DEL DISCO: 1.8 min

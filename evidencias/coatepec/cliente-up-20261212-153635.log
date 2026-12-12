@@ -1,0 +1,39 @@
+
+PLAY [Cliente Linux de pruebas - Coatepec] *************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [Nombre de host] **********************************************************
+changed: [localhost]
+
+TASK [/etc/hosts con el nombre del cliente] ************************************
+changed: [localhost]
+
+TASK [Paquetes del cliente] ****************************************************
+changed: [localhost]
+
+TASK [IP del laboratorio] ******************************************************
+changed: [localhost]
+
+TASK [Levantar la interfaz] ****************************************************
+changed: [localhost]
+
+TASK [Grupos por area (mismo GID que el NAS)] **********************************
+changed: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+changed: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+changed: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+TASK [Usuarios (mismo UID que el NAS)] *****************************************
+changed: [localhost] => (item=ana)
+changed: [localhost] => (item=pedro)
+changed: [localhost] => (item=lucia)
+
+TASK [Puntos de montaje por area] **********************************************
+changed: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+changed: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+changed: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=9    changed=8    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
