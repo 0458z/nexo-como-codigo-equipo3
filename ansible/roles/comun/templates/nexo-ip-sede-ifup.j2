@@ -1,0 +1,5 @@
+#!/bin/sh
+# Gestionado por NEXO como Código: Vagrant reinicia la interfaz puente al arrancar
+# y borra las direcciones extra; este hook vuelve a poner la IP del plan 10.10.0.0/16.
+[ "$IFACE" = "{{ iface_puente }}" ] || exit 0
+/usr/sbin/ip addr replace {{ sede.ip }}/{{ red.prefijo }} dev {{ iface_puente }}

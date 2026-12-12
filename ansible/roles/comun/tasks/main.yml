@@ -68,6 +68,19 @@
     state: started
     daemon_reload: true
 
+- name: Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube
+  ansible.builtin.template:
+    src: nexo-ip-sede-ifup.j2
+    dest: /etc/network/if-up.d/nexo-ip-sede
+    mode: "0755"
+
+- name: Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)
+  ansible.builtin.shell: |
+    ip -4 addr show dev {{ iface_puente }} | grep -q ' {{ sede.ip }}/{{ red.prefijo }} ' \
+      || { ip addr replace {{ sede.ip }}/{{ red.prefijo }} dev {{ iface_puente }} && echo AGREGADA; }
+  register: ip_sede
+  changed_when: "'AGREGADA' in ip_sede.stdout"
+
 - name: Directorio base de NEXO
   ansible.builtin.file:
     path: "{{ nexo_dir }}"
