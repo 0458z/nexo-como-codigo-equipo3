@@ -273,6 +273,7 @@ Ningún componente se repara a mano: toda recuperación se hace con `nexo.ps1`, 
 | `vagrant reload` fallaba (`ifup@br-*`) | Vagrant reinicia las interfaces de Docker al fijar el hostname en Debian | El hostname lo asigna Ansible, no Vagrant |
 | Segunda ejecución con `changed=2` | Keycloak agrega atributos por defecto que el código no declaraba | Atributos declarados explícitamente |
 | Intranet con error 403 `invalid_scope` | oauth2-proxy pide el ámbito `groups`, que no existía | Ámbito `groups` creado y asignado; nueva prueba del flujo del navegador con PKCE |
+| La VM perdía 10.10.10.10 al reiniciar | Vagrant reinicia la interfaz puente en cada arranque y borra la IP extra | Hook `/etc/network/if-up.d/nexo-ip-sede` + tarea de Ansible que la reaplica si falta |
 
 Antes de la defensa conviene cerrar Docker Desktop, navegadores y VM ajenas: con menos de 1 GB de RAM libre la VM sufre bloqueos de CPU.
 

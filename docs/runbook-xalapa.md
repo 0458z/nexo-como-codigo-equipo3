@@ -26,4 +26,5 @@ sudo bash /vagrant/tests/validar-xalapa.sh
   disco virtual. Solución aplicada en código: VM a 2560 MB, heap de Keycloak a 512 MB y caché de E/S
   del anfitrión (`--hostiocache on`). Antes de la defensa: cerrar Docker Desktop, Edge y VM ajenas.
 - Si la VM queda dañada, **no se repara a mano**: `nexo.ps1 destroy` + `nexo.ps1 up`.
+- Tras reiniciar el anfitrión la VM perdía 10.10.10.10 (Vagrant reinicia la interfaz puente): corregido con un hook de ifupdown y una tarea de Ansible que reaplica la IP.
 - La descarga de la caja puede cortarse; `nexo.ps1 up` reintenta y Vagrant reanuda la descarga.

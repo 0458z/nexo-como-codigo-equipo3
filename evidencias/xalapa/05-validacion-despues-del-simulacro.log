@@ -1,0 +1,41 @@
+﻿[NEXO] Acción: validar  Sede: todas  Inicio: 12/10/2026 22:25:07
+
+>>> vagrant ssh xalapa -c sudo bash /vagrant/tests/validar-xalapa.sh
+== NEXO - validación sede Xalapa (xal-idm01.sierraverde.test, 2026-12-10 22:25:20) ==
+   SO: Debian GNU/Linux 13 (trixie)
+-- Red
+  [OK]    IP de sede 10.10.10.10/16 en la interfaz puente
+          eth0             UP             10.0.2.15/24 
+          eth1             UP             192.168.1.252/24 10.10.10.10/16 
+          docker0          UP             172.17.0.1/16 
+          br-01969ca4ff89  UP             172.18.0.1/16 
+-- Contenedores
+  [OK]    contenedor nexo-dns en ejecución
+  [OK]    contenedor nexo-ldap en ejecución
+  [OK]    contenedor nexo-keycloak-db en ejecución
+  [OK]    contenedor nexo-keycloak en ejecución
+  [OK]    contenedor nexo-intranet-app en ejecución
+  [OK]    contenedor nexo-intranet-sso en ejecución
+-- DNS interno
+  [OK]    A xal-idm01.sierraverde.test = 10.10.10.10
+  [OK]    CNAME sso.sierraverde.test -> xal-idm01
+  [OK]    MX sierraverde.test -> mail.sierraverde.test
+  [OK]    TXT SPF y DMARC publicados
+  [OK]    PTR 10.10.10.10 -> xal-idm01
+  [OK]    Recursión hacia internet
+-- Directorio LDAP
+  [OK]    OU ou=Xalapa con Usuarios y Equipos
+  [OK]    OU ou=Coatepec con Usuarios y Equipos
+  [OK]    OU ou=Cordoba con Usuarios y Equipos
+  [OK]    OU ou=Huatusco con Usuarios y Equipos
+  [OK]    5 usuarios de prueba en el directorio
+  [OK]    usuario zeta autentica contra LDAP
+-- Proveedor de identidad (Keycloak)
+  [OK]    Keycloak listo (/health/ready)
+  [OK]    Realm sierraverde publicado (OIDC discovery)
+-- Inicio de sesión único: el MISMO usuario (zeta) en DOS servicios
+  [OK]    zeta obtuvo token en 'portal-trazabilidad': usuario=zeta sede=Xalapa grupos=["grp-correo","grp-intranet","grp-monitoreo","grp-ti","grp-trazabilidad"]
+  [OK]    zeta obtuvo token en 'intranet-xalapa': usuario=zeta sede=Xalapa grupos=["grp-correo","grp-intranet","grp-monitoreo","grp-ti","grp-trazabilidad"]
+  [OK]    Intranet protegida: redirige a Keycloak sin sesión
+== Resultado: 24 correctas, 0 fallidas ==
+[NEXO] validar -> OK en 0 min 15 s  (log: C:\Users\mario\Proyecto-automatizacion\nexo-como-codigo\logs\validar-20261210-222507.log)

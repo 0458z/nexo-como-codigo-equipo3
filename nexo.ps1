@@ -7,11 +7,12 @@
     .\nexo.ps1 reiniciar     # reinicia la(s) VM y reaplica la configuración
     .\nexo.ps1 validar       # pruebas de aceptación
     .\nexo.ps1 idempotencia  # 2a ejecución: debe reportar changed=0
+    .\nexo.ps1 asbuilt       # genera docs/as-built/<sede>-generado.md desde la VM real
     .\nexo.ps1 estado
   Opcional: -Sede xalapa   (solo una sede)
 #>
 param(
-  [ValidateSet('up','destroy','provision','reiniciar','validar','idempotencia','estado')]
+  [ValidateSet('up','destroy','provision','reiniciar','validar','idempotencia','asbuilt','estado')]
   [string]$Accion = 'up',
   [string]$Sede = ''
 )
@@ -69,6 +70,10 @@ try {
     'validar' {
       $s = if ($Sede) { $Sede } else { 'xalapa' }
       if ((Invoke-Vagrant @('ssh', $s, '-c', "sudo bash /vagrant/tests/validar-$s.sh")) -ne 0) { $ok = $false }
+    }
+    'asbuilt' {
+      $s = if ($Sede) { $Sede } else { 'xalapa' }
+      if ((Invoke-Vagrant @('ssh', $s, '-c', "sudo bash /vagrant/tests/asbuilt-$s.sh")) -ne 0) { $ok = $false }
     }
     'destroy' {
       if (Test-Path 'sedes\nube\destruir.ps1') { & 'sedes\nube\destruir.ps1' }   # Integrante C

@@ -1,6 +1,6 @@
 # ADR-004 · Directorio, proveedor de identidad y DNS interno
 
-- **Estado:** Aceptado · **Responsable:** Integrante A (Xalapa) · **Fecha:** 2026-12-10
+- **Estado:** Aceptado · **Responsable:** Mario Gabriel Ocaña, Integrante A (Xalapa) · **Fecha:** 2026-12-10
 
 ## Contexto
 Se requiere un directorio con OU por sede y un proveedor de identidad que dé inicio de sesión único
@@ -39,3 +39,6 @@ administrativo por SSH a las VM (cuenta local) no se pierde. Keycloak se recuper
 ## Fuentes
 - https://www.keycloak.org/docs/latest/server_admin/#_ldap · https://www.openldap.org/doc/admin26/
 - https://bind9.readthedocs.io/
+
+---
+**Firmado:** Mario Gabriel Ocaña — Integrante A (Sede Xalapa), responsable de la capa · Equipo 3 · 2026-12-10

@@ -1,5 +1,9 @@
 # NEXO como Código — Grupo Sierra Verde Agroindustrial
 
+[![validacion](https://github.com/0458z/nexo-como-codigo/actions/workflows/validacion.yml/badge.svg)](https://github.com/0458z/nexo-como-codigo/actions/workflows/validacion.yml)
+
+> **Profesor:** el índice de entregables y evidencias está en [`ENTREGABLES.md`](ENTREGABLES.md).
+
 Infraestructura de Grupo Sierra Verde definida como código: VM de las sedes (Vagrant + VirtualBox,
 red en **modo puente**), configuración idempotente (Ansible), servicios en contenedores (Docker) y
 nube (Integrante C). Universidad Veracruzana · FEI · LICIC · Administración Avanzada de Servicios · **Equipo 3**.
@@ -55,21 +59,39 @@ Opcional: `-Sede xalapa` para actuar sobre una sola sede. Cada ejecución deja s
 3. Consola de Keycloak: http://localhost:8080 (usuario administrador en `secrets/secretos.yml`).
 
 ## 6. Tiempos esperados
-Ver `docs/as-built-xalapa.md` (medidos en el equipo de referencia).
+
+Medidos en el equipo de referencia (i5-8350U, 16 GB de RAM, Windows 11 con Hyper-V, internet doméstico). Detalle en [`docs/as-built-xalapa.md`](docs/as-built-xalapa.md).
+
+| Operación (sede Xalapa) | Comando | Tiempo |
+| --- | --- | --- |
+| Construcción desde cero, primera vez (descarga la caja de Debian 13, ~600 MB) | `.\nexo.ps1 up` | 35–60 min según el internet |
+| Construcción desde cero con caja y paquetes ya descargados | `.\nexo.ps1 up` | ≈ 10 min |
+| Pruebas de aceptación (25) | `.\nexo.ps1 validar` | 15 s |
+| Segunda ejecución (idempotencia, `changed=0`) | `.\nexo.ps1 idempotencia` | ≈ 1 min 20 s |
+| Recuperar el contenedor de Keycloak | `.\nexo.ps1 provision` | 2 min 28 s |
+| Destruir todo | `.\nexo.ps1 destroy` | 14 s |
+
+Con menos de 1 GB de RAM libre en el anfitrión la VM puede congelarse: cerrar Docker Desktop, navegadores y VM ajenas antes de construir.
 
 ## 7. Estructura
+
 ```
 nexo-como-codigo/
-├── nexo.ps1 / nexo.sh        # punto de entrada único (crear, destruir, validar…)
+├── ENTREGABLES.md            # índice de entregables y evidencias para el profesor
+├── CONTRIBUTING.md           # cómo trabaja el equipo (ramas, commits, PR)
+├── nexo.ps1 / nexo.sh        # punto de entrada único (up, validar, idempotencia, provision, reiniciar, destroy)
+├── 1-crear.bat … 9-destruir.bat
 ├── Vagrantfile               # VM de todas las sedes (lee config/nexo.yml)
 ├── config/nexo.yml           # configuración NO secreta: dominio, red, sedes, DNS
 ├── secrets/                  # secretos.yml (ignorado) + plantilla
 ├── scripts/bootstrap-debian.sh
 ├── ansible/                  # xalapa.yml + roles comun, docker, dns, ldap, keycloak, intranet
-├── tests/validar-xalapa.sh   # pruebas de aceptación
-├── sedes/                    # punto de partida de B y C
-├── docs/                     # ADR, arquitectura, direccionamiento, runbook, as-built, IA
-└── tools/                    # diagnóstico del anfitrión, búsqueda de secretos (gitleaks)
+├── tests/                    # pruebas de aceptación y generador de as-built por sede
+├── sedes/                    # punto de partida de Coatepec, Córdoba, Huatusco y nube
+├── evidencias/               # bitácoras reales por sede
+├── docs/                     # ADR, arquitectura, as-built, runbook, documentación por partes, guías del equipo
+├── tools/                    # diagnóstico del anfitrión y de la VM, búsqueda de secretos
+└── .github/                  # validación automática (gitleaks + sintaxis) y plantilla de PR
 ```
 
 ## 8. Seguridad

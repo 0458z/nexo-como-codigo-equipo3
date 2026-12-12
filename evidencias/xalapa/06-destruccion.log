@@ -1,0 +1,6 @@
+﻿[NEXO] Acción: destroy  Sede: todas  Inicio: 12/10/2026 21:33:50
+
+>>> vagrant destroy -f
+==> xalapa: Forcing shutdown of VM...
+==> xalapa: Destroying VM and associated drives...
+[NEXO] destroy -> OK en 0 min 14 s  (log: C:\Users\mario\Proyecto-automatizacion\nexo-como-codigo\logs\destroy-20261210-213350.log)

@@ -1,6 +1,6 @@
 # ADR-001 · Capa de aprovisionamiento: Vagrant sobre VirtualBox
 
-- **Estado:** Aceptado · **Responsable:** Integrante A (Xalapa) · **Fecha:** 2026-12-10
+- **Estado:** Aceptado · **Responsable:** Mario Gabriel Ocaña, Integrante A (Xalapa) · **Fecha:** 2026-12-10
 
 ## Contexto
 Las VM de las sedes (Xalapa, Coatepec, Córdoba, Huatusco) deben crearse desde código, sin
@@ -31,3 +31,6 @@ definen en un solo `Vagrantfile` que lee `config/nexo.yml`; cada sede se habilit
 ## Fuentes
 - Documentación de Vagrant: https://developer.hashicorp.com/vagrant/docs
 - Cajas Bento (Chef): https://github.com/chef/bento
+
+---
+**Firmado:** Mario Gabriel Ocaña — Integrante A (Sede Xalapa), responsable de la capa · Equipo 3 · 2026-12-10

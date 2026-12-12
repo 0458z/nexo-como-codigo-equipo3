@@ -1,0 +1,619 @@
+﻿[NEXO] Acción: up  Sede: todas  Inicio: 12/10/2026 21:34:49
+
+>>> vagrant up --provision
+Bringing machine 'xalapa' up with 'virtualbox' provider...
+==> xalapa: Importing base box 'bento/debian-13'...
+
+[KProgress: 40%
+[K==> xalapa: Matching MAC address for NAT networking...
+==> xalapa: Setting the name of the VM: NEXO-XAL-IDM01
+==> xalapa: Clearing any previously set network interfaces...
+==> xalapa: Preparing network interfaces based on configuration...
+    xalapa: Adapter 1: nat
+    xalapa: Adapter 2: bridged
+==> xalapa: Forwarding ports...
+    xalapa: 8080 (guest) => 8080 (host) (adapter 1)
+    xalapa: 4180 (guest) => 4180 (host) (adapter 1)
+    xalapa: 389 (guest) => 1389 (host) (adapter 1)
+    xalapa: 53 (guest) => 1053 (host) (adapter 1)
+    xalapa: 22 (guest) => 2222 (host) (adapter 1)
+==> xalapa: Running 'pre-boot' VM customizations...
+==> xalapa: Booting VM...
+==> xalapa: Waiting for machine to boot. This may take a few minutes...
+    xalapa: SSH address: 127.0.0.1:2222
+    xalapa: SSH username: vagrant
+    xalapa: SSH auth method: private key
+    xalapa: 
+    xalapa: Vagrant insecure key detected. Vagrant will automatically replace
+    xalapa: this with a newly generated keypair for better security.
+    xalapa: 
+    xalapa: Inserting generated public key within guest...
+    xalapa: Removing insecure key from the guest if it's present...
+    xalapa: Key inserted! Disconnecting and reconnecting using new SSH key...
+==> xalapa: Machine booted and ready!
+==> xalapa: Checking for guest additions in VM...
+==> xalapa: Configuring and enabling network interfaces...
+==> xalapa: Mounting shared folders...
+    xalapa: C:/Users/mario/Proyecto-automatizacion/nexo-como-codigo => /vagrant
+==> xalapa: Running provisioner: bootstrap (shell)...
+    xalapa: Running: C:/Users/mario/AppData/Local/Temp/vagrant-shell20261210-20456-o0rmov.sh
+    xalapa: Get:1 http://httpredir.debian.org/debian trixie InRelease [140 kB]
+    xalapa: Get:2 http://security.debian.org/debian-security trixie-security InRelease [43.4 kB]
+    xalapa: Get:3 http://httpredir.debian.org/debian trixie-updates InRelease [47.3 kB]
+    xalapa: Get:4 http://httpredir.debian.org/debian trixie/main Sources [10.5 MB]
+    xalapa: Get:5 http://security.debian.org/debian-security trixie-security/main Sources [275 kB]
+    xalapa: Get:6 http://security.debian.org/debian-security trixie-security/main amd64 Packages [329 kB]
+    xalapa: Get:7 http://security.debian.org/debian-security trixie-security/main Translation-en [196 kB]
+    xalapa: Get:8 http://httpredir.debian.org/debian trixie/non-free-firmware Sources [6,544 B]
+    xalapa: Get:9 http://httpredir.debian.org/debian trixie/main amd64 Packages [9,679 kB]
+    xalapa: Get:10 http://httpredir.debian.org/debian trixie/main Translation-en [6,486 kB]
+    xalapa: Get:11 http://httpredir.debian.org/debian trixie/non-free-firmware amd64 Packages [6,892 B]
+    xalapa: Get:12 http://httpredir.debian.org/debian trixie-updates/main Sources.diff/Index [8,361 B]
+    xalapa: Get:13 http://httpredir.debian.org/debian trixie-updates/main amd64 Packages.diff/Index [8,361 B]
+    xalapa: Get:14 http://httpredir.debian.org/debian trixie-updates/main Translation-en.diff/Index [7,239 B]
+    xalapa: Get:15 http://httpredir.debian.org/debian trixie-updates/main Sources T-2026-11-05-1401.10-F-2026-07-14-1401.03.pdiff [1,354 B]
+    xalapa: Get:16 http://httpredir.debian.org/debian trixie-updates/main amd64 Packages T-2026-11-05-1401.10-F-2026-07-14-1401.03.pdiff [1,041 B]
+    xalapa: Get:15 http://httpredir.debian.org/debian trixie-updates/main Sources T-2026-11-05-1401.10-F-2026-07-14-1401.03.pdiff [1,354 B]
+    xalapa: Get:16 http://httpredir.debian.org/debian trixie-updates/main amd64 Packages T-2026-11-05-1401.10-F-2026-07-14-1401.03.pdiff [1,041 B]
+    xalapa: Get:17 http://httpredir.debian.org/debian trixie-updates/main Translation-en T-2026-10-30-1402.07-F-2026-07-14-1401.03.pdiff [938 B]
+    xalapa: Get:17 http://httpredir.debian.org/debian trixie-updates/main Translation-en T-2026-10-30-1402.07-F-2026-07-14-1401.03.pdiff [938 B]
+    xalapa: Fetched 27.8 MB in 7min 38s (60.6 kB/s)
+    xalapa: Reading package lists...
+    xalapa: Reading package lists...
+    xalapa: Building dependency tree...
+    xalapa: Reading state information...
+    xalapa: The following additional packages will be installed:
+    xalapa:   ansible-core ieee-data libyaml-0-2 python-babel-localedata python3-anyio
+    xalapa:   python3-argcomplete python3-babel python3-bcrypt python3-cffi-backend
+    xalapa:   python3-click python3-cryptography python3-decorator python3-dnspython
+    xalapa:   python3-gssapi python3-h11 python3-h2 python3-hpack python3-httpcore
+    xalapa:   python3-httplib2 python3-httpx python3-hyperframe python3-jinja2
+    xalapa:   python3-jmespath python3-kerberos python3-legacycrypt python3-libcloud
+    xalapa:   python3-linkify-it python3-markdown-it python3-markupsafe python3-mdurl
+    xalapa:   python3-netaddr python3-packaging python3-pyasn1 python3-pyasn1-modules
+    xalapa:   python3-pygments python3-pyparsing python3-pyspnego python3-requests-ntlm
+    xalapa:   python3-resolvelib python3-rich python3-selinux python3-sniffio
+    xalapa:   python3-uc-micro python3-winrm python3-xmltodict
+    xalapa: Suggested packages:
+    xalapa:   cowsay sshpass python-cryptography-doc python3-cryptography-vectors
+    xalapa:   python3-trio python3-aioquic python3-paramiko python3-websocket
+    xalapa:   python-jinja2-doc ipython3 python-netaddr-docs python-pygments-doc
+    xalapa:   ttf-bitstream-vera python-pyparsing-doc
+    xalapa: The following NEW packages will be installed:
+    xalapa:   ansible ansible-core ieee-data libyaml-0-2 python-babel-localedata
+    xalapa:   python3-anyio python3-argcomplete python3-babel python3-bcrypt
+    xalapa:   python3-cffi-backend python3-click python3-cryptography python3-decorator
+    xalapa:   python3-dnspython python3-docker python3-gssapi python3-h11 python3-h2
+    xalapa:   python3-hpack python3-httpcore python3-httplib2 python3-httpx
+    xalapa:   python3-hyperframe python3-jinja2 python3-jmespath python3-kerberos
+    xalapa:   python3-ldap python3-legacycrypt python3-libcloud python3-linkify-it
+    xalapa:   python3-markdown-it python3-markupsafe python3-mdurl python3-netaddr
+    xalapa:   python3-packaging python3-passlib python3-pyasn1 python3-pyasn1-modules
+    xalapa:   python3-pygments python3-pyparsing python3-pyspnego python3-requests-ntlm
+    xalapa:   python3-resolvelib python3-rich python3-selinux python3-sniffio
+    xalapa:   python3-uc-micro python3-winrm python3-xmltodict python3-yaml
+    xalapa: The following packages will be upgraded:
+    xalapa:   python3-requests
+    xalapa: 1 upgraded, 50 newly installed, 0 to remove and 132 not upgraded.
+    xalapa: Need to get 34.9 MB of archives.
+    xalapa: After this operation, 303 MB of additional disk space will be used.
+    xalapa: Get:1 http://httpredir.debian.org/debian trixie/main amd64 python3-bcrypt amd64 4.2.0-2.1+b1 [211 kB]
+    xalapa: Get:2 http://httpredir.debian.org/debian trixie/main amd64 python3-cffi-backend amd64 1.17.1-3 [93.4 kB]
+    xalapa: Get:3 http://httpredir.debian.org/debian trixie/main amd64 python3-cryptography amd64 43.0.0-3+deb13u1 [942 kB]
+    xalapa: Get:4 http://httpredir.debian.org/debian trixie/main amd64 python3-markupsafe amd64 2.1.5-1+b3 [14.0 kB]
+    xalapa: Get:5 http://httpredir.debian.org/debian trixie/main amd64 python3-jinja2 all 3.1.6-1 [107 kB]
+    xalapa: Get:6 http://httpredir.debian.org/debian trixie/main amd64 python3-packaging all 25.0-1 [56.6 kB]
+    xalapa: Get:7 http://httpredir.debian.org/debian trixie/main amd64 python3-resolvelib all 1.1.0-1 [28.9 kB]
+    xalapa: Get:8 http://httpredir.debian.org/debian trixie/main amd64 libyaml-0-2 amd64 0.2.5-2 [52.5 kB]
+    xalapa: Get:9 http://httpredir.debian.org/debian trixie/main amd64 python3-yaml amd64 6.0.2-1+b2 [136 kB]
+    xalapa: Get:10 http://httpredir.debian.org/debian trixie/main amd64 python3-dnspython all 2.7.0-1+deb13u1 [165 kB]
+    xalapa: Get:11 http://httpredir.debian.org/debian trixie/main amd64 python3-pyparsing all 3.1.2-1 [146 kB]
+    xalapa: Get:12 http://httpredir.debian.org/debian trixie/main amd64 python3-httplib2 all 0.22.0-1+deb13u1 [39.2 kB]
+    xalapa: Get:13 http://httpredir.debian.org/debian trixie/main amd64 ieee-data all 20240722 [2,221 kB]
+    xalapa: Get:14 http://httpredir.debian.org/debian trixie/main amd64 python3-netaddr all 1.3.0-1 [356 kB]
+    xalapa: Get:15 http://httpredir.debian.org/debian trixie/main amd64 ansible-core all 2.19.11-0+deb13u1 [1,373 kB]
+    xalapa: Get:16 http://httpredir.debian.org/debian trixie/main amd64 ansible all 12.0.0+dfsg-0+deb13u1 [18.6 MB]
+    xalapa: Get:17 http://httpredir.debian.org/debian trixie/main amd64 python-babel-localedata all 2.17.0-1 [6,050 kB]
+    xalapa: Get:18 http://httpredir.debian.org/debian trixie/main amd64 python3-sniffio all 1.3.1-1 [7,120 B]
+    xalapa: Get:19 http://httpredir.debian.org/debian trixie/main amd64 python3-anyio all 4.8.0-3 [63.6 kB]
+    xalapa: Get:20 http://httpredir.debian.org/debian trixie/main amd64 python3-argcomplete all 3.6.2-1 [40.9 kB]
+    xalapa: Get:21 http://httpredir.debian.org/debian trixie/main amd64 python3-babel all 2.17.0-1 [117 kB]
+    xalapa: Get:22 http://httpredir.debian.org/debian trixie/main amd64 python3-click all 8.2.0+0.really.8.1.8-1 [95.4 kB]
+    xalapa: Get:23 http://httpredir.debian.org/debian trixie/main amd64 python3-decorator all 5.2.1-2 [33.0 kB]
+    xalapa: Get:24 http://httpredir.debian.org/debian trixie/main amd64 python3-requests all 2.32.3+dfsg-5+deb13u1 [72.2 kB]
+    xalapa: Get:25 http://httpredir.debian.org/debian trixie/main amd64 python3-docker all 7.1.0-2 [89.8 kB]
+    xalapa: Get:26 http://httpredir.debian.org/debian trixie/main amd64 python3-gssapi amd64 1.9.0-1+b2 [502 kB]
+    xalapa: Get:27 http://httpredir.debian.org/debian trixie/main amd64 python3-h11 all 0.14.0-1.1 [50.6 kB]
+    xalapa: Get:28 http://httpredir.debian.org/debian trixie/main amd64 python3-hpack all 4.0.0-3 [24.6 kB]
+    xalapa: Get:29 http://httpredir.debian.org/debian trixie/main amd64 python3-hyperframe all 6.0.0-1 [14.5 kB]
+    xalapa: Get:30 http://httpredir.debian.org/debian trixie/main amd64 python3-h2 all 4.2.0-1 [82.8 kB]
+    xalapa: Get:31 http://httpredir.debian.org/debian trixie/main amd64 python3-httpcore all 1.0.7-1 [44.7 kB]
+    xalapa: Get:32 http://httpredir.debian.org/debian trixie/main amd64 python3-pygments all 2.18.0+dfsg-2+deb13u1 [836 kB]
+    xalapa: Get:33 http://httpredir.debian.org/debian trixie/main amd64 python3-mdurl all 0.1.2-1 [9,444 B]
+    xalapa: Get:34 http://httpredir.debian.org/debian trixie/main amd64 python3-uc-micro all 1.0.3-1 [5,744 B]
+    xalapa: Get:35 http://httpredir.debian.org/debian trixie/main amd64 python3-linkify-it all 2.0.3-1 [18.7 kB]
+    xalapa: Get:36 http://httpredir.debian.org/debian trixie/main amd64 python3-markdown-it all 3.0.0-3 [59.5 kB]
+    xalapa: Get:37 http://httpredir.debian.org/debian trixie/main amd64 python3-rich all 13.9.4-1 [203 kB]
+    xalapa: Get:38 http://httpredir.debian.org/debian trixie/main amd64 python3-httpx all 0.28.1-1 [76.2 kB]
+    xalapa: Get:39 http://httpredir.debian.org/debian trixie/main amd64 python3-jmespath all 1.0.1-1 [21.1 kB]
+    xalapa: Get:40 http://httpredir.debian.org/debian trixie/main amd64 python3-kerberos amd64 1.1.14-3.1+b11 [20.4 kB]
+    xalapa: Get:41 http://httpredir.debian.org/debian trixie/main amd64 python3-pyasn1 all 0.6.1-1+deb13u3 [70.1 kB]
+    xalapa: Get:42 http://httpredir.debian.org/debian trixie/main amd64 python3-pyasn1-modules all 0.4.1-2 [85.2 kB]
+    xalapa: Get:43 http://httpredir.debian.org/debian trixie/main amd64 python3-ldap amd64 3.4.4-1+deb13u1 [110 kB]
+    xalapa: Get:44 http://httpredir.debian.org/debian trixie/main amd64 python3-legacycrypt all 0.3-2 [8,096 B]
+    xalapa: Get:45 http://httpredir.debian.org/debian trixie/main amd64 python3-libcloud all 3.8.0+repack-4 [893 kB]
+    xalapa: Get:46 http://httpredir.debian.org/debian trixie/main amd64 python3-passlib all 1.7.4-6 [368 kB]
+    xalapa: Get:47 http://httpredir.debian.org/debian trixie/main amd64 python3-pyspnego all 0.10.2-2+deb13u1 [98.8 kB]
+    xalapa: Get:48 http://httpredir.debian.org/debian trixie/main amd64 python3-requests-ntlm all 1.3.0-1 [7,536 B]
+    xalapa: Get:49 http://httpredir.debian.org/debian trixie/main amd64 python3-selinux amd64 3.8.1-1 [161 kB]
+    xalapa: Get:50 http://httpredir.debian.org/debian trixie/main amd64 python3-xmltodict all 0.13.0-1.1~deb13u1 [16.8 kB]
+    xalapa: Get:51 http://httpredir.debian.org/debian trixie/main amd64 python3-winrm all 0.5.0-2 [38.9 kB]
+    xalapa: apt-listchanges: Reading changelogs...
+    xalapa: Fetched 34.9 MB in 4min 44s (123 kB/s)
+    xalapa: Selecting previously unselected package python3-bcrypt.
+    xalapa: (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 35322 files and directories currently installed.)
+    xalapa: Preparing to unpack .../00-python3-bcrypt_4.2.0-2.1+b1_amd64.deb ...
+    xalapa: Unpacking python3-bcrypt (4.2.0-2.1+b1) ...
+    xalapa: Selecting previously unselected package python3-cffi-backend:amd64.
+    xalapa: Preparing to unpack .../01-python3-cffi-backend_1.17.1-3_amd64.deb ...
+    xalapa: Unpacking python3-cffi-backend:amd64 (1.17.1-3) ...
+    xalapa: Selecting previously unselected package python3-cryptography.
+    xalapa: Preparing to unpack .../02-python3-cryptography_43.0.0-3+deb13u1_amd64.deb ...
+    xalapa: Unpacking python3-cryptography (43.0.0-3+deb13u1) ...
+    xalapa: Selecting previously unselected package python3-markupsafe.
+    xalapa: Preparing to unpack .../03-python3-markupsafe_2.1.5-1+b3_amd64.deb ...
+    xalapa: Unpacking python3-markupsafe (2.1.5-1+b3) ...
+    xalapa: Selecting previously unselected package python3-jinja2.
+    xalapa: Preparing to unpack .../04-python3-jinja2_3.1.6-1_all.deb ...
+    xalapa: Unpacking python3-jinja2 (3.1.6-1) ...
+    xalapa: Selecting previously unselected package python3-packaging.
+    xalapa: Preparing to unpack .../05-python3-packaging_25.0-1_all.deb ...
+    xalapa: Unpacking python3-packaging (25.0-1) ...
+    xalapa: Selecting previously unselected package python3-resolvelib.
+    xalapa: Preparing to unpack .../06-python3-resolvelib_1.1.0-1_all.deb ...
+    xalapa: Unpacking python3-resolvelib (1.1.0-1) ...
+    xalapa: Selecting previously unselected package libyaml-0-2:amd64.
+    xalapa: Preparing to unpack .../07-libyaml-0-2_0.2.5-2_amd64.deb ...
+    xalapa: Unpacking libyaml-0-2:amd64 (0.2.5-2) ...
+    xalapa: Selecting previously unselected package python3-yaml.
+    xalapa: Preparing to unpack .../08-python3-yaml_6.0.2-1+b2_amd64.deb ...
+    xalapa: Unpacking python3-yaml (6.0.2-1+b2) ...
+    xalapa: Selecting previously unselected package python3-dnspython.
+    xalapa: Preparing to unpack .../09-python3-dnspython_2.7.0-1+deb13u1_all.deb ...
+    xalapa: Unpacking python3-dnspython (2.7.0-1+deb13u1) ...
+    xalapa: Selecting previously unselected package python3-pyparsing.
+    xalapa: Preparing to unpack .../10-python3-pyparsing_3.1.2-1_all.deb ...
+    xalapa: Unpacking python3-pyparsing (3.1.2-1) ...
+    xalapa: Selecting previously unselected package python3-httplib2.
+    xalapa: Preparing to unpack .../11-python3-httplib2_0.22.0-1+deb13u1_all.deb ...
+    xalapa: Unpacking python3-httplib2 (0.22.0-1+deb13u1) ...
+    xalapa: Selecting previously unselected package ieee-data.
+    xalapa: Preparing to unpack .../12-ieee-data_20240722_all.deb ...
+    xalapa: Unpacking ieee-data (20240722) ...
+    xalapa: Selecting previously unselected package python3-netaddr.
+    xalapa: Preparing to unpack .../13-python3-netaddr_1.3.0-1_all.deb ...
+    xalapa: Unpacking python3-netaddr (1.3.0-1) ...
+    xalapa: Selecting previously unselected package ansible-core.
+    xalapa: Preparing to unpack .../14-ansible-core_2.19.11-0+deb13u1_all.deb ...
+    xalapa: Unpacking ansible-core (2.19.11-0+deb13u1) ...
+    xalapa: Selecting previously unselected package ansible.
+    xalapa: Preparing to unpack .../15-ansible_12.0.0+dfsg-0+deb13u1_all.deb ...
+    xalapa: Unpacking ansible (12.0.0+dfsg-0+deb13u1) ...
+    xalapa: Selecting previously unselected package python-babel-localedata.
+    xalapa: Preparing to unpack .../16-python-babel-localedata_2.17.0-1_all.deb ...
+    xalapa: Unpacking python-babel-localedata (2.17.0-1) ...
+    xalapa: Selecting previously unselected package python3-sniffio.
+    xalapa: Preparing to unpack .../17-python3-sniffio_1.3.1-1_all.deb ...
+    xalapa: Unpacking python3-sniffio (1.3.1-1) ...
+    xalapa: Selecting previously unselected package python3-anyio.
+    xalapa: Preparing to unpack .../18-python3-anyio_4.8.0-3_all.deb ...
+    xalapa: Unpacking python3-anyio (4.8.0-3) ...
+    xalapa: Selecting previously unselected package python3-argcomplete.
+    xalapa: Preparing to unpack .../19-python3-argcomplete_3.6.2-1_all.deb ...
+    xalapa: Unpacking python3-argcomplete (3.6.2-1) ...
+    xalapa: Selecting previously unselected package python3-babel.
+    xalapa: Preparing to unpack .../20-python3-babel_2.17.0-1_all.deb ...
+    xalapa: Unpacking python3-babel (2.17.0-1) ...
+    xalapa: Selecting previously unselected package python3-click.
+    xalapa: Preparing to unpack .../21-python3-click_8.2.0+0.really.8.1.8-1_all.deb ...
+    xalapa: Unpacking python3-click (8.2.0+0.really.8.1.8-1) ...
+    xalapa: Selecting previously unselected package python3-decorator.
+    xalapa: Preparing to unpack .../22-python3-decorator_5.2.1-2_all.deb ...
+    xalapa: Unpacking python3-decorator (5.2.1-2) ...
+    xalapa: Preparing to unpack .../23-python3-requests_2.32.3+dfsg-5+deb13u1_all.deb ...
+    xalapa: Unpacking python3-requests (2.32.3+dfsg-5+deb13u1) over (2.32.3+dfsg-5) ...
+    xalapa: Selecting previously unselected package python3-docker.
+    xalapa: Preparing to unpack .../24-python3-docker_7.1.0-2_all.deb ...
+    xalapa: Unpacking python3-docker (7.1.0-2) ...
+    xalapa: Selecting previously unselected package python3-gssapi.
+    xalapa: Preparing to unpack .../25-python3-gssapi_1.9.0-1+b2_amd64.deb ...
+    xalapa: Unpacking python3-gssapi (1.9.0-1+b2) ...
+    xalapa: Selecting previously unselected package python3-h11.
+    xalapa: Preparing to unpack .../26-python3-h11_0.14.0-1.1_all.deb ...
+    xalapa: Unpacking python3-h11 (0.14.0-1.1) ...
+    xalapa: Selecting previously unselected package python3-hpack.
+    xalapa: Preparing to unpack .../27-python3-hpack_4.0.0-3_all.deb ...
+    xalapa: Unpacking python3-hpack (4.0.0-3) ...
+    xalapa: Selecting previously unselected package python3-hyperframe.
+    xalapa: Preparing to unpack .../28-python3-hyperframe_6.0.0-1_all.deb ...
+    xalapa: Unpacking python3-hyperframe (6.0.0-1) ...
+    xalapa: Selecting previously unselected package python3-h2.
+    xalapa: Preparing to unpack .../29-python3-h2_4.2.0-1_all.deb ...
+    xalapa: Unpacking python3-h2 (4.2.0-1) ...
+    xalapa: Selecting previously unselected package python3-httpcore.
+    xalapa: Preparing to unpack .../30-python3-httpcore_1.0.7-1_all.deb ...
+    xalapa: Unpacking python3-httpcore (1.0.7-1) ...
+    xalapa: Selecting previously unselected package python3-pygments.
+    xalapa: Preparing to unpack .../31-python3-pygments_2.18.0+dfsg-2+deb13u1_all.deb ...
+    xalapa: Unpacking python3-pygments (2.18.0+dfsg-2+deb13u1) ...
+    xalapa: Selecting previously unselected package python3-mdurl.
+    xalapa: Preparing to unpack .../32-python3-mdurl_0.1.2-1_all.deb ...
+    xalapa: Unpacking python3-mdurl (0.1.2-1) ...
+    xalapa: Selecting previously unselected package python3-uc-micro.
+    xalapa: Preparing to unpack .../33-python3-uc-micro_1.0.3-1_all.deb ...
+    xalapa: Unpacking python3-uc-micro (1.0.3-1) ...
+    xalapa: Selecting previously unselected package python3-linkify-it.
+    xalapa: Preparing to unpack .../34-python3-linkify-it_2.0.3-1_all.deb ...
+    xalapa: Unpacking python3-linkify-it (2.0.3-1) ...
+    xalapa: Selecting previously unselected package python3-markdown-it.
+    xalapa: Preparing to unpack .../35-python3-markdown-it_3.0.0-3_all.deb ...
+    xalapa: Unpacking python3-markdown-it (3.0.0-3) ...
+    xalapa: Selecting previously unselected package python3-rich.
+    xalapa: Preparing to unpack .../36-python3-rich_13.9.4-1_all.deb ...
+    xalapa: Unpacking python3-rich (13.9.4-1) ...
+    xalapa: Selecting previously unselected package python3-httpx.
+    xalapa: Preparing to unpack .../37-python3-httpx_0.28.1-1_all.deb ...
+    xalapa: Unpacking python3-httpx (0.28.1-1) ...
+    xalapa: Selecting previously unselected package python3-jmespath.
+    xalapa: Preparing to unpack .../38-python3-jmespath_1.0.1-1_all.deb ...
+    xalapa: Unpacking python3-jmespath (1.0.1-1) ...
+    xalapa: Selecting previously unselected package python3-kerberos.
+    xalapa: Preparing to unpack .../39-python3-kerberos_1.1.14-3.1+b11_amd64.deb ...
+    xalapa: Unpacking python3-kerberos (1.1.14-3.1+b11) ...
+    xalapa: Selecting previously unselected package python3-pyasn1.
+    xalapa: Preparing to unpack .../40-python3-pyasn1_0.6.1-1+deb13u3_all.deb ...
+    xalapa: Unpacking python3-pyasn1 (0.6.1-1+deb13u3) ...
+    xalapa: Selecting previously unselected package python3-pyasn1-modules.
+    xalapa: Preparing to unpack .../41-python3-pyasn1-modules_0.4.1-2_all.deb ...
+    xalapa: Unpacking python3-pyasn1-modules (0.4.1-2) ...
+    xalapa: Selecting previously unselected package python3-ldap.
+    xalapa: Preparing to unpack .../42-python3-ldap_3.4.4-1+deb13u1_amd64.deb ...
+    xalapa: Unpacking python3-ldap (3.4.4-1+deb13u1) ...
+    xalapa: Selecting previously unselected package python3-legacycrypt.
+    xalapa: Preparing to unpack .../43-python3-legacycrypt_0.3-2_all.deb ...
+    xalapa: Unpacking python3-legacycrypt (0.3-2) ...
+    xalapa: Selecting previously unselected package python3-libcloud.
+    xalapa: Preparing to unpack .../44-python3-libcloud_3.8.0+repack-4_all.deb ...
+    xalapa: Unpacking python3-libcloud (3.8.0+repack-4) ...
+    xalapa: Selecting previously unselected package python3-passlib.
+    xalapa: Preparing to unpack .../45-python3-passlib_1.7.4-6_all.deb ...
+    xalapa: Unpacking python3-passlib (1.7.4-6) ...
+    xalapa: Selecting previously unselected package python3-pyspnego.
+    xalapa: Preparing to unpack .../46-python3-pyspnego_0.10.2-2+deb13u1_all.deb ...
+    xalapa: Unpacking python3-pyspnego (0.10.2-2+deb13u1) ...
+    xalapa: Selecting previously unselected package python3-requests-ntlm.
+    xalapa: Preparing to unpack .../47-python3-requests-ntlm_1.3.0-1_all.deb ...
+    xalapa: Unpacking python3-requests-ntlm (1.3.0-1) ...
+    xalapa: Selecting previously unselected package python3-selinux.
+    xalapa: Preparing to unpack .../48-python3-selinux_3.8.1-1_amd64.deb ...
+    xalapa: Unpacking python3-selinux (3.8.1-1) ...
+    xalapa: Selecting previously unselected package python3-xmltodict.
+    xalapa: Preparing to unpack .../49-python3-xmltodict_0.13.0-1.1~deb13u1_all.deb ...
+    xalapa: Unpacking python3-xmltodict (0.13.0-1.1~deb13u1) ...
+    xalapa: Selecting previously unselected package python3-winrm.
+    xalapa: Preparing to unpack .../50-python3-winrm_0.5.0-2_all.deb ...
+    xalapa: Unpacking python3-winrm (0.5.0-2) ...
+    xalapa: Setting up python3-sniffio (1.3.1-1) ...
+    xalapa: Setting up python3-anyio (4.8.0-3) ...
+    xalapa: Setting up python3-hyperframe (6.0.0-1) ...
+    xalapa: Setting up python3-hpack (4.0.0-3) ...
+    xalapa: Setting up libyaml-0-2:amd64 (0.2.5-2) ...
+    xalapa: Setting up python3-bcrypt (4.2.0-2.1+b1) ...
+    xalapa: Setting up python3-resolvelib (1.1.0-1) ...
+    xalapa: Setting up python3-kerberos (1.1.14-3.1+b11) ...
+    xalapa: Setting up python3-yaml (6.0.2-1+b2) ...
+    xalapa: Setting up python3-click (8.2.0+0.really.8.1.8-1) ...
+    xalapa: Setting up python3-markupsafe (2.1.5-1+b3) ...
+    xalapa: Setting up python3-uc-micro (1.0.3-1) ...
+    xalapa: Setting up python-babel-localedata (2.17.0-1) ...
+    xalapa: Setting up python3-decorator (5.2.1-2) ...
+    xalapa: Setting up python3-xmltodict (0.13.0-1.1~deb13u1) ...
+    xalapa: Setting up python3-jinja2 (3.1.6-1) ...
+    xalapa: Setting up python3-pygments (2.18.0+dfsg-2+deb13u1) ...
+    xalapa: Setting up python3-packaging (25.0-1) ...
+    xalapa: Setting up python3-gssapi (1.9.0-1+b2) ...
+    xalapa: Setting up python3-pyparsing (3.1.2-1) ...
+    xalapa: Setting up python3-jmespath (1.0.1-1) ...
+    xalapa: Setting up python3-mdurl (0.1.2-1) ...
+    xalapa: Setting up python3-requests (2.32.3+dfsg-5+deb13u1) ...
+    xalapa: Setting up python3-h11 (0.14.0-1.1) ...
+    xalapa: Setting up python3-legacycrypt (0.3-2) ...
+    xalapa: Setting up ieee-data (20240722) ...
+    xalapa: Setting up python3-dnspython (2.7.0-1+deb13u1) ...
+    xalapa: Setting up python3-pyasn1 (0.6.1-1+deb13u3) ...
+    xalapa: Setting up python3-selinux (3.8.1-1) ...
+    xalapa: Setting up python3-httplib2 (0.22.0-1+deb13u1) ...
+    xalapa: Setting up python3-linkify-it (2.0.3-1) ...
+    xalapa: Setting up python3-h2 (4.2.0-1) ...
+    xalapa: Setting up python3-argcomplete (3.6.2-1) ...
+    xalapa: Setting up python3-cffi-backend:amd64 (1.17.1-3) ...
+    xalapa: Setting up python3-httpcore (1.0.7-1) ...
+    xalapa: Setting up python3-passlib (1.7.4-6) ...
+    xalapa: Setting up python3-babel (2.17.0-1) ...
+    xalapa: update-alternatives: using /usr/bin/pybabel-python3 to provide /usr/bin/pybabel (pybabel) in auto mode
+    xalapa: Setting up python3-docker (7.1.0-2) ...
+    xalapa: Setting up python3-pyasn1-modules (0.4.1-2) ...
+    xalapa: Setting up python3-cryptography (43.0.0-3+deb13u1) ...
+    xalapa: Setting up python3-pyspnego (0.10.2-2+deb13u1) ...
+    xalapa: Setting up python3-markdown-it (3.0.0-3) ...
+    xalapa: Setting up python3-netaddr (1.3.0-1) ...
+    xalapa: Setting up python3-ldap (3.4.4-1+deb13u1) ...
+    xalapa: Setting up python3-requests-ntlm (1.3.0-1) ...
+    xalapa: Setting up python3-rich (13.9.4-1) ...
+    xalapa: Setting up ansible-core (2.19.11-0+deb13u1) ...
+    xalapa: Setting up python3-libcloud (3.8.0+repack-4) ...
+    xalapa: Setting up python3-httpx (0.28.1-1) ...
+    xalapa: Setting up python3-winrm (0.5.0-2) ...
+    xalapa: Setting up ansible (12.0.0+dfsg-0+deb13u1) ...
+    xalapa: Processing triggers for man-db (2.13.1-1) ...
+    xalapa: Processing triggers for libc-bin (2.41-12) ...
+    xalapa: [NEXO] Debian GNU/Linux 13 (trixie) | ansible [core 2.19.11]
+==> xalapa: Running provisioner: ansible (ansible_local)...
+    xalapa: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Xalapa - identidad, directorio y DNS] *******************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'xalapa' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [xalapa]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+changed: [xalapa]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+changed: [xalapa]
+
+TASK [comun : Zona horaria] ****************************************************
+changed: [xalapa]
+
+TASK [comun : Paquetes base] ***************************************************
+changed: [xalapa]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+changed: [xalapa]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+changed: [xalapa]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [xalapa] => (item=lo) 
+skipping: [xalapa] => (item=eth0) 
+ok: [xalapa] => (item=eth1)
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [xalapa] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+changed: [xalapa]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+changed: [xalapa]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+changed: [xalapa]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+changed: [xalapa]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [xalapa]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+changed: [xalapa] => (item=zeta)
+changed: [xalapa] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+changed: [xalapa]
+
+TASK [dns : Directorios del DNS] ***********************************************
+changed: [xalapa] => (item=/opt/nexo/dns)
+changed: [xalapa] => (item=/opt/nexo/dns/zonas)
+
+TASK [dns : Calcular número de serie de las zonas a partir de su contenido (idempotente)] ***
+ok: [xalapa]
+
+TASK [dns : Configuración de BIND] *********************************************
+changed: [xalapa]
+
+TASK [dns : Zona directa sierraverde.test] *************************************
+changed: [xalapa]
+
+TASK [dns : Zona inversa 10.10.in-addr.arpa] ***********************************
+changed: [xalapa]
+
+TASK [dns : Contenedor DNS (BIND 9)] *******************************************
+changed: [xalapa]
+
+TASK [dns : Aplicar cambios de zona antes de seguir] ***************************
+
+RUNNING HANDLER [comun : Reiniciar ssh] ****************************************
+changed: [xalapa]
+
+RUNNING HANDLER [comun : Reiniciar ip de sede] *********************************
+changed: [xalapa]
+
+RUNNING HANDLER [dns : Reiniciar dns] ******************************************
+changed: [xalapa]
+
+TASK [dns : Verificar sintaxis de las zonas] ***********************************
+ok: [xalapa]
+
+TASK [dns : Esperar a que el DNS responda] *************************************
+ok: [xalapa]
+
+TASK [ldap : Volúmenes persistentes del directorio] ****************************
+changed: [xalapa] => (item=nexo-ldap-datos)
+changed: [xalapa] => (item=nexo-ldap-config)
+
+TASK [ldap : Contenedor OpenLDAP] **********************************************
+changed: [xalapa]
+
+TASK [ldap : Esperar a que el directorio acepte conexiones] ********************
+FAILED - RETRYING: [xalapa]: Esperar a que el directorio acepte conexiones (30 retries left).
+ok: [xalapa]
+
+TASK [ldap : OU por sede] ******************************************************
+changed: [xalapa] => (item=Xalapa)
+changed: [xalapa] => (item=Coatepec)
+changed: [xalapa] => (item=Cordoba)
+changed: [xalapa] => (item=Huatusco)
+
+TASK [ldap : OU de usuarios y equipos dentro de cada sede] *********************
+changed: [xalapa] => (item=Usuarios/Xalapa)
+changed: [xalapa] => (item=Equipos/Xalapa)
+changed: [xalapa] => (item=Usuarios/Coatepec)
+changed: [xalapa] => (item=Equipos/Coatepec)
+changed: [xalapa] => (item=Usuarios/Cordoba)
+changed: [xalapa] => (item=Equipos/Cordoba)
+changed: [xalapa] => (item=Usuarios/Huatusco)
+changed: [xalapa] => (item=Equipos/Huatusco)
+
+TASK [ldap : OU globales (Grupos y Servicios)] *********************************
+changed: [xalapa] => (item=Grupos)
+changed: [xalapa] => (item=Servicios)
+
+TASK [ldap : Usuarios] *********************************************************
+changed: [xalapa] => (item=zeta)
+changed: [xalapa] => (item=rsolis)
+changed: [xalapa] => (item=imendoza)
+changed: [xalapa] => (item=turibe)
+changed: [xalapa] => (item=preyes)
+
+TASK [ldap : Atributos de usuario (corrige deriva)] ****************************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=rsolis)
+ok: [xalapa] => (item=imendoza)
+ok: [xalapa] => (item=turibe)
+ok: [xalapa] => (item=preyes)
+
+TASK [ldap : Contraseña inicial de los usuarios (desde secretos)] **************
+changed: [xalapa] => (item=(censored due to no_log))
+changed: [xalapa] => (item=(censored due to no_log))
+changed: [xalapa] => (item=(censored due to no_log))
+changed: [xalapa] => (item=(censored due to no_log))
+changed: [xalapa] => (item=(censored due to no_log))
+
+TASK [ldap : Calcular DN de los miembros de cada grupo] ************************
+ok: [xalapa]
+
+TASK [ldap : Grupos] ***********************************************************
+changed: [xalapa] => (item=grp-ti)
+changed: [xalapa] => (item=grp-trazabilidad)
+changed: [xalapa] => (item=grp-intranet)
+changed: [xalapa] => (item=grp-correo)
+changed: [xalapa] => (item=grp-monitoreo)
+
+TASK [ldap : Membresía exacta de los grupos (corrige deriva)] ******************
+ok: [xalapa] => (item=grp-ti)
+ok: [xalapa] => (item=grp-trazabilidad)
+ok: [xalapa] => (item=grp-intranet)
+ok: [xalapa] => (item=grp-correo)
+ok: [xalapa] => (item=grp-monitoreo)
+
+TASK [keycloak : Volumen persistente de la base de datos de Keycloak] **********
+changed: [xalapa]
+
+TASK [keycloak : Base de datos de Keycloak (PostgreSQL)] ***********************
+changed: [xalapa]
+
+TASK [keycloak : Keycloak] *****************************************************
+changed: [xalapa]
+
+TASK [keycloak : Esperar a que Keycloak esté listo] ****************************
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (60 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (59 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (58 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (57 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (56 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (55 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (54 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (53 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (52 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (51 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (50 retries left).
+FAILED - RETRYING: [xalapa]: Esperar a que Keycloak esté listo (49 retries left).
+ok: [xalapa]
+
+TASK [keycloak : Realm sierraverde] ********************************************
+changed: [xalapa]
+
+TASK [keycloak : Federación de usuarios con OpenLDAP (solo lectura)] ***********
+changed: [xalapa]
+
+TASK [keycloak : Clientes OIDC (servicios con inicio de sesión único)] *********
+changed: [xalapa] => (item=(censored due to no_log))
+changed: [xalapa] => (item=(censored due to no_log))
+changed: [xalapa] => (item=(censored due to no_log))
+
+TASK [keycloak : Sincronizar usuarios y grupos desde LDAP] *********************
+included: /vagrant/ansible/roles/keycloak/tasks/sincronizar.yml for xalapa
+
+TASK [keycloak : Token de administración] **************************************
+ok: [xalapa]
+
+TASK [keycloak : Identificador de la federación LDAP] **************************
+ok: [xalapa]
+
+TASK [keycloak : Mapeador de grupos] *******************************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronizar grupos LDAP -> Keycloak] **************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronización completa de usuarios] **************************
+ok: [xalapa]
+
+TASK [keycloak : Resultado de la sincronización] *******************************
+ok: [xalapa] => {
+    "msg": "5 imported users, 0 updated users"
+}
+
+TASK [intranet : Aplicación de intranet (backend)] *****************************
+changed: [xalapa]
+
+TASK [intranet : Proxy de autenticación OIDC (oauth2-proxy)] *******************
+changed: [xalapa]
+
+TASK [intranet : Esperar a la intranet (debe redirigir al inicio de sesión)] ***
+ok: [xalapa]
+
+PLAY RECAP *********************************************************************
+xalapa                     : ok=56   changed=36   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+[NEXO] up -> OK en 35 min 39 s  (log: C:\Users\mario\Proyecto-automatizacion\nexo-como-codigo\logs\up-20261210-213449.log)

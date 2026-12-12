@@ -1,0 +1,235 @@
+﻿[NEXO] Acción: idempotencia  Sede: todas  Inicio: 12/10/2026 22:44:13
+
+>>> vagrant provision --provision-with ansible
+==> xalapa: Running provisioner: ansible (ansible_local)...
+    xalapa: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Xalapa - identidad, directorio y DNS] *******************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [xalapa]
+[WARNING]: Host 'xalapa' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [xalapa]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [xalapa]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [xalapa]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [xalapa]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [xalapa]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [xalapa]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [xalapa] => (item=veth377d901) 
+skipping: [xalapa] => (item=lo) 
+skipping: [xalapa] => (item=veth4e71f1f) 
+skipping: [xalapa] => (item=veth6c14dff) 
+skipping: [xalapa] => (item=docker0) 
+ok: [xalapa] => (item=eth1)
+skipping: [xalapa] => (item=veth6314b3d) 
+skipping: [xalapa] => (item=br-01969ca4ff89) 
+skipping: [xalapa] => (item=veth38d33ad) 
+skipping: [xalapa] => (item=eth0) 
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [xalapa] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [xalapa]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [xalapa]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [xalapa]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [xalapa]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [xalapa]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [xalapa]
+
+TASK [dns : Directorios del DNS] ***********************************************
+ok: [xalapa] => (item=/opt/nexo/dns)
+ok: [xalapa] => (item=/opt/nexo/dns/zonas)
+
+TASK [dns : Calcular número de serie de las zonas a partir de su contenido (idempotente)] ***
+ok: [xalapa]
+
+TASK [dns : Configuración de BIND] *********************************************
+ok: [xalapa]
+
+TASK [dns : Zona directa sierraverde.test] *************************************
+ok: [xalapa]
+
+TASK [dns : Zona inversa 10.10.in-addr.arpa] ***********************************
+ok: [xalapa]
+
+TASK [dns : Contenedor DNS (BIND 9)] *******************************************
+ok: [xalapa]
+
+TASK [dns : Aplicar cambios de zona antes de seguir] ***************************
+
+TASK [dns : Verificar sintaxis de las zonas] ***********************************
+ok: [xalapa]
+
+TASK [dns : Esperar a que el DNS responda] *************************************
+ok: [xalapa]
+
+TASK [ldap : Volúmenes persistentes del directorio] ****************************
+ok: [xalapa] => (item=nexo-ldap-datos)
+ok: [xalapa] => (item=nexo-ldap-config)
+
+TASK [ldap : Contenedor OpenLDAP] **********************************************
+ok: [xalapa]
+
+TASK [ldap : Esperar a que el directorio acepte conexiones] ********************
+ok: [xalapa]
+
+TASK [ldap : OU por sede] ******************************************************
+ok: [xalapa] => (item=Xalapa)
+ok: [xalapa] => (item=Coatepec)
+ok: [xalapa] => (item=Cordoba)
+ok: [xalapa] => (item=Huatusco)
+
+TASK [ldap : OU de usuarios y equipos dentro de cada sede] *********************
+ok: [xalapa] => (item=Usuarios/Xalapa)
+ok: [xalapa] => (item=Equipos/Xalapa)
+ok: [xalapa] => (item=Usuarios/Coatepec)
+ok: [xalapa] => (item=Equipos/Coatepec)
+ok: [xalapa] => (item=Usuarios/Cordoba)
+ok: [xalapa] => (item=Equipos/Cordoba)
+ok: [xalapa] => (item=Usuarios/Huatusco)
+ok: [xalapa] => (item=Equipos/Huatusco)
+
+TASK [ldap : OU globales (Grupos y Servicios)] *********************************
+ok: [xalapa] => (item=Grupos)
+ok: [xalapa] => (item=Servicios)
+
+TASK [ldap : Usuarios] *********************************************************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=rsolis)
+ok: [xalapa] => (item=imendoza)
+ok: [xalapa] => (item=turibe)
+ok: [xalapa] => (item=preyes)
+
+TASK [ldap : Atributos de usuario (corrige deriva)] ****************************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=rsolis)
+ok: [xalapa] => (item=imendoza)
+ok: [xalapa] => (item=turibe)
+ok: [xalapa] => (item=preyes)
+
+TASK [ldap : Contraseña inicial de los usuarios (desde secretos)] **************
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [ldap : Calcular DN de los miembros de cada grupo] ************************
+ok: [xalapa]
+
+TASK [ldap : Grupos] ***********************************************************
+ok: [xalapa] => (item=grp-ti)
+ok: [xalapa] => (item=grp-trazabilidad)
+ok: [xalapa] => (item=grp-intranet)
+ok: [xalapa] => (item=grp-correo)
+ok: [xalapa] => (item=grp-monitoreo)
+
+TASK [ldap : Membresía exacta de los grupos (corrige deriva)] ******************
+ok: [xalapa] => (item=grp-ti)
+ok: [xalapa] => (item=grp-trazabilidad)
+ok: [xalapa] => (item=grp-intranet)
+ok: [xalapa] => (item=grp-correo)
+ok: [xalapa] => (item=grp-monitoreo)
+
+TASK [keycloak : Volumen persistente de la base de datos de Keycloak] **********
+ok: [xalapa]
+
+TASK [keycloak : Base de datos de Keycloak (PostgreSQL)] ***********************
+ok: [xalapa]
+
+TASK [keycloak : Keycloak] *****************************************************
+ok: [xalapa]
+
+TASK [keycloak : Esperar a que Keycloak esté listo] ****************************
+ok: [xalapa]
+
+TASK [keycloak : Realm sierraverde] ********************************************
+ok: [xalapa]
+
+TASK [keycloak : Federación de usuarios con OpenLDAP (solo lectura)] ***********
+ok: [xalapa]
+
+TASK [keycloak : Ámbito de cliente "groups" (oauth2-proxy lo solicita al filtrar por grupo)] ***
+ok: [xalapa]
+
+TASK [keycloak : Clientes OIDC (servicios con inicio de sesión único)] *********
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [keycloak : Ámbitos por defecto de cada cliente (incluye "groups")] *******
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [keycloak : Sincronizar usuarios y grupos desde LDAP] *********************
+included: /vagrant/ansible/roles/keycloak/tasks/sincronizar.yml for xalapa
+
+TASK [keycloak : Token de administración] **************************************
+ok: [xalapa]
+
+TASK [keycloak : Identificador de la federación LDAP] **************************
+ok: [xalapa]
+
+TASK [keycloak : Mapeador de grupos] *******************************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronizar grupos LDAP -> Keycloak] **************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronización completa de usuarios] **************************
+ok: [xalapa]
+
+TASK [keycloak : Resultado de la sincronización] *******************************
+ok: [xalapa] => {
+    "msg": "0 imported users, 5 updated users"
+}
+
+TASK [intranet : Aplicación de intranet (backend)] *****************************
+ok: [xalapa]
+
+TASK [intranet : Proxy de autenticación OIDC (oauth2-proxy)] *******************
+ok: [xalapa]
+
+TASK [intranet : Esperar a la intranet (debe redirigir al inicio de sesión)] ***
+ok: [xalapa]
+
+PLAY RECAP *********************************************************************
+xalapa                     : ok=55   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+[NEXO] IDEMPOTENCIA OK: changed=0
+[NEXO] idempotencia -> OK en 1 min 26 s  (log: C:\Users\mario\Proyecto-automatizacion\nexo-como-codigo\logs\idempotencia-20261210-224413.log)

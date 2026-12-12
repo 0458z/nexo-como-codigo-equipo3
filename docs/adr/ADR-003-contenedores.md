@@ -1,6 +1,6 @@
 # ADR-003 · Capa de contenedores: Docker Engine (paquete de Debian)
 
-- **Estado:** Aceptado · **Responsable:** Integrante A · **Fecha:** 2026-12-10
+- **Estado:** Aceptado · **Responsable:** Mario Gabriel Ocaña, Integrante A · **Fecha:** 2026-12-10
 
 ## Contexto
 Al menos tres servicios deben correr en contenedores. La sede Xalapa aloja directorio, proveedor
@@ -36,3 +36,6 @@ Compose, para que Ansible detecte y corrija la deriva de cada contenedor).
 ## Fuentes
 - https://www.keycloak.org/server/containers · https://hub.docker.com/r/internetsystemsconsortium/bind9
 - https://github.com/osixia/docker-openldap
+
+---
+**Firmado:** Mario Gabriel Ocaña — Integrante A (Sede Xalapa), responsable de la capa · Equipo 3 · 2026-12-10

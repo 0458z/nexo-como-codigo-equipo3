@@ -1,6 +1,6 @@
 # ADR-002 · Capa de configuración: Ansible (modo `ansible_local`)
 
-- **Estado:** Aceptado · **Responsable:** Integrante A · **Fecha:** 2026-12-10
+- **Estado:** Aceptado · **Responsable:** Mario Gabriel Ocaña, Integrante A · **Fecha:** 2026-12-10
 
 ## Contexto
 La configuración debe ser idempotente (dos ejecuciones seguidas sin cambios), servir para Linux y
@@ -31,3 +31,6 @@ los repositorios de Debian), de modo que funciona igual en Windows, Linux y macO
 ## Fuentes
 - https://docs.ansible.com/ansible/latest/collections/community/general/
 - https://docs.ansible.com/ansible/latest/collections/community/docker/
+
+---
+**Firmado:** Mario Gabriel Ocaña — Integrante A (Sede Xalapa), responsable de la capa · Equipo 3 · 2026-12-10

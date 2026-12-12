@@ -12,8 +12,9 @@ case "$ACCION" in
   idempotencia) vagrant provision $SEDE --provision-with ansible | tee /dev/stderr | grep -q 'changed=0 ' && echo "IDEMPOTENCIA OK" ;;
   validar)      vagrant ssh "${SEDE:-xalapa}" -c "sudo bash /vagrant/tests/validar-${SEDE:-xalapa}.sh" ;;
   destroy)      [ -x sedes/nube/destruir.sh ] && sedes/nube/destruir.sh; vagrant destroy -f $SEDE ;;
+  asbuilt)      vagrant ssh "${SEDE:-xalapa}" -c "sudo bash /vagrant/tests/asbuilt-${SEDE:-xalapa}.sh" ;;
   estado)       vagrant status ;;
-  *) echo "Uso: $0 {up|destroy|provision|validar|idempotencia|estado} [sede]"; exit 2 ;;
+  *) echo "Uso: $0 {up|destroy|provision|validar|idempotencia|asbuilt|estado} [sede]"; exit 2 ;;
 esac 2>&1 | tee "$LOG"
 rc=${PIPESTATUS[0]}
 echo "[NEXO] $ACCION terminó en $(( $(date +%s) - inicio )) s (rc=$rc)" | tee -a "$LOG"
