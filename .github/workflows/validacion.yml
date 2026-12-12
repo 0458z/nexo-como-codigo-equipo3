@@ -1,0 +1,47 @@
+# Validación automática en cada push y Pull Request.
+# - Busca secretos en TODO el historial de git (condición de aprobación 2).
+# - Revisa la sintaxis del código de infraestructura (Ansible, Vagrantfile, scripts).
+name: validacion
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  secretos:
+    name: Búsqueda de secretos en el historial (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks sobre todo el historial
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --no-banner --redact -v
+
+  sintaxis:
+    name: Sintaxis de Ansible, Vagrantfile y scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar herramientas
+        run: pip install ansible yamllint
+      - name: YAML válido
+        run: |
+          yamllint -d '{extends: relaxed, rules: {line-length: disable}}' config ansible .github
+      - name: Sintaxis de los playbooks (con secretos de ejemplo)
+        run: |
+          cp secrets/secretos.example.yml secrets/secretos.yml
+          for pb in ansible/*.yml; do
+            echo "== $pb"
+            ansible-playbook -i localhost, "$pb" --syntax-check
+          done
+      - name: Sintaxis de scripts de shell
+        run: |
+          for f in nexo.sh scripts/*.sh tests/*.sh docs/documentacion/unir.sh; do bash -n "$f" && echo "ok $f"; done
+      - name: Sintaxis del Vagrantfile
+        run: ruby -c Vagrantfile
