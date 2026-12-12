@@ -3,15 +3,15 @@
 
 **Grupo Sierra Verde Agroindustrial S.A. de C.V.** · Proyecto Integrador Final
 Administración Avanzada de Servicios · LICIC · FEI · Universidad Veracruzana
-Profesor: Dr. Juan Carlos Jiménez Márquez
+Profesor: Dr. Juan Carlos Jiménez Márquez · **Equipo 3** (08:00)
 
 ## 0.1 Equipo y responsabilidades
 
 | Parte | Integrante | Sede | Responsabilidad principal | Interlocutor |
 | --- | --- | --- | --- | --- |
 | A | Mario Gabriel Ocaña | Xalapa (corporativo) | Directorio, proveedor de identidad, DNS interno y estructura base del repositorio | Ing. Renata Solís |
-| B | *(nombre)* | Coatepec | Correo electrónico, almacenamiento RAID/NAS y política de respaldos | Sr. Iván Mendoza |
-| C | *(nombre)* | Córdoba / Huatusco | Hipervisor, nodo Windows Server 2025, monitoreo, alertas, portal de trazabilidad en contenedor y despliegue en la nube | Ing. Tomás Uribe / Sra. Paola Reyes |
+| B | Roberto Pérez de la Garza | Coatepec | Correo electrónico, almacenamiento RAID/NAS y política de respaldos | Sr. Iván Mendoza |
+| C | Cristóbal Pérez Sánchez | Córdoba / Huatusco | Hipervisor, nodo Windows Server 2025, monitoreo, alertas, portal de trazabilidad en contenedor y despliegue en la nube | Ing. Tomás Uribe / Sra. Paola Reyes |
 
 ## 0.2 Resumen ejecutivo del equipo
 

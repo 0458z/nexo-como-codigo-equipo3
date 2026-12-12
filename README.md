@@ -2,13 +2,15 @@
 
 Infraestructura de Grupo Sierra Verde definida como código: VM de las sedes (Vagrant + VirtualBox,
 red en **modo puente**), configuración idempotente (Ansible), servicios en contenedores (Docker) y
-nube (Integrante C). Universidad Veracruzana · FEI · LICIC · Administración Avanzada de Servicios.
+nube (Integrante C). Universidad Veracruzana · FEI · LICIC · Administración Avanzada de Servicios · **Equipo 3**.
+
+Antes de trabajar en el repositorio, lee [`CONTRIBUTING.md`](CONTRIBUTING.md) (cómo hacer commits y ramas) y la guía de tu parte en [`docs/equipo/`](docs/equipo/).
 
 | Rol | Sede | Responsabilidad | Estado |
 |---|---|---|---|
-| Integrante A | Xalapa | Directorio (OpenLDAP), proveedor de identidad (Keycloak), DNS interno, estructura del repositorio | ✅ Implementado |
-| Integrante B | Coatepec | Correo, RAID/NAS, respaldos | Pendiente (`sedes/coatepec/`) |
-| Integrante C | Córdoba / Huatusco | Hipervisor, Windows Server 2025, monitoreo, portal en nube | Pendiente (`sedes/cordoba/`, `sedes/huatusco/`, `sedes/nube/`) |
+| Integrante A — Mario Gabriel Ocaña | Xalapa | Directorio (OpenLDAP), proveedor de identidad (Keycloak), DNS interno, estructura del repositorio | ✅ Implementado |
+| Integrante B — Roberto Pérez de la Garza | Coatepec | Correo, RAID/NAS, respaldos | Pendiente (`sedes/coatepec/`) |
+| Integrante C — Cristóbal Pérez Sánchez | Córdoba / Huatusco | Hipervisor, Windows Server 2025, monitoreo, portal en nube | Pendiente (`sedes/cordoba/`, `sedes/huatusco/`, `sedes/nube/`) |
 
 ## 1. Requisitos del anfitrión
 | Herramienta | Versión probada |

@@ -21,16 +21,16 @@ vagrant:
 
 # ---------------------------------------------------------------------
 #  Plan de direccionamiento (10.10.0.0/16) - una /24 por sede
-#    10.10.10.0/24  Xalapa (corporativo)      Integrante A
-#    10.10.20.0/24  Coatepec                  Integrante B
-#    10.10.30.0/24  Córdoba                   Integrante C
-#    10.10.40.0/24  Huatusco                  Integrante C
-#    10.10.100.0/24 Nube (lado VPN)           Integrante C
+#    10.10.10.0/24  Xalapa (corporativo)      Integrante A (Mario)
+#    10.10.20.0/24  Coatepec                  Integrante B (Roberto)
+#    10.10.30.0/24  Córdoba                   Integrante C (Cristóbal)
+#    10.10.40.0/24  Huatusco                  Integrante C (Cristóbal)
+#    10.10.100.0/24 Nube (lado VPN)           Integrante C (Cristóbal)
 # ---------------------------------------------------------------------
 sedes:
   xalapa:
     habilitada: true
-    responsable: Integrante A
+    responsable: "Integrante A - Mario Gabriel Ocaña"
     tipo: linux
     hostname: xal-idm01
     ip: 10.10.10.10
@@ -42,7 +42,7 @@ sedes:
     puertos: [[8080, 8080], [4180, 4180], [1389, 389], [1053, 53]]
   coatepec:
     habilitada: false        # Integrante B: cambiar a true al tener su playbook
-    responsable: Integrante B
+    responsable: "Integrante B - Roberto Pérez de la Garza"
     tipo: linux
     hostname: cot-mail01
     ip: 10.10.20.10
@@ -53,7 +53,7 @@ sedes:
     puertos: []
   cordoba:
     habilitada: false        # Integrante C: nodo Windows Server 2025
-    responsable: Integrante C
+    responsable: "Integrante C - Cristóbal Pérez Sánchez"
     tipo: windows
     box: CAMBIAR/windows-server-2025
     hostname: cor-win01
@@ -65,7 +65,7 @@ sedes:
     puertos: []
   huatusco:
     habilitada: false        # Integrante C: monitoreo
-    responsable: Integrante C
+    responsable: "Integrante C - Cristóbal Pérez Sánchez"
     tipo: linux
     hostname: hua-mon01
     ip: 10.10.40.10

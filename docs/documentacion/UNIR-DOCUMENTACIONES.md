@@ -9,9 +9,9 @@ Todo vive en `docs/documentacion/` del repositorio:
 | Archivo | Quién lo escribe | Contenido |
 | --- | --- | --- |
 | `00-general.md` | Los tres (lo inició A) | Portada, equipo, arquitectura global, plan de red, repositorio, índice de ADR, indicadores, condiciones de aprobación |
-| `01-integrante-a-xalapa.md` | Integrante A | Parte A — Sede Xalapa (**ya terminada**) |
-| `02-integrante-b-coatepec.md` | Integrante B | Parte B — Sede Coatepec |
-| `03-integrante-c-cordoba-huatusco.md` | Integrante C | Parte C — Córdoba / Huatusco y nube |
+| `01-integrante-a-xalapa.md` | Integrante A — Mario Gabriel Ocaña | Parte A — Sede Xalapa (**ya terminada**) |
+| `02-integrante-b-coatepec.md` | Integrante B — Roberto Pérez de la Garza | Parte B — Sede Coatepec |
+| `03-integrante-c-cordoba-huatusco.md` | Integrante C — Cristóbal Pérez Sánchez | Parte C — Córdoba / Huatusco y nube |
 | `99-cierre.md` *(opcional)* | Los tres | Evidencia de costos y destrucción de la nube, conclusiones |
 | `PLANTILLA-parte.md` | — | Plantilla que copian B y C |
 | `img/` | Cada quien | Imágenes con prefijo de su sede |
@@ -20,6 +20,8 @@ Todo vive en `docs/documentacion/` del repositorio:
 El script une los archivos **en orden por número** (`00`, `01`, `02`, `03`, `99`). No cambien los prefijos.
 
 ## 2. Cómo empezar tu parte (B y C)
+
+Cada quien escribe y sube **su** parte con **su** cuenta de GitHub (ver `CONTRIBUTING.md`): el historial de commits cuenta para el factor individual.
 
 1. Copia `PLANTILLA-parte.md` como `02-integrante-b-coatepec.md` (B) o `03-integrante-c-cordoba-huatusco.md` (C).
 2. Reemplaza **todas** las `X` de los títulos por tu letra: `## B.1 Datos generales`, `## C.5.2 …`.
