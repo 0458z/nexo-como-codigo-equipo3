@@ -1,0 +1,72 @@
+- name: Paquetes NAS
+  ansible.builtin.apt: { name: [samba, smbclient, nfs-kernel-server, quota], state: present }
+
+- name: Carpetas por area (solo el grupo del area puede entrar; setgid conserva el grupo)
+  ansible.builtin.file:
+    path: "{{ nas_root }}/{{ item.name }}"
+    state: directory
+    owner: root
+    group: "{{ item.group }}"
+    mode: "2770"
+  loop: "{{ areas }}"
+
+- name: Proyecto de cuota por area (id = GID; +P hace que lo nuevo herede el proyecto)
+  ansible.builtin.shell: |
+    set -e
+    d={{ nas_root }}/{{ item.name }}
+    read -r prj flags _ < <(lsattr -pd "$d")
+    if [ "$prj" = "{{ item.gid }}" ] && [[ "$flags" == *P* ]]; then exit 0; fi
+    chattr -R -p {{ item.gid }} "$d"
+    chattr +P "$d"
+    find "$d" -mindepth 1 -type d -exec chattr +P {} +
+    echo CHANGED
+  args: { executable: /bin/bash }
+  register: nas_prj
+  changed_when: "'CHANGED' in nas_prj.stdout"
+  loop: "{{ areas }}"
+  loop_control: { label: "{{ item.name }}" }
+
+- name: Cuota por area (suave 90 %, dura = quota_mb)
+  ansible.builtin.shell: |
+    set -e
+    hard={{ item.quota_mb * 1024 }}; soft=$(( hard * 9 / 10 ))
+    have=$(repquota -P -n {{ nas_root }} | awk '$1=="#{{ item.gid }}" {print $4" "$5}')
+    if [ "$have" = "$soft $hard" ]; then exit 0; fi
+    setquota -P {{ item.gid }} "$soft" "$hard" 0 0 {{ nas_root }}
+    echo CHANGED
+  args: { executable: /bin/bash }
+  register: nas_quota
+  changed_when: "'CHANGED' in nas_quota.stdout"
+  loop: "{{ areas }}"
+  loop_control: { label: "{{ item.name }}: {{ item.quota_mb }} MiB" }
+
+- name: smb.conf
+  ansible.builtin.template: { src: smb.conf.j2, dest: /etc/samba/smb.conf, mode: "0644", validate: "testparm -s %s" }
+  notify: reiniciar samba
+
+- name: Cuentas Samba (corrige la contrasena si cambio el secreto; idempotente)
+  ansible.builtin.shell: |
+    set -e
+    want=$(printf '%s' "$SMB_PW" | sha256sum | cut -d' ' -f1)
+    have=$(cat {{ state_dir }}/smb-{{ item.name }}.sha256 2>/dev/null || true)
+    if pdbedit -u {{ item.name }} >/dev/null 2>&1 && [ "$want" = "$have" ]; then exit 0; fi
+    printf '%s\n%s\n' "$SMB_PW" "$SMB_PW" | smbpasswd -a -s {{ item.name }} >/dev/null
+    smbpasswd -e {{ item.name }} >/dev/null
+    echo "$want" > {{ state_dir }}/smb-{{ item.name }}.sha256
+    chmod 600 {{ state_dir }}/smb-{{ item.name }}.sha256
+    echo CHANGED
+  environment: { SMB_PW: "{{ smb_user_password }}" }
+  args: { executable: /bin/bash }
+  register: smbu
+  changed_when: "'CHANGED' in smbu.stdout"
+  loop: "{{ nexo_users }}"
+  loop_control: { label: "{{ item.name }}" }
+  no_log: true
+
+- name: Exports NFS por area
+  ansible.builtin.template: { src: exports.j2, dest: /etc/exports, mode: "0644" }
+  notify: reexportar nfs
+
+- name: Servicios NAS activos
+  ansible.builtin.service: { name: "{{ item }}", state: started, enabled: true }
+  loop: [smbd, nfs-server]

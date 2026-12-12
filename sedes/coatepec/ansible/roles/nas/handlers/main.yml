@@ -1,0 +1,5 @@
+- name: reiniciar samba
+  ansible.builtin.service: { name: smbd, state: restarted }
+
+- name: reexportar nfs
+  ansible.builtin.command: exportfs -ra
