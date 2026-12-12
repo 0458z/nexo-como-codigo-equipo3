@@ -13,8 +13,8 @@ La rúbrica multiplica la calificación de cada integrante por un **factor indiv
 Requisitos: Git, VirtualBox 7.2, Vagrant 2.4 y una cuenta de GitHub con acceso al repositorio (Mario te invita como colaborador).
 
 ```powershell
-git clone https://github.com/0458z/nexo-como-codigo.git
-cd nexo-como-codigo
+git clone https://github.com/0458z/nexo-como-codigo-equipo3.git
+cd nexo-como-codigo-equipo3
 git config user.name  "Tu Nombre Completo"
 git config user.email "el-correo-de-tu-cuenta-de-github@ejemplo.com"
 copy secrets\secretos.example.yml secrets\secretos.yml   # y pide a Mario los valores por un canal privado

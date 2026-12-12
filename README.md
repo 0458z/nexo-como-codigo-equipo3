@@ -1,6 +1,6 @@
 # NEXO como Código — Grupo Sierra Verde Agroindustrial
 
-[![validacion](https://github.com/0458z/nexo-como-codigo/actions/workflows/validacion.yml/badge.svg)](https://github.com/0458z/nexo-como-codigo/actions/workflows/validacion.yml)
+[![validacion](https://github.com/0458z/nexo-como-codigo-equipo3/actions/workflows/validacion.yml/badge.svg)](https://github.com/0458z/nexo-como-codigo-equipo3/actions/workflows/validacion.yml)
 
 > **Profesor:** el índice de entregables y evidencias está en [`ENTREGABLES.md`](ENTREGABLES.md).
 

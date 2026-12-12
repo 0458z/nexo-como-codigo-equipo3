@@ -8,7 +8,7 @@ Hola equipo. Mi parte (**Integrante A — Xalapa**) ya está terminada, probada 
 
 | Qué | Dónde |
 | --- | --- |
-| Repositorio (privado) | https://github.com/0458z/nexo-como-codigo — les mando invitación como colaboradores; acéptenla desde su correo o en GitHub → *Notifications* |
+| Repositorio (privado) | https://github.com/0458z/nexo-como-codigo-equipo3 — les mando invitación como colaboradores; acéptenla desde su correo o en GitHub → *Notifications* |
 | Índice de lo que pide el PDF y su estado | [`ENTREGABLES.md`](../../ENTREGABLES.md) |
 | Cómo trabajar con git (ramas, commits, PR) | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
 | **Guía de Roberto (B)** | [`GUIA-INTEGRANTE-B-ROBERTO.md`](GUIA-INTEGRANTE-B-ROBERTO.md) |
@@ -47,8 +47,8 @@ Nodo Windows Server 2025 por código · Zabbix que registra todos los nodos y al
 2. Instalen Git, VirtualBox 7.2 y Vagrant 2.4.
 3. Clonen y configuren **su** identidad (el correo de su cuenta de GitHub; si no, sus commits no cuentan como suyos):
    ```powershell
-   git clone https://github.com/0458z/nexo-como-codigo.git
-   cd nexo-como-codigo
+   git clone https://github.com/0458z/nexo-como-codigo-equipo3.git
+   cd nexo-como-codigo-equipo3
    git config user.name  "Su Nombre Completo"
    git config user.email "correo-de-su-github@ejemplo.com"
    copy secrets\secretos.example.yml secrets\secretos.yml
