@@ -41,7 +41,8 @@ sedes:
     # [puerto en el anfitrión (127.0.0.1), puerto en la VM]
     puertos: [[8080, 8080], [4180, 4180], [1389, 389], [1053, 53]]
   coatepec:
-    habilitada: false        # Integrante B: cambiar a true al tener su playbook
+    habilitada: true         # Integrante B: VM creada por sedes/coatepec/crear.ps1 (VBoxManage), no por Vagrant
+    aprovisionamiento: sedes/coatepec/crear.ps1
     responsable: "Integrante B - Roberto Pérez de la Garza"
     tipo: linux
     hostname: cot-mail01
