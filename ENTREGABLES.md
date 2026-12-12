@@ -25,8 +25,8 @@ Estados: ✅ terminado y verificado · 🟡 parcial · ⬜ pendiente.
 | U6 | VM creadas desde código; ≥ 3 servicios en contenedores; nodo **Debian 13** | A | `xal-idm01` (Debian 13) con 6 contenedores: [construcción](evidencias/xalapa/01-construccion-desde-cero.log), [as-built](docs/as-built-xalapa.md) | ✅ |
 | U6 | Nodo **Windows Server 2025** (Córdoba) | C | `cor-win01` | ⬜ |
 | U5 | Directorio con OU por sede + proveedor de identidad con SSO al portal y a otro servicio; usuario de prueba creado por código entra con la misma cuenta en dos servicios | A | [validación 25/25](evidencias/xalapa/02-validacion-25-de-25.log), [SSO en navegador](evidencias/xalapa/sso-navegador-intranet.md), [Parte A §A.5](docs/documentacion/01-integrante-a-xalapa.md) | ✅ (falta captura en el portal cuando C lo despliegue) |
-| U3 | Correo `sierraverde.test` con SPF, DKIM y DMARC por código | B (DNS: A) | SPF y DMARC ya publicados por el DNS de Xalapa; servidor y DKIM: `evidencias/coatepec/` | 🟡 |
-| U4 | RAID por software, NAS Linux + Windows con cuotas/permisos, respaldo automático a NAS y nube | B | `evidencias/coatepec/` | ⬜ |
+| U3 | Correo `sierraverde.test` con SPF, DKIM y DMARC por código | B (DNS: A) | SPF y DMARC publicados por Xalapa; DKIM en `config/nexo.yml`; envío/recepción y `dkim=pass`: [evidencias 4](evidencias/coatepec/README.md), [Parte B §B.5.1](docs/documentacion/02-integrante-b-coatepec.md), [ADR-006](docs/adr/ADR-006-correo.md) | ✅ |
+| U4 | RAID por software, NAS Linux + Windows con cuotas/permisos, respaldo automático a NAS y nube | B | RAID 5, NAS Linux/Windows, cuotas, respaldo y restauración, simulacros (RTO 3.0 min): [evidencias 5–12](evidencias/coatepec/README.md), [ADR-007](docs/adr/ADR-007-almacenamiento-respaldos.md) | 🟡 (falta la copia a Azure: espera el SAS de C) |
 | U7 | Portal de trazabilidad en la nube con HTTPS y conexión segura al laboratorio | C | `evidencias/nube/` | ⬜ |
 | U1 | Monitoreo que registra todos los nodos (incluidos Windows y nube) y alerta por correo | C | `evidencias/huatusco/` | ⬜ |
 | U2 | Prueba de carga automatizada con línea base | C | `tests/carga/` + informe | ⬜ |

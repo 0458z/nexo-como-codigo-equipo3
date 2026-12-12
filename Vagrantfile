@@ -16,6 +16,7 @@ Vagrant.configure('2') do |config|
 
   CFG['sedes'].each do |clave, s|
     next unless s['habilitada']
+    next if s['aprovisionamiento']   # sede con script propio (p. ej. sedes/coatepec/crear.ps1, VBoxManage)
 
     config.vm.define clave, primary: (clave == 'xalapa') do |m|
       m.vm.box      = s['box'] || CFG['vagrant']['box_debian']

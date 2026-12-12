@@ -1,0 +1,55 @@
+- name: Instalar mdadm
+  ansible.builtin.apt: { name: mdadm, state: present }
+
+- name: Script que asegura el arreglo sin destruir datos
+  ansible.builtin.template: { src: nexo-raid.sh.j2, dest: /usr/local/sbin/nexo-raid.sh, mode: "0755" }
+
+- name: Crear / ensamblar / reparar el RAID {{ raid_level }}
+  ansible.builtin.command: /usr/local/sbin/nexo-raid.sh
+  register: raid_run
+  changed_when: raid_run.stdout_lines | last != 'OK'
+
+- name: Sistema de archivos ext4 en el arreglo
+  community.general.filesystem: { fstype: ext4, dev: "/dev/md/{{ raid_name }}", opts: "-L nas" }
+
+- name: UUID del sistema de archivos
+  ansible.builtin.command: blkid -s UUID -o value /dev/md/{{ raid_name }}
+  register: nas_uuid
+  changed_when: false
+
+- name: Activar cuotas de proyecto en el ext4 del NAS (una sola vez; desmonta un momento si ya estaba montado)
+  ansible.builtin.shell: |
+    set -e
+    dev=/dev/md/{{ raid_name }}
+    if tune2fs -l "$dev" | grep -E '^Filesystem features:' | grep -qw project; then echo OK; exit 0; fi
+    if findmnt {{ nas_root }} >/dev/null; then
+      systemctl stop smbd nfs-server 2>/dev/null || true
+      umount {{ nas_root }}
+    fi
+    e2fsck -fp "$dev"
+    tune2fs -O project -Q prjquota "$dev"
+    echo CHANGED
+  args: { executable: /bin/bash }
+  register: nas_prjquota
+  changed_when: "'CHANGED' in nas_prjquota.stdout"
+
+- name: Montar el arreglo en {{ nas_root }} (por UUID)
+  ansible.posix.mount:
+    path: "{{ nas_root }}"
+    src: "UUID={{ nas_uuid.stdout }}"
+    fstype: ext4
+    opts: defaults,nofail,prjquota
+    state: mounted
+
+- name: Leer definicion del arreglo (sin "spares=", que solo aparece mientras sincroniza)
+  ansible.builtin.shell: set -o pipefail; mdadm --detail --scan | sed -E 's/ spares=[0-9]+//'
+  args: { executable: /bin/bash }
+  register: md_scan
+  changed_when: false
+
+- name: mdadm.conf (arreglo + alertas por correo a {{ mail_admin }})
+  ansible.builtin.template: { src: mdadm.conf.j2, dest: /etc/mdadm/mdadm.conf, mode: "0644" }
+  notify: actualizar initramfs
+
+- name: Monitor de mdadm activo (envia correo ante falla de disco)
+  ansible.builtin.service: { name: mdmonitor, state: started, enabled: true }

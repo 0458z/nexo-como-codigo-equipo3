@@ -1,0 +1,11 @@
+# Gestionado por Ansible (rol monitoring, sede {{ sede }})
+Server={{ zabbix_server }}
+ServerActive={{ zabbix_server }}
+Hostname={{ vm_hostname }}
+# La accion de autorregistro de C enlaza la plantilla "NEXO Sede" cuando el metadata contiene "sierraverde"
+HostMetadata=sierraverde linux {{ sede }}
+ListenIP={{ lab_ip }},127.0.0.1
+# Estado del RAID para el disparador "disco del arreglo fallido" (lo define C en la plantilla)
+UserParameter=nexo.raid.degraded,grep -c '_' /proc/mdstat
+# Segundos desde el ultimo respaldo correcto (lo escribe backup-db.sh); sin respaldo = edad enorme -> dispara la alerta
+UserParameter=nexo.backup.age,echo $(( $(date +%s) - $(cat {{ state_dir }}/ultimo-respaldo 2>/dev/null || echo 0) ))

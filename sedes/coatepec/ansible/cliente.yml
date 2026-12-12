@@ -1,0 +1,57 @@
+# Cliente Linux de pruebas de la sede Coatepec (10.10.20.20): monta el NAS por NFS y usa el correo.
+# Mismos UID/GID que el servidor (group_vars/all.yml) para que NFS respete los permisos por area.
+- name: Cliente Linux de pruebas - Coatepec
+  hosts: all
+  connection: local
+  become: true
+  vars:
+    vm_hostname: cliente-coatepec
+    cliente_ip: 10.10.20.20
+  tasks:
+    - name: Nombre de host
+      ansible.builtin.hostname: { name: "{{ vm_hostname }}" }
+
+    - name: /etc/hosts con el nombre del cliente
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.1\.1\s'
+        line: "127.0.1.1 {{ vm_hostname }}.{{ mail_domain }} {{ vm_hostname }}"
+
+    - name: Paquetes del cliente
+      ansible.builtin.apt:
+        name: [nfs-common, curl, bind9-dnsutils]
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: IP del laboratorio
+      ansible.builtin.copy:
+        dest: /etc/network/interfaces.d/nexo-lab
+        content: |
+          # Gestionado por Ansible (cliente.yml)
+          auto {{ lab_if }}
+          iface {{ lab_if }} inet static
+              address {{ cliente_ip }}/{{ lab_prefix }}
+        mode: "0644"
+      register: cli_net
+
+    - name: Levantar la interfaz
+      ansible.builtin.shell: ifdown --force {{ lab_if }} 2>/dev/null || true; ifup {{ lab_if }}
+      when: cli_net is changed
+
+    - name: Grupos por area (mismo GID que el NAS)
+      ansible.builtin.group: { name: "{{ item.group }}", gid: "{{ item.gid }}" }
+      loop: "{{ areas }}"
+
+    - name: Usuarios (mismo UID que el NAS)
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        uid: "{{ item.uid }}"
+        group: "{{ item.group }}"
+        shell: /bin/bash
+      loop: "{{ nexo_users }}"
+      loop_control: { label: "{{ item.name }}" }
+
+    - name: Puntos de montaje por area
+      ansible.builtin.file: { path: "/mnt/nas/{{ item.name }}", state: directory, mode: "0755" }
+      loop: "{{ areas }}"

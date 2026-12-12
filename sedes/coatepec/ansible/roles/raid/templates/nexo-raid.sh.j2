@@ -1,0 +1,51 @@
+#!/bin/bash
+# nexo-raid.sh - asegura el arreglo /dev/md/{{ raid_name }} SIN destruir datos (gestionado por Ansible).
+# Salida (stdout, ultima linea): OK | ASSEMBLED | CREATED | REPAIRED
+#  - Nunca ejecuta mdadm --create sobre un disco que ya tenga superbloque RAID.
+#  - Los discos se eligen por tamano ({{ raid_disk_bytes }} bytes), excluyendo el disco del sistema.
+#  - Si el arreglo esta degradado y hay un disco nuevo en blanco del tamano correcto, lo agrega (reconstruccion).
+set -euo pipefail
+MD=/dev/md/{{ raid_name }}
+SIZE={{ raid_disk_bytes }}
+N={{ raid_disk_count }}
+LEVEL={{ raid_level }}
+NAME={{ raid_name }}
+{% raw %}
+root_disk=$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" | head -1)
+mapfile -t CAND < <(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s="$SIZE" -v r="$root_disk" '$2==s && $3=="disk" && $1!=r {print "/dev/"$1}')
+has_sb() { mdadm --examine "$1" >/dev/null 2>&1; }
+status=OK
+
+if [ ! -e "$MD" ]; then
+  mdadm --assemble --scan >/dev/null 2>&1 || true
+  [ -e "$MD" ] && status=ASSEMBLED
+fi
+
+if [ ! -e "$MD" ]; then
+  blank=()
+  for d in "${CAND[@]}"; do has_sb "$d" || blank+=("$d"); done
+  if [ $(( ${#CAND[@]} - ${#blank[@]} )) -gt 0 ]; then
+    echo "ERROR: hay discos con superbloque RAID pero el arreglo no se pudo ensamblar. Ver runbook (RAID)." >&2
+    exit 2
+  fi
+  if [ "${#blank[@]}" -lt "$N" ]; then
+    echo "ERROR: se esperaban $N discos de $SIZE bytes en blanco y hay ${#blank[@]}." >&2
+    exit 3
+  fi
+  mdadm --create "$MD" --run --level="$LEVEL" --raid-devices="$N" --name="$NAME" "${blank[@]:0:$N}" >/dev/null 2>&1
+  status=CREATED
+fi
+
+if mdadm --detail "$MD" | grep -Eq '^ *State :.*degraded'; then
+  mdadm --manage "$MD" --remove failed >/dev/null 2>&1 || true
+  mdadm --manage "$MD" --remove detached >/dev/null 2>&1 || true
+  for d in "${CAND[@]}"; do
+    if ! has_sb "$d"; then
+      mdadm --manage "$MD" --add "$d" >/dev/null
+      status=REPAIRED
+      break
+    fi
+  done
+fi
+echo "$status"
+{% endraw %}

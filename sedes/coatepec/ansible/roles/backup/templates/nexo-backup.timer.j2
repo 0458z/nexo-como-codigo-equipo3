@@ -1,0 +1,11 @@
+# Gestionado por Ansible (rol backup)
+[Unit]
+Description=Respaldo diario de la BD de trazabilidad
+
+[Timer]
+OnCalendar={{ backup_oncalendar }}
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
