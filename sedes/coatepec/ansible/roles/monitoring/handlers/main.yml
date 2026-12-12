@@ -1,0 +1,2 @@
+- name: reiniciar agente zabbix
+  ansible.builtin.service: { name: zabbix-agent, state: restarted }

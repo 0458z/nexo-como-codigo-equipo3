@@ -1,0 +1,43 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 7df96b18c230490a9a0a9e2307226338
+      name: Templates
+  templates:
+    - uuid: 3dcb12011be8491a81868dc5ae6749a4
+      template: 'NEXO Sede'
+      name: 'NEXO Sede'
+      groups:
+        - name: Templates
+      items:
+        - uuid: 14709a7317954befbcacbf98694bbd23
+          name: 'Agente disponible'
+          type: ZABBIX_ACTIVE
+          key: agent.ping
+          delay: 30s
+          triggers:
+            - uuid: ea2dcf05ae4e4f9b9069332511764410
+              expression: 'nodata(/NEXO Sede/agent.ping,3m)=1'
+              name: '{HOST.NAME} no reporta (3 min)'
+              priority: HIGH
+        - uuid: 4ca36af6a0ef4c8f91ee23fb79f45169
+          name: 'Edad del ultimo respaldo de trazabilidad'
+          type: ZABBIX_ACTIVE
+          key: nexo.backup.age
+          units: s
+          triggers:
+            - uuid: 823a80728ae740d2a984624e90258553
+              expression: 'last(/NEXO Sede/nexo.backup.age)>86400'
+              name: 'Respaldo de trazabilidad con mas de 24 h en {HOST.NAME}'
+              priority: AVERAGE
+        - uuid: 38cacdfca0ec4cbdb8315b100b551df9
+          name: 'RAID: discos fallidos'
+          type: ZABBIX_ACTIVE
+          key: nexo.raid.degraded
+          delay: 30s
+          triggers:
+            - uuid: f0a5376e4ea743a1827b1bcf22ca57a6
+              expression: 'last(/NEXO Sede/nexo.raid.degraded)>0'
+              name: 'RAID degradado en {HOST.NAME}'
+              priority: HIGH
+
