@@ -9,3 +9,8 @@ useDefault = true
 [[allowlists]]
 description = "Marcadores de la plantilla de secretos"
 regexes = ['''^CAMBIAR[A-Z0-9_]*$''']
+
+[[allowlists]]
+description = "Cadena JDBC de Keycloak (host y puerto de la BD interna, sin contraseña)"
+regexTarget = "line"
+regexes = ['''KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak''']
