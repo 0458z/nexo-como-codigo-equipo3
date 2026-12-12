@@ -1,0 +1,67 @@
+#!/bin/bash
+# Restauracion de la BD de trazabilidad (gestionado por Ansible, rol backup).
+#
+# Uso:  restore-db.sh [ARCHIVO|ultimo] [--desde-nube] [--destino BD] [--conservar]
+#   Sin --destino: PRUEBA de restauracion en la BD temporal trazabilidad_restore_test,
+#                  compara el conteo de filas de cada tabla con la BD de origen y borra la temporal (salvo --conservar).
+#   --destino BD : restauracion REAL (recuperacion ante desastre): recrea BD y carga el respaldo.
+#   Siempre se restaura en la BD local de la sede (RESTORE_PG*): el origen puede ser la BD del portal de C,
+#   a la que solo se tiene acceso de lectura.
+#   --desde-nube : descarga el respaldo del almacenamiento de objetos (si el NAS se perdio).
+set -euo pipefail
+set -a; . /etc/nexo-backup.env; set +a
+
+FILE=ultimo; FROM_CLOUD=0; TARGET=""; KEEP=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --desde-nube) FROM_CLOUD=1 ;;
+    --destino)    TARGET="$2"; shift ;;
+    --conservar)  KEEP=1 ;;
+    *)            FILE="$1" ;;
+  esac
+  shift
+done
+
+WORK="$NAS_BACKUP_DIR"
+if [ "$FROM_CLOUD" = 1 ]; then
+  [ -n "${RCLONE_CONFIG_NUBE_TYPE:-}" ] || { echo "ERROR: nube no configurada" >&2; exit 1; }
+  WORK=$(mktemp -d)
+  if [ "$FILE" = ultimo ]; then
+    FILE=$(rclone lsf "nube:$BACKUP_BUCKET/trazabilidad/" --include 'trazabilidad-*.sql.gz' | sort | tail -1)
+  fi
+  rclone copy "nube:$BACKUP_BUCKET/trazabilidad/$FILE" "$WORK/"
+  rclone copy "nube:$BACKUP_BUCKET/trazabilidad/$FILE.sha256" "$WORK/"
+fi
+[ "$FILE" = ultimo ] && FILE=$(readlink "$WORK/ultimo.sql.gz")
+FILE=$(basename "$FILE")
+echo "Respaldo: $WORK/$FILE"
+( cd "$WORK" && sha256sum -c "$FILE.sha256" )
+
+TEST=0
+if [ -z "$TARGET" ]; then TARGET=trazabilidad_restore_test; TEST=1; fi
+# Conexion de destino (BD local) y de origen (la que se respalda)
+dst_psql() { PGHOST=$RESTORE_PGHOST PGPORT=$RESTORE_PGPORT PGUSER=$RESTORE_PGUSER PGPASSWORD=$RESTORE_PGPASSWORD psql "$@"; }
+dst_psql -q -v ON_ERROR_STOP=1 -d postgres -c "DROP DATABASE IF EXISTS $TARGET WITH (FORCE)" -c "CREATE DATABASE $TARGET"
+gunzip -c "$WORK/$FILE" | dst_psql -q -v ON_ERROR_STOP=1 -d "$TARGET" >/dev/null
+echo "Restaurado en la BD: $TARGET (servidor $RESTORE_PGHOST:$RESTORE_PGPORT); origen: $PGHOST:$PGPORT/$PGDATABASE"
+
+ok=1; n=0
+TABLES=$(dst_psql -tA -d "$TARGET" -c "SELECT schemaname||'.'||tablename FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') ORDER BY 1")
+for t in $TABLES; do
+  n=$((n+1))
+  dst=$(dst_psql -tA -d "$TARGET" -c "SELECT count(*) FROM $t")
+  if [ "$TEST" = 1 ]; then
+    src=$(psql -tA -d "$PGDATABASE" -c "SELECT count(*) FROM $t")
+    echo "  tabla $t: origen=$src restaurado=$dst"
+    [ "$dst" = "$src" ] || ok=0
+  else
+    echo "  tabla $t: restaurado=$dst"
+  fi
+done
+[ "$n" -gt 0 ] || { echo "  el respaldo no contiene tablas"; ok=0; }
+
+if [ "$TEST" = 1 ] && [ "$KEEP" = 0 ]; then
+  dst_psql -q -d postgres -c "DROP DATABASE $TARGET"
+fi
+[ "$FROM_CLOUD" = 1 ] && rm -rf "$WORK"
+if [ "$ok" = 1 ]; then echo "RESTAURACION OK"; else echo "RESTAURACION FALLIDA"; exit 1; fi

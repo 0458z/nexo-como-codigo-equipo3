@@ -1,0 +1,31 @@
+-- Datos de laboratorio de trazabilidad de lotes (Grupo Sierra Verde). Generado por Ansible (rol db_lab).
+-- Solo se ejecuta la primera vez que arranca el contenedor con el volumen vacio.
+CREATE TABLE IF NOT EXISTS lotes (
+  id            serial PRIMARY KEY,
+  codigo        text UNIQUE NOT NULL,
+  producto      text NOT NULL,
+  origen        text NOT NULL,
+  fecha_cosecha date NOT NULL,
+  kg            numeric(10,2) NOT NULL,
+  estado        text NOT NULL DEFAULT 'registrado'
+);
+CREATE TABLE IF NOT EXISTS movimientos (
+  id      serial PRIMARY KEY,
+  lote_id int NOT NULL REFERENCES lotes(id),
+  etapa   text NOT NULL,
+  sede    text NOT NULL,
+  fecha   timestamptz NOT NULL DEFAULT now(),
+  nota    text
+);
+INSERT INTO lotes (codigo, producto, origen, fecha_cosecha, kg, estado)
+SELECT 'SV-' || lpad(g::text, 5, '0'),
+       (ARRAY['cafe cereza','cafe pergamino','naranja','limon persa','cana de azucar'])[1 + g % 5],
+       (ARRAY['Xalapa','Coatepec','Huatusco','Cordoba'])[1 + g % 4],
+       date '2026-01-01' + (g % 300),
+       round((100 + (g * 37 % 900))::numeric, 2),
+       (ARRAY['registrado','procesado','enviado'])[1 + g % 3]
+FROM generate_series(1, 1000) AS g
+ON CONFLICT DO NOTHING;
+INSERT INTO movimientos (lote_id, etapa, sede, nota)
+SELECT id, (ARRAY['cosecha','beneficio','empaque','embarque'])[1 + id % 4], origen, 'dato de laboratorio'
+FROM lotes;

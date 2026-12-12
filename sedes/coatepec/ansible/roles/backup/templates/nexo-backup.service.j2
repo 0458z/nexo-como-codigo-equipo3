@@ -1,0 +1,10 @@
+# Gestionado por Ansible (rol backup)
+[Unit]
+Description=Respaldo de la BD de trazabilidad hacia NAS y nube
+After=network-online.target docker.service
+Wants=network-online.target
+RequiresMountsFor={{ nas_root }}
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backup-db.sh

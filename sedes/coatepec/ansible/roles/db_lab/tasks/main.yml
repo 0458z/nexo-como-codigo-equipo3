@@ -1,0 +1,44 @@
+# SUSTITUTO de la BD del portal de trazabilidad (la entrega C). Sirve para probar respaldo y restauracion
+# de punta a punta antes de la integracion. Corre en contenedor (cuenta para "servicios en contenedores").
+- name: Motor de contenedores
+  ansible.builtin.apt: { name: [docker.io, python3-docker], state: present }
+  when: db_lab_enabled
+
+- name: Docker activo
+  ansible.builtin.service: { name: docker, state: started, enabled: true }
+  when: db_lab_enabled
+
+- name: Carpetas de la BD de laboratorio
+  ansible.builtin.file: { path: "{{ item }}", state: directory, mode: "0755" }
+  loop: [/srv/dblab, /srv/dblab/init]
+  when: db_lab_enabled
+
+- name: Datos iniciales de trazabilidad (solo se cargan si la BD esta vacia)
+  ansible.builtin.template: { src: init.sql.j2, dest: /srv/dblab/init/01-trazabilidad.sql, mode: "0644" }
+  when: db_lab_enabled
+
+- name: Contenedor PostgreSQL de trazabilidad
+  community.docker.docker_container:
+    name: trazabilidad-db
+    image: "{{ db_lab_image }}"
+    restart_policy: unless-stopped
+    published_ports: ["127.0.0.1:{{ db_lab_port }}:5432"]
+    env:
+      POSTGRES_DB: "{{ db_name }}"
+      POSTGRES_USER: "{{ db_user }}"
+      POSTGRES_PASSWORD: "{{ db_password }}"
+    volumes:
+      - /srv/dblab/data:/var/lib/postgresql/data
+      - /srv/dblab/init:/docker-entrypoint-initdb.d:ro
+    state: started
+  no_log: true
+  when: db_lab_enabled
+
+- name: Esperar a que la BD acepte conexiones
+  ansible.builtin.command: docker exec trazabilidad-db pg_isready -U {{ db_user }} -d {{ db_name }}
+  register: pgready
+  until: pgready.rc == 0
+  retries: 30
+  delay: 2
+  changed_when: false
+  when: db_lab_enabled

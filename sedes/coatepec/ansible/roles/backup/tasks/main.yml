@@ -1,0 +1,32 @@
+- name: Origen de la BD (BD real del portal de C si esta definida; si no, la BD de laboratorio)
+  ansible.builtin.set_fact:
+    bk_db: >-
+      {{ {'host': nexo_secrets.PORTAL_DB_HOST, 'port': nexo_secrets.PORTAL_DB_PORT | default('5432'),
+          'name': nexo_secrets.PORTAL_DB_NAME, 'user': nexo_secrets.PORTAL_DB_USER,
+          'password': nexo_secrets.PORTAL_DB_PASSWORD}
+         if (nexo_secrets.PORTAL_DB_HOST | default('') | length > 0) else
+         {'host': '127.0.0.1', 'port': db_lab_port | string, 'name': db_name, 'user': db_user, 'password': db_password} }}
+  no_log: true
+
+- name: Entorno del respaldo (secretos solo dentro de la VM, modo 0600)
+  ansible.builtin.template: { src: nexo-backup.env.j2, dest: /etc/nexo-backup.env, mode: "0600" }
+  no_log: true
+
+- name: Carpeta de respaldos en el NAS (area administracion)
+  ansible.builtin.file: { path: "{{ backup_dir }}", state: directory, owner: root, group: area_admin, mode: "2770" }
+
+- name: Scripts de respaldo y restauracion
+  ansible.builtin.template: { src: "{{ item }}.j2", dest: "/usr/local/bin/{{ item }}", mode: "0750" }
+  loop: [backup-db.sh, restore-db.sh]
+
+- name: Servicio y temporizador systemd del respaldo
+  ansible.builtin.template: { src: "{{ item }}.j2", dest: "/etc/systemd/system/{{ item }}", mode: "0644" }
+  loop: [nexo-backup.service, nexo-backup.timer]
+  register: bk_units
+
+- name: Recargar systemd si cambiaron las unidades
+  ansible.builtin.systemd: { daemon_reload: true }
+  when: bk_units is changed
+
+- name: Temporizador de respaldo activo
+  ansible.builtin.systemd: { name: nexo-backup.timer, enabled: true, state: started }
