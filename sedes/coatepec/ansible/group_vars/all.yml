@@ -1,0 +1,73 @@
+# Variables NO secretas de la sede Coatepec (Integrante B).
+# Los secretos llegan en /root/.nexo/vars.json (generado desde secrets/coatepec/coatepec.env, ignorado por git).
+# hostname, IP y prefijo vienen de config/nexo.yml (sede.ps1 los pasa como variables extra y mandan sobre estos).
+
+sede: coatepec
+vm_hostname: cot-mail01
+mail_domain: sierraverde.test
+mail_fqdn: "mail.{{ mail_domain }}"
+state_dir: /var/lib/nexo
+
+# ---- Red (plan del equipo 10.10.0.0/16 en modo puente; Coatepec = 10.10.20.0/24)
+lab_network: 10.10.0.0/16
+lab_if: enp0s8            # NIC2: modo puente (MAC fija de config/nexo.yml)
+lab_ip: 10.10.20.10
+lab_prefix: 16
+lab_gateway: ""           # router de la sede; vacio = sin ruta por defecto en esta NIC (el /16 es directo)
+# Rutas estaticas persistentes: la nube (Azure, lado VPN) se alcanza por el tunel WireGuard de hua-mon01 (Integrante C)
+lab_routes:
+  - { network: 10.10.100.0/24, via: 10.10.40.10 }
+hostonly_if: enp0s9       # NIC3 opcional: solo-anfitrion, para probar SMB desde el Windows del anfitrion
+hostonly_ip: 192.168.1.110
+hostonly_prefix: 24
+hostonly_network: 192.168.1.0/24
+nat_if: enp0s3            # NIC1: NAT (internet para apt + SSH de administracion por port-forward)
+upstream_dns: 10.0.2.3    # DNS del NAT de VirtualBox
+# Hosts del laboratorio que esta sede conoce (DNS de laboratorio; A publicara el definitivo)
+lab_hosts:
+  - { name: "mail.sierraverde.test",            ip: 10.10.20.10 }
+  - { name: "nas.sierraverde.test",             ip: 10.10.20.10 }
+  - { name: "cot-mail01.sierraverde.test",       ip: 10.10.20.10 }
+  - { name: "cot-cliente01.sierraverde.test",    ip: 10.10.20.20 }
+
+# ---- Usuarios y areas (UID/GID fijos: NFS aplica permisos por numero, deben coincidir en los clientes)
+# quota_mb: cuota por area en el NAS (cuota de proyecto ext4; id de proyecto = GID del area).
+# El RAID 5 tiene ~2 GiB utiles; administracion es mayor porque guarda los respaldos de la BD.
+areas:
+  - { name: administracion, group: area_admin,   gid: 3001, quota_mb: 900 }
+  - { name: produccion,     group: area_prod,    gid: 3002, quota_mb: 450 }
+  - { name: calidad,        group: area_calidad, gid: 3003, quota_mb: 450 }
+nexo_users:
+  - { name: ana,   uid: 2001, group: area_admin,   fullname: "Ana (Administracion)" }
+  - { name: pedro, uid: 2002, group: area_prod,    fullname: "Pedro (Produccion)" }
+  - { name: lucia, uid: 2003, group: area_calidad, fullname: "Lucia (Calidad)" }
+mail_admin: ana           # recibe alertas de root, postmaster, mdadm y reportes DMARC
+
+# ---- Correo
+dkim_selector: lab
+dkim_dir: /etc/dkim
+mail_networks: "127.0.0.0/8 [::1]/128 {{ lab_network }} {{ hostonly_network }}"
+
+# ---- Almacenamiento
+raid_name: nas
+raid_level: 5
+raid_disk_count: 3
+raid_disk_bytes: 1073741824     # los discos del RAID se detectan por tamano (1 GiB), nunca por nombre
+nas_root: /srv/nas
+nfs_clients: "{{ lab_network }}"
+
+# ---- Base de datos de trazabilidad
+# Mientras C no entregue la BD real del portal, se usa una BD de laboratorio en contenedor (rol db_lab).
+db_lab_enabled: true
+db_lab_image: docker.io/library/postgres:17
+db_lab_port: 5432
+db_name: trazabilidad
+db_user: trazabilidad
+
+# ---- Respaldos
+backup_dir: "{{ nas_root }}/administracion/respaldos"
+backup_keep_days: 14
+backup_oncalendar: "*-*-* 02:00:00"
+
+# ---- Monitoreo (servidor Zabbix de C: hua-mon01, Zabbix 7.0, puerto 10051)
+zabbix_server: 10.10.40.10   # hua-mon01 (C)

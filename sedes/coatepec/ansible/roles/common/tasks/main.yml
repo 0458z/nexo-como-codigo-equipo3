@@ -1,0 +1,46 @@
+- name: Nombre de host
+  ansible.builtin.hostname:
+    name: "{{ vm_hostname }}"
+
+- name: /etc/hosts con el FQDN del correo
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s'
+    line: "127.0.1.1 {{ mail_fqdn }} {{ vm_hostname }}.{{ mail_domain }} {{ vm_hostname }}"
+
+- name: Paquetes base
+  ansible.builtin.apt:
+    name: [curl, ca-certificates, acl, rclone, postgresql-client, python3-passlib, bind9-dnsutils, lsof, jq]
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Usuario administrativo comun del equipo (usuario_vm de secrets/secretos.yml, con sudo)
+  ansible.builtin.user:
+    name: "{{ nexo_usuario_equipo.usuario_vm }}"
+    password: "{{ nexo_usuario_equipo.password_vm | password_hash('sha512', 'nexo' ~ vm_hostname | regex_replace('[^a-zA-Z0-9]', '')) }}"
+    shell: /bin/bash
+    groups: [sudo]
+    append: true
+  when: (nexo_usuario_equipo | default({})).usuario_vm is defined
+  no_log: true
+
+- name: Directorio de estado
+  ansible.builtin.file: { path: "{{ state_dir }}", state: directory, mode: "0755" }
+
+- name: Grupos por area (GID fijo)
+  ansible.builtin.group: { name: "{{ item.group }}", gid: "{{ item.gid }}" }
+  loop: "{{ areas }}"
+
+- name: Usuarios de la sede (UID fijo; misma cuenta para correo, Samba y NFS)
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    uid: "{{ item.uid }}"
+    group: "{{ item.group }}"
+    comment: "{{ item.fullname }}"
+    shell: /bin/bash
+    create_home: true
+    password: "{{ mail_user_password | password_hash('sha512', 'nexo' ~ item.name) }}"
+  loop: "{{ nexo_users }}"
+  loop_control: { label: "{{ item.name }}" }
+  no_log: true

@@ -1,0 +1,3 @@
+- name: reiniciar interfaces del laboratorio
+  ansible.builtin.shell: |
+    for i in {{ lab_if }} {{ hostonly_if if hostonly_ip else '' }}; do ifdown --force "$i" 2>/dev/null || true; ip -4 addr flush dev "$i"; ifup "$i"; done
