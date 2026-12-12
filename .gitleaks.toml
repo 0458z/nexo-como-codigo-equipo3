@@ -1,0 +1,11 @@
+# Configuración de gitleaks del proyecto (la usa .github/workflows/validacion.yml).
+# Se usan todas las reglas por defecto; solo se ignoran los marcadores de la
+# plantilla secrets/secretos.example.yml (valores "CAMBIAR..."), que no son secretos.
+title = "NEXO como Código"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Marcadores de la plantilla de secretos"
+regexes = ['''^CAMBIAR[A-Z0-9_]*$''']
