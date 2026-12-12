@@ -12,3 +12,5 @@ secrets/*
 logs/
 tools/diag-host.txt
 *.retry
+# Scripts personales del equipo anfitrión (no se versionan)
+tools/local/
