@@ -1,0 +1,39 @@
+# SUSTITUTO del DNS interno de A (Xalapa). Cuando A publique sierraverde.test con los registros de
+# {{ state_dir }}/dns-records.txt, poner dns_lab_enabled=false y apuntar resolv.conf al DNS de A.
+- name: dnsmasq
+  ansible.builtin.apt: { name: dnsmasq, state: present }
+
+- name: Zona de laboratorio sierraverde.test (A, MX, SPF, DKIM, DMARC)
+  ansible.builtin.template: { src: sierraverde.conf.j2, dest: /etc/dnsmasq.d/sierraverde.conf, mode: "0644" }
+  notify: reiniciar dnsmasq
+
+- name: dnsmasq activo
+  ansible.builtin.service: { name: dnsmasq, state: started, enabled: true }
+
+- name: Aplicar la zona antes de seguir
+  ansible.builtin.meta: flush_handlers
+
+- name: Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhclient
+  ansible.builtin.lineinfile:
+    path: /etc/dhcp/dhclient.conf
+    regexp: '^supersede domain-name-servers'
+    line: "supersede domain-name-servers 127.0.0.1;"
+  when: lookup('ansible.builtin.fileglob', '/etc/dhcp/dhclient.conf') | length > 0
+
+- name: Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhcpcd
+  ansible.builtin.lineinfile:
+    path: /etc/dhcpcd.conf
+    regexp: '^nohook resolv.conf'
+    line: "nohook resolv.conf"
+  when: lookup('ansible.builtin.fileglob', '/etc/dhcpcd.conf') | length > 0
+  notify: recargar dhcpcd
+
+- name: Aplicar la configuracion de dhcpcd antes de fijar resolv.conf
+  ansible.builtin.meta: flush_handlers
+
+- name: resolv.conf apunta al dnsmasq local
+  ansible.builtin.copy:
+    dest: /etc/resolv.conf
+    content: "# Gestionado por Ansible (rol dns_lab)\nnameserver 127.0.0.1\nsearch {{ mail_domain }}\n"
+    mode: "0644"
+    unsafe_writes: true

@@ -1,0 +1,8 @@
+; Registros que A debe publicar en el DNS interno de {{ mail_domain }} (generado por Ansible)
+; La llave DKIM es estable entre reconstrucciones: se guarda en secrets\dkim\ fuera del repositorio.
+{{ mail_fqdn }}.                     IN A     {{ lab_ip }}
+nas.{{ mail_domain }}.               IN A     {{ lab_ip }}
+{{ mail_domain }}.                   IN MX 10 {{ mail_fqdn }}.
+{{ mail_domain }}.                   IN TXT   "v=spf1 mx ip4:{{ lab_ip }} -all"
+_dmarc.{{ mail_domain }}.            IN TXT   "v=DMARC1; p=quarantine; rua=mailto:dmarc@{{ mail_domain }}; adkim=s; aspf=s"
+{{ dkim_selector }}._domainkey.{{ mail_domain }}. IN TXT ( {% for c in dkim_txt_chunks %}"{{ c }}" {% endfor %})

@@ -1,0 +1,7 @@
+# Gestionado por Ansible (rol mail): configuracion de libunbound para OpenDKIM
+server:
+    local-zone: "test." nodefault
+    domain-insecure: "{{ mail_domain }}"
+forward-zone:
+    name: "."
+    forward-addr: 127.0.0.1
