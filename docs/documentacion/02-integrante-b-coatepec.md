@@ -246,8 +246,8 @@ reconstrucción en `evidencias/coatepec/simulacro-raid-*.log`.
 | --- | --- | --- | --- |
 | Xalapa | A — Mario | MX, `mail`, `nas` y DKIM (`config/nexo.yml`) | Publicarlos en BIND (ya están en `config/nexo.yml`); que `nexo.ps1` llame a `sedes/coatepec/crear.ps1` y `destruir.ps1` |
 | Huatusco | C — Cristóbal | SMTP 10.10.20.10:25 para alertas; agente de Coatepec; plantilla «NEXO Sede» | Importar la plantilla, acción de autorregistro (`sierraverde`), medio Email hacia 10.10.20.10; `ip_forward` en `hua-mon01` y `AllowedIPs` con 10.10.0.0/16 en el peer de Azure |
-| Córdoba | C — Cristóbal | NAS por SMB desde `cor-win01` | Montar `\\nas.sierraverde.test\<área>` con las cuentas de área |
-| Nube | C — Cristóbal | Copias de la BD en Azure Blob | SAS recibido y probado (caduca el 2026-12-31: renovarlo antes, o antes de la defensa). Falta la contraseña de `respaldo_ro` |
+| Córdoba | C — Cristóbal | NAS por SMB desde `cor-win01` | Montar `\\10.10.20.10\administracion` (o `produccion`, `calidad`) con `SIERRAVERDE\ana` (o `pedro`, `lucia`); contraseña en `coatepec_smb_password` de `secrets/secretos.yml`, que `sede.ps1` también aplica a Samba |
+| Nube | C — Cristóbal | Copias de la BD en Azure Blob y origen del respaldo | SAS recibido y probado (caduca el 2026-12-31). Contraseña de `respaldo_ro` recibida; el respaldo apunta a 10.10.40.10 en cuanto las VM estén en la misma red (`PORTAL_DB_HOST` en `coatepec.env` y `provision`) |
 
 ## B.13 Declaración de uso de IA y fuentes
 
