@@ -62,7 +62,17 @@ function Initialize-SedeSecrets {
     }
 }
 
-function Get-Secrets { Read-EnvFile $SecretsEnv }
+function Get-Secrets {
+    # coatepec.env manda, salvo la contrasena Samba: si secrets/secretos.yml (compartido por el equipo) trae
+    # coatepec_smb_password, esa es la que usan ana, pedro y lucia, para que cor-win01 (C) monte el NAS con el mismo valor
+    $s = Read-EnvFile $SecretsEnv
+    if (Test-Path $TeamSecrets) {
+        foreach ($l in Get-Content $TeamSecrets -Encoding UTF8) {
+            if ($l -match '^coatepec_smb_password:\s*"?(.*?)"?\s*(#.*)?$' -and $Matches[1] -and $Matches[1] -notlike 'CAMBIAR*') { $s['SMB_USER_PASSWORD'] = $Matches[1] }
+        }
+    }
+    return $s
+}
 
 function Get-TeamUser {
     # Usuario administrativo comun del equipo (usuario_vm/password_vm de secrets/secretos.yml), si existe

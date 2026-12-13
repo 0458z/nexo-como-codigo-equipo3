@@ -19,11 +19,14 @@ contraseñas ni secretos (gitleaks: 0 hallazgos).
 | 11 | Simulacro — La VM de Coatepec se destruye y se reconstruye con código | [`simulacro-rto-20261212-153236.log`](simulacro-rto-20261212-153236.log), [`up-20261212-153314.log`](up-20261212-153314.log) | **RTO 3.0 min** (destrucción → servicio verificado) |
 | 12 | Validación posterior al simulacro | [`verify-20261212-153534.log`](verify-20261212-153534.log) | `RESULTADO: 0 falla(s)` |
 | 13 | Ficha as-built generada desde el sistema real | [`../../docs/as-built-coatepec.md`](../../docs/as-built-coatepec.md) | `sede.ps1 asbuilt` |
+| 14 | U4 — Respaldo **a la nube** (Azure Blob de C) y restauración `--desde-nube` | [`respaldo-nube-20261212-222252.log`](respaldo-nube-20261212-222252.log), [`provision-20261212-222154.log`](provision-20261212-222154.log), [`idempotencia-20261212-222359.log`](idempotencia-20261212-222359.log) (`changed=0`) y [`verify-20261212-222502.log`](verify-20261212-222502.log) (0 fallas, `NUBE OK`) | `nexo-backup.service` → `NUBE OK`; objeto y `sha256` en el contenedor `respaldos-trazabilidad`; restauración desde la nube 1000/1000 filas por tabla en 4 s |
 
 Otras bitácoras:
 - [`verify-20261212-152910.log`](verify-20261212-152910.log): primera validación tras la construcción (0 fallas), antes de ajustar la restauración.
 - [`provision-20261212-152921.log`](provision-20261212-152921.log): reaplicación de esa corrección (`changed=2`).
 
-**Pendiente de integración con C:** respaldo a Azure Blob y restauración `--desde-nube` (falta el SAS), respaldo de
-la BD real del portal (falta la contraseña de `respaldo_ro`), alerta de Zabbix por correo desde `hua-mon01` y montaje
-SMB desde `cor-win01`. El código ya está preparado; solo faltan esos datos.
+En las bitácoras de la evidencia 14 el nombre de la cuenta de almacenamiento de C se reemplazó por `<cuenta-de-C>`; el token SAS nunca
+sale de `secrets/coatepec/coatepec.env` ni de `/etc/nexo-backup.env` (modo 0600) en la VM.
+
+**Pendiente de integración con C:** respaldo de la BD real del portal (falta la contraseña de `respaldo_ro`), alerta de
+Zabbix por correo desde `hua-mon01` y montaje SMB desde `cor-win01`. El código ya está preparado; solo faltan esos datos.

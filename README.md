@@ -13,7 +13,7 @@ Antes de trabajar en el repositorio, lee [`CONTRIBUTING.md`](CONTRIBUTING.md) (c
 | Rol | Sede | Responsabilidad | Estado |
 |---|---|---|---|
 | Integrante A — Mario Gabriel Ocaña | Xalapa | Directorio (OpenLDAP), proveedor de identidad (Keycloak), DNS interno, estructura del repositorio | ✅ Implementado |
-| Integrante B — Roberto Pérez de la Garza | Coatepec | Correo, RAID/NAS, respaldos | Pendiente (`sedes/coatepec/`) |
+| Integrante B — Roberto Pérez de la Garza | Coatepec | Correo (SPF/DKIM/DMARC), RAID/NAS con cuotas, respaldos | ✅ Implementado ([`sedes/coatepec/`](sedes/coatepec/)); falta la parte que depende de la nube y del Zabbix de C |
 | Integrante C — Cristóbal Pérez Sánchez | Córdoba / Huatusco | Hipervisor, Windows Server 2025, monitoreo, portal en nube | Pendiente (`sedes/cordoba/`, `sedes/huatusco/`, `sedes/nube/`) |
 
 ## 1. Requisitos del anfitrión
@@ -22,8 +22,9 @@ Antes de trabajar en el repositorio, lee [`CONTRIBUTING.md`](CONTRIBUTING.md) (c
 | Windows 11 (o Linux/macOS con `nexo.sh`) | 10.0.26300 |
 | VirtualBox | 7.2.8 |
 | Vagrant | 2.4.9 |
-| RAM libre | 3 GB por la sede Xalapa |
+| RAM libre | 3 GB por la sede Xalapa + 2 GB por Coatepec |
 | Internet | Para descargar `bento/debian-13` (~600 MB, solo la 1ª vez) e imágenes de contenedor |
+| ISO de Debian 13 (solo Coatepec) | `debian-13.x.x-amd64-netinst.iso` en `<carpeta padre del repositorio>\iso\debian-13-amd64-netinst.iso` o en `NEXO_DEBIAN_ISO`; solo la 1ª vez |
 
 No hace falta instalar Ansible en el anfitrión: se ejecuta dentro de cada VM (`ansible_local`).
 
@@ -53,6 +54,12 @@ Opcional: `-Sede xalapa` para actuar sobre una sola sede. Cada ejecución deja s
 - **Intranet con SSO** (oauth2-proxy + app): segundo servicio con inicio de sesión único.
 - Usuario de sistema **zeta** (sudo) en la VM; usuario de prueba **zeta** en el directorio.
 
+## 4.1 Qué levanta la sede Coatepec (`cot-mail01`, Debian 13, 10.10.20.10)
+- **Correo** de `sierraverde.test` (Postfix, Dovecot, OpenDKIM): buzones `ana`, `pedro` y `lucia`; firma DKIM con selector `lab` publicada en el DNS de Xalapa; relay SMTP para las alertas de Zabbix.
+- **RAID 5** por software (mdadm, 3 discos de 1 GB) con **NAS** Samba y NFS por área (`administracion`, `produccion`, `calidad`), permisos por grupo y **cuotas** (900 / 450 / 450 MiB).
+- **Respaldo diario** de la BD de trazabilidad al NAS y a Azure Blob (rclone), con restauración comprobada.
+- La VM se crea con VBoxManage (`sedes/coatepec/crear.ps1`), no con Vagrant; el `Vagrantfile` la salta. Mientras `nexo.ps1` no la llame: `.\sedes\coatepec\crear.ps1`, `sede.ps1 validar`, `sede.ps1 idempotencia` y `destruir.ps1`. Detalle en [`sedes/coatepec/README.md`](sedes/coatepec/README.md).
+
 ## 5. Probar el inicio de sesión único (evidencia U5)
 1. `.\nexo.ps1 validar` → obtiene token para `zeta` en **dos** clientes (portal e intranet).
 2. Navegador: http://localhost:4180 → redirige a Keycloak → entrar como `zeta` → se ve la intranet.
@@ -71,6 +78,14 @@ Medidos en el equipo de referencia (i5-8350U, 16 GB de RAM, Windows 11 con Hyper
 | Recuperar el contenedor de Keycloak | `.\nexo.ps1 provision` | 2 min 28 s |
 | Destruir todo | `.\nexo.ps1 destroy` | 14 s |
 
+| Operación (sede Coatepec) | Comando | Tiempo |
+| --- | --- | --- |
+| Construcción desde cero con la imagen base ya creada | `.\sedes\coatepec\crear.ps1` | ≈ 3.5 min |
+| Pruebas de aceptación (33) | `.\sedes\coatepec\sede.ps1 validar` | ≈ 6 s |
+| Segunda ejecución (idempotencia, `changed=0`) | `.\sedes\coatepec\sede.ps1 idempotencia` | ≈ 34 s |
+| Falla y reemplazo de un disco del RAID | `.\sedes\coatepec\sede.ps1 raid-falla` | 1.8 min |
+| VM destruida y reconstruida (RTO) | `.\sedes\coatepec\sede.ps1 simulacro` | 3.0 min |
+
 Con menos de 1 GB de RAM libre en el anfitrión la VM puede congelarse: cerrar Docker Desktop, navegadores y VM ajenas antes de construir.
 
 ## 7. Estructura
@@ -87,7 +102,7 @@ nexo-como-codigo/
 ├── scripts/bootstrap-debian.sh
 ├── ansible/                  # xalapa.yml + roles comun, docker, dns, ldap, keycloak, intranet
 ├── tests/                    # pruebas de aceptación y generador de as-built por sede
-├── sedes/                    # punto de partida de Coatepec, Córdoba, Huatusco y nube
+├── sedes/                    # coatepec/ (crear.ps1, destruir.ps1, Ansible de la sede); Córdoba, Huatusco y nube
 ├── evidencias/               # bitácoras reales por sede
 ├── docs/                     # ADR, arquitectura, as-built, runbook, documentación por partes, guías del equipo
 ├── tools/                    # diagnóstico del anfitrión y de la VM, búsqueda de secretos
