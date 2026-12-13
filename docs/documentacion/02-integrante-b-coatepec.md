@@ -140,7 +140,7 @@ pasar de la cuota (`Disk quota exceeded`).
 | Programación | `nexo-backup.timer` (systemd), diario a las 02:00 (hasta 5 min de retraso aleatorio; `Persistent=true` recupera una ejecución perdida) |
 | Formato | `pg_dump --no-owner --no-privileges` comprimido + `sha256` |
 | Destino 1 | `/srv/nas/administracion/respaldos` (retención de 14 días) |
-| Destino 2 | Azure Blob con rclone (`azureblob`, SAS de C limitado al contenedor). Se activa con `RCLONE_CONFIG_NUBE_*` y `BACKUP_BUCKET` |
+| Destino 2 | Azure Blob con rclone (`azureblob`, SAS de C limitado al contenedor `respaldos-trazabilidad`, permisos leer/crear/escribir/listar, caduca el 2026-12-31). Se activa con `RCLONE_CONFIG_NUBE_*` y `BACKUP_BUCKET`. Probado el 2026-12-12: subida y restauración desde la nube correctas (evidencia 14) |
 | Restauración | `restore-db.sh [archivo] [--desde-nube] [--destino BD]`: verifica el `sha256`, restaura en la BD local y compara filas por tabla |
 | Alerta | `nexo.backup.age` (segundos desde el último respaldo correcto) para el disparador de Zabbix (> 24 h) |
 
@@ -181,7 +181,7 @@ SSH. Los datos de `config/nexo.yml` llegan como variables extra, así que el equ
 | Cuotas | 4 | Cuota activa en las 3 áreas; `lucia` no puede escribir más de 450 MiB en `calidad` |
 | DNS y DKIM | 4 | MX, SPF, DMARC y `opendkim-testkey` = `key OK` |
 | Correo | 4 | Entrega ana → pedro, firma DKIM presente y válida (`dkimverify`), IMAP |
-| Respaldo | 2 | Servicio de respaldo correcto y restauración con filas iguales al origen |
+| Respaldo | 2 | Servicio de respaldo correcto y restauración con filas iguales al origen (más la prueba de la nube, evidencia 14: `restore-db.sh --desde-nube`) |
 | Monitoreo y red | 4 | Agente activo hacia 10.10.40.10, metadata de autorregistro, IP 10.10.20.10/16, ruta a la nube |
 | Servicios | 8 | postfix, dovecot, opendkim, dnsmasq, smbd, nfs-server, docker, mdmonitor |
 
@@ -210,6 +210,7 @@ La ficha completa se genera desde el código y la VM con `.\sedes\coatepec\sede.
 | Segunda ejecución | `sede.ps1 idempotencia` | ≈ 34 s | `changed=0` |
 | Falla y reemplazo de un disco | `sede.ps1 raid-falla` | 1.8 min | Arreglo `clean` 3/3 |
 | VM destruida y reconstruida | `sede.ps1 simulacro` | 3.0 min | Validación 0 fallas |
+| Restauración desde Azure Blob | `restore-db.sh --desde-nube` | 4 s | 1000 / 1000 filas por tabla |
 
 ## B.10 Runbook de recuperación
 
@@ -237,6 +238,7 @@ reconstrucción en `evidencias/coatepec/simulacro-raid-*.log`.
 | La restauración habría escrito en el servidor del portal | El origen pasa a ser la BD de C con un usuario de solo lectura | `restore-db.sh` restaura siempre en la BD local (`RESTORE_PG*`) y compara todas las tablas |
 | Al cambiar la IP quedaba la anterior | `ifdown` usa la configuración nueva y no borra la vieja | `ip addr flush` antes de `ifup` |
 | `tar` equivocado al lanzar desde Git Bash | PowerShell tomaba el `tar` de Git | Se llama `System32\tar.exe` con ruta completa |
+| La primera subida a Azure falló (`no authentication method configured`) | Los scripts cargan `/etc/nexo-backup.env` con `.` de bash, y el SAS lleva `&` sin comillas: bash cortaba el valor en el primer `&` | Cada valor de la plantilla pasa por `\| quote` (comillas de shell) |
 
 ## B.12 Integración con otras sedes
 
@@ -245,7 +247,7 @@ reconstrucción en `evidencias/coatepec/simulacro-raid-*.log`.
 | Xalapa | A — Mario | MX, `mail`, `nas` y DKIM (`config/nexo.yml`) | Publicarlos en BIND (ya están en `config/nexo.yml`); que `nexo.ps1` llame a `sedes/coatepec/crear.ps1` y `destruir.ps1` |
 | Huatusco | C — Cristóbal | SMTP 10.10.20.10:25 para alertas; agente de Coatepec; plantilla «NEXO Sede» | Importar la plantilla, acción de autorregistro (`sierraverde`), medio Email hacia 10.10.20.10; `ip_forward` en `hua-mon01` y `AllowedIPs` con 10.10.0.0/16 en el peer de Azure |
 | Córdoba | C — Cristóbal | NAS por SMB desde `cor-win01` | Montar `\\nas.sierraverde.test\<área>` con las cuentas de área |
-| Nube | C — Cristóbal | Copias de la BD en Azure Blob | Entregar por privado el SAS (leer, crear, escribir, listar), el contenedor y la contraseña de `respaldo_ro` |
+| Nube | C — Cristóbal | Copias de la BD en Azure Blob | SAS recibido y probado (caduca el 2026-12-31: renovarlo antes, o antes de la defensa). Falta la contraseña de `respaldo_ro` |
 
 ## B.13 Declaración de uso de IA y fuentes
 
