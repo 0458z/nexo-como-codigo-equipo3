@@ -1,0 +1,17 @@
+# Túnel WireGuard: extremo del LABORATORIO (hua-mon01). Generado por Terraform.
+# NO subir a git. Ansible (rol tunel_nube) lo copia a /etc/wireguard/wg0.conf.
+[Interface]
+Address = 10.10.250.2/24
+PrivateKey = ${privada_huatusco}
+# hua-mon01 reenvía entre el laboratorio y la nube. Lo que llega de la nube
+# sale al laboratorio con la IP de hua-mon01 (así las otras sedes no necesitan
+# rutas para contestarle a la nube). DOCKER-USER: Docker bloquea el reenvío por defecto.
+PostUp = sysctl -w net.ipv4.ip_forward=1; iptables -I DOCKER-USER -i %i -j ACCEPT; iptables -I DOCKER-USER -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -s 10.10.250.0/24 -j MASQUERADE; iptables -t nat -A POSTROUTING -s 10.10.100.0/24 -j MASQUERADE
+PostDown = iptables -D DOCKER-USER -i %i -j ACCEPT; iptables -D DOCKER-USER -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -s 10.10.250.0/24 -j MASQUERADE; iptables -t nat -D POSTROUTING -s 10.10.100.0/24 -j MASQUERADE
+
+[Peer]
+# nube-portal01 (Azure)
+PublicKey = ${publica_nube}
+Endpoint = ${endpoint}:51820
+AllowedIPs = 10.10.100.0/24, 10.10.250.0/24
+PersistentKeepalive = 25
