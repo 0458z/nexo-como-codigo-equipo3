@@ -8,12 +8,18 @@ keycloak_realm: sierraverde
 # el script de validación. Poner en false para producción.
 keycloak_password_grant_pruebas: true
 
+# Integrante C: región de Azure donde quedó el portal. La elige sedes/nube/crear.ps1
+# entre las que permite la suscripción y la guarda en secrets/nube-region.txt.
+nube_region: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../secrets/nube-region.txt', errors='ignore') | default('southcentralus', true) | trim }}"
+
 # Clientes OIDC: un registro por servicio que usa inicio de sesión único.
 keycloak_clientes:
   - client_id: portal-trazabilidad          # Integrante C (portal en la nube)
     nombre: "Portal de trazabilidad de lotes"
     secreto: "{{ cliente_portal_secret }}"
-    redirects: ["https://portal.sierraverde.test/*", "http://localhost:*", "https://*.azurewebsites.net/*"]
+    # Integrante C: Keycloak solo acepta "*" al final de la ruta (no en el nombre del
+    # host), por eso va la dirección exacta del portal en Azure (sedes/nube/infra).
+    redirects: ["https://portal.sierraverde.test/*", "http://localhost:*", "https://sierraverde-portal-eq3.{{ nube_region }}.cloudapp.azure.com/*"]
   - client_id: intranet-xalapa              # Integrante A (2o servicio SSO)
     nombre: "Intranet corporativa Xalapa"
     secreto: "{{ cliente_intranet_secret }}"

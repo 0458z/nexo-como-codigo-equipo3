@@ -14,3 +14,8 @@ tools/diag-host.txt
 *.retry
 # Scripts personales del equipo anfitrión (no se versionan)
 tools/local/
+# Ajustes propios de cada PC (adaptador puente)
+config/nexo.local.yml
+# Python
+__pycache__/
+.pytest_cache/
