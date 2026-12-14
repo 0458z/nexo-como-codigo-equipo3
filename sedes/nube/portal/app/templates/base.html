@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Portal de trazabilidad{% endblock %} · Sierra Verde</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="{{ url_for('rutas.inicio') }}">Sierra Verde <span>· Trazabilidad de lotes</span></a>
+    <nav>
+      {% if usuario %}
+        <a href="{{ url_for('rutas.lista_lotes') }}">Lotes</a>
+        <a href="{{ url_for('rutas.nuevo_lote') }}">Registrar lote</a>
+        <span class="quien">{{ usuario.nombre }}</span>
+        <a href="{{ url_for('rutas.cerrar_sesion') }}">Salir</a>
+      {% else %}
+        <a class="boton" href="{{ url_for('rutas.iniciar_sesion') }}">Iniciar sesión</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% with mensajes = get_flashed_messages() %}
+      {% for m in mensajes %}<p class="aviso">{{ m }}</p>{% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer>Grupo Sierra Verde Agroindustrial · Atendido por: <strong>{{ sede_servidor }}</strong></footer>
+</body>
+</html>

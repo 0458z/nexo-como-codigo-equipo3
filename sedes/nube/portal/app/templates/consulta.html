@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Consulta {{ lote.codigo }}{% endblock %}
+{% block contenido %}
+<h1>Lote {{ lote.codigo }}</h1>
+<p class="datos">{{ lote.producto }} · cosechado en <strong>{{ lote.sede_origen }}</strong> el {{ lote.fecha_cosecha.strftime('%d/%m/%Y') }}</p>
+<ol class="linea">
+  {% for e in lote.etapas %}
+    <li><strong>{{ e.etapa }}</strong> — {{ e.sede }} · {{ e.registrado_en.strftime('%d/%m/%Y') }}</li>
+  {% endfor %}
+</ol>
+{% endblock %}

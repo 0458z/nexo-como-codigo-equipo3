@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar lote{% endblock %}
+{% block contenido %}
+<h1>Registrar un lote</h1>
+{% for e in errores %}<p class="error">{{ e }}</p>{% endfor %}
+<form method="post" class="formulario" action="{{ url_for('rutas.nuevo_lote') }}">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Código del lote <input name="codigo" value="{{ datos.codigo or '' }}" placeholder="CAF-2026-003" required></label>
+  <label>Producto <input name="producto" value="{{ datos.producto or '' }}" required></label>
+  <label>Sede de origen
+    <select name="sede_origen">
+      {% for s in sedes %}<option {% if datos.sede_origen == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Fecha de cosecha <input type="date" name="fecha_cosecha" value="{{ datos.fecha_cosecha or '' }}" required></label>
+  <label>Cantidad (kg) <input name="cantidad_kg" value="{{ datos.cantidad_kg or '' }}" inputmode="decimal" required></label>
+  <button type="submit">Registrar</button>
+</form>
+{% endblock %}

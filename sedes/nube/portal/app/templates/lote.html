@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}{{ lote.codigo }}{% endblock %}
+{% block contenido %}
+<h1>{{ lote.codigo }} · {{ lote.producto }}</h1>
+<p class="datos">Origen: <strong>{{ lote.sede_origen }}</strong> · Cosecha: {{ lote.fecha_cosecha.strftime('%d/%m/%Y') }}
+  · {{ '{:,.2f}'.format(lote.cantidad_kg) }} kg · Registrado por {{ lote.creado_por }}</p>
+<p><a href="{{ url_for('rutas.consulta', codigo=lote.codigo) }}">Ver la página pública de este lote</a></p>
+
+<h2>Recorrido del lote</h2>
+<ol class="linea">
+  {% for e in lote.eventos %}
+    <li><strong>{{ e.etapa }}</strong> — {{ e.sede }} · {{ e.registrado_en.strftime('%d/%m/%Y %H:%M') }}
+      <br><span class="suave">{{ e.descripcion }} ({{ e.usuario }})</span></li>
+  {% endfor %}
+</ol>
+
+<h2>Agregar etapa</h2>
+<form method="post" class="formulario" action="{{ url_for('rutas.nuevo_evento', codigo=lote.codigo) }}">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Etapa <select name="etapa">{% for e in etapas %}<option>{{ e }}</option>{% endfor %}</select></label>
+  <label>Sede <select name="sede">{% for s in sedes %}<option>{{ s }}</option>{% endfor %}</select></label>
+  <label>Descripción <input name="descripcion" maxlength="500"></label>
+  <button type="submit">Agregar</button>
+</form>
+{% endblock %}

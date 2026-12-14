@@ -1,0 +1,51 @@
+# Portal de trazabilidad + su base de datos, como contenedores.
+# Los valores con ${...} salen del archivo .env (que NO se sube a Git).
+name: nexo-portal
+
+services:
+  portal-db:
+    image: postgres:17-alpine          # versión 17: la Parte B respalda con pg_dump 17
+    container_name: nexo-portal-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trazabilidad
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD:?Falta PORTAL_DB_PASSWORD en .env}
+      RESPALDO_RO_PASSWORD: ${RESPALDO_RO_PASSWORD:?Falta RESPALDO_RO_PASSWORD en .env}
+      TZ: America/Mexico_City
+    volumes:
+      - portal-datos:/var/lib/postgresql/data   # los datos sobreviven si se recrea el contenedor
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Solo escucha en la IP indicada (por defecto, solo dentro de la propia VM).
+      - "${PORTAL_DB_IP:-127.0.0.1}:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d trazabilidad"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  portal:
+    build: .
+    image: nexo/portal-trazabilidad:local
+    container_name: nexo-portal
+    restart: unless-stopped
+    depends_on:
+      portal-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://portal:${PORTAL_DB_PASSWORD}@portal-db:5432/trazabilidad
+      PORTAL_SECRET_KEY: ${PORTAL_SECRET_KEY:?Falta PORTAL_SECRET_KEY en .env}
+      OIDC_ISSUER: ${OIDC_ISSUER:?Falta OIDC_ISSUER en .env}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-portal-trazabilidad}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Falta OIDC_CLIENT_SECRET en .env}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:?Falta OIDC_REDIRECT_URI en .env}
+      OIDC_URL_NAVEGADOR: ${OIDC_URL_NAVEGADOR:-}
+      PORTAL_SEDE: ${PORTAL_SEDE:-laboratorio}
+      PORTAL_COOKIE_SEGURA: ${PORTAL_COOKIE_SEGURA:-0}
+      PGTZ: America/Mexico_City            # fechas y horas en hora de México
+    ports:
+      - "${PORTAL_PUERTO:-8090}:8000"
+
+volumes:
+  portal-datos:
