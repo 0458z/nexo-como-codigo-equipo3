@@ -1,0 +1,19 @@
+# nexo.ps1 provision (4-reaplicar.bat), 2026-12-14 05:26, laptop del Integrante C con las 4 sedes encendidas.
+# Solo las líneas de cor-win01 (la bitácora completa queda en logs/ de la laptop, fuera de git).
+
+[NEXO] Acción: provision  Sede: todas  Inicio: 12/14/2026 05:26:58
+==> cordoba: Running provisioner: windows (shell)...
+    cordoba: Running: sedes/cordoba/configurar.ps1 as C:\tmp\vagrant-shell.ps1
+    cordoba: [NEXO] Configurando cor-win01 (Microsoft Windows Server 2025 Standard Evaluation)
+    cordoba: [NEXO] ok:     zona horaria
+    cordoba: [NEXO] ok:     nombre de la interfaz
+    cordoba: [NEXO] ok:     IP 10.10.30.10/16
+    cordoba: [NEXO] ok:     DNS 10.10.10.10
+    cordoba: [NEXO] ok:     sufijo sierraverde.test
+    cordoba: [NEXO] ok:     regla de firewall NEXO-Ping
+    cordoba: [NEXO] ok:     regla de firewall NEXO-Zabbix-Agente
+    cordoba: [NEXO] ok:     agente de Zabbix instalado
+    cordoba: [NEXO] ok:     configuración del agente
+    cordoba: [NEXO] cambio: NAS \\10.10.20.10\administracion montado en Z: como SIERRAVERDE\ana
+    cordoba: [NEXO] cordoba : changed=1
+[NEXO] provision -> OK en 3 min 6 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\provision-20261214-052658.log)

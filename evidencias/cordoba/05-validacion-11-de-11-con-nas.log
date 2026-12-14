@@ -1,0 +1,40 @@
+# nexo.ps1 validar (2-validar.bat), 2026-12-14 05:30, con Coatepec (Parte B) encendida en la misma laptop.
+
+>>> vagrant winrm cordoba -e -c powershell -NoProfile -ExecutionPolicy Bypass -File C:\vagrant\tests\validar-cordoba.ps1
+== NEXO - validación sede Córdoba (COR-WIN01, 2026-12-14 05:31:03) ==
+
+   SO: Microsoft Windows Server 2025 Standard Evaluation (10.0.26100)
+
+-- Sistema
+
+  [OK]    Sistema operativo Windows Server 2025
+
+  [OK]    Nombre del equipo cor-win01
+
+  [OK]    Zona horaria de México
+
+-- Red
+
+  [OK]    IP 10.10.30.10/16 en la interfaz NEXO-Sede
+
+  [OK]    DNS de la sede = 10.10.10.10 (Xalapa)
+
+  [OK]    Resuelve xal-idm01.sierraverde.test
+
+-- Monitoreo
+
+  [OK]    Servicio Zabbix Agent 2 en ejecución
+
+  [OK]    Agente con metadata de autorregistro
+
+  [OK]    Llega al servidor Zabbix 10.10.40.10:10051
+
+-- Almacenamiento (NAS de Coatepec, Integrante B)
+
+  [OK]    Unidad Z: montada en \\10.10.20.10\administracion (SIERRAVERDE\ana)
+
+  [OK]    Escribe, lee y borra un archivo en el NAS
+
+== Resultado: 11 correctas, 0 fallidas ==
+
+

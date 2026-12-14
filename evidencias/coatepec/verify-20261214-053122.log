@@ -1,0 +1,114 @@
+Verificacion sede Coatepec - cot-mail01 - 2026-12-14 05:31:21 CST
+  lo 127.0.0.1/8
+  enp0s3 10.0.2.15/24
+  enp0s8 10.10.20.10/16
+  docker0 172.17.0.1/16
+
+=== RAID por software ===
+Personalities : [raid6] [raid5] [raid4] 
+md127 : active raid5 sdd[3] sdc[1] sdb[0]
+      2093056 blocks super 1.2 level 5, 512k chunk, algorithm 2 [3/3] [UUU]
+      
+unused devices: <none>
+        Raid Level : raid5
+        Array Size : 2093056 (2044.00 MiB 2143.29 MB)
+             State : clean 
+    Active Devices : 3
+    Failed Devices : 0
+       0       8       16        0      active sync   /dev/sdb
+       1       8       32        1      active sync   /dev/sdc
+       3       8       48        2      active sync   /dev/sdd
+[OK]    arreglo /dev/md/nas sano
+[OK]    montado en /srv/nas (2.0G)
+
+=== NAS: Samba y NFS con permisos por area ===
+drwxrws--- 3 root area_admin    4096 Dec 14 05:31 /srv/nas/administracion/
+drwxrws--- 2 root area_calidad  4096 Dec 14 05:25 /srv/nas/calidad/
+drwx------ 2 root root         16384 Dec 14 05:15 /srv/nas/lost+found/
+drwxrws--- 2 root area_prod     4096 Dec 14 05:15 /srv/nas/produccion/
+[OK]    NFS exporta administracion
+[OK]    NFS exporta produccion
+[OK]    NFS exporta calidad
+[OK]    Samba: pedro accede a produccion
+[OK]    Samba: pedro denegado en administracion (permiso por area)
+
+=== NAS: cuotas por area (cuota de proyecto ext4; id = GID del area) ===
+Project         used    soft    hard  grace    used  soft  hard  grace
+#3001     --     16K    810M    900M              5     0     0       
+#3002     --      4K    405M    450M              1     0     0       
+#3003     --      4K    405M    450M              1     0     0       
+[OK]    cuota activa en administracion (810M visibles)
+[OK]    cuota activa en produccion (405M visibles)
+[OK]    cuota activa en calidad (405M visibles)
+[OK]    lucia no puede escribir mas de 450 MiB en calidad (Disk quota exceeded)
+
+=== DNS de laboratorio: MX, SPF, DKIM, DMARC ===
+MX:    10 mail.sierraverde.test.
+SPF:   "v=spf1 mx ip4:10.10.20.10 -all"
+DMARC: "v=DMARC1; p=quarantine; rua=mailto:dmarc@sierraverde.test; adkim=s; aspf=s"
+DKIM:  "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqmqcARLuhcDPayQNd...
+[OK]    registro MX
+[OK]    registro SPF
+[OK]    registro DMARC
+opendkim-testkey: checking key 'lab._domainkey.sierraverde.test'
+opendkim-testkey: key not secure
+opendkim-testkey: key OK
+[OK]    opendkim-testkey: la llave publicada coincide con la privada
+
+=== Correo: envio ana -> pedro, firma DKIM y lectura por IMAP ===
+[OK]    entregado en el buzon de pedro (/home/pedro/Maildir/new/1797247883.V801Idf383M124323.cot-mail01)
+--- encabezados relevantes ---
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=sierraverde.test;
+Subject: NEXO verificacion 1797247882
+To: <pedro@sierraverde.test>
+From: "Ana (Administracion)" <ana@sierraverde.test>
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=sierraverde.test;
+	s=lab; t=1797247883;
+	bh=GvSlkw5Jf5HPyhqY7fRVfPA9fr65tGEqtbiSMIFgbGI=;
+	h=Subject:To:Date:From:From;
+------------------------------
+[OK]    mensaje firmado con DKIM (d=sierraverde.test s=lab)
+signature ok
+[OK]    firma DKIM VALIDA (dkimverify contra el DNS)
+[OK]    IMAP (Dovecot): pedro inicia sesion y ve su buzon (MESSAGES 2)
+
+=== Respaldo automatico de la BD de trazabilidad y restauracion ===
+NEXT                        LEFT LAST PASSED UNIT              ACTIVATES
+Tue 2026-12-15 02:01:43 CST  20h -         - nexo-backup.timer nexo-backup.service
+[OK]    respaldo ejecutado (nexo-backup.service)
+NOTICE: Config file "/root/.config/rclone/rclone.conf" not found - using defaults
+NUBE OK nube:respaldos-trazabilidad/trazabilidad/trazabilidad-20261214-053126.sql.gz
+nexo-backup.service: Deactivated successfully.
+Finished nexo-backup.service - Respaldo de la BD de trazabilidad hacia NAS y nube.
+-rw-r----- 1 root area_admin  102 Dec 14 05:25 trazabilidad-20261214-052506.sql.gz.sha256
+-rw-r----- 1 root area_admin 1568 Dec 14 05:31 trazabilidad-20261214-053126.sql.gz
+-rw-r----- 1 root area_admin  102 Dec 14 05:31 trazabilidad-20261214-053126.sql.gz.sha256
+lrwxrwxrwx 1 root area_admin   35 Dec 14 05:31 ultimo.sql.gz -> trazabilidad-20261214-053126.sql.gz
+Respaldo: /srv/nas/administracion/respaldos/trazabilidad-20261214-053126.sql.gz
+trazabilidad-20261214-053126.sql.gz: OK
+NOTICE:  database "trazabilidad_restore_test" does not exist, skipping
+Restaurado en la BD: trazabilidad_restore_test (servidor 127.0.0.1:5432); origen: 10.10.100.10:5432/trazabilidad
+  tabla public.eventos: origen=6 restaurado=6
+  tabla public.lotes: origen=3 restaurado=3
+RESTAURACION OK
+[OK]    respaldo restaurado y comprobado
+
+=== Monitoreo ===
+[OK]    agente Zabbix activo (servidor: 10.10.40.10)
+[OK]    metadata de autorregistro: sierraverde linux coatepec
+
+=== Red: IP del plan y ruta a la nube por hua-mon01 ===
+[OK]    cot-mail01 = 10.10.20.10/16 (modo puente)
+[OK]    ruta 10.10.100.0/24 via 10.10.40.10 (WireGuard de hua-mon01)
+
+=== Servicios ===
+[OK]    servicio postfix activo
+[OK]    servicio dovecot activo
+[OK]    servicio opendkim activo
+[OK]    servicio dnsmasq activo
+[OK]    servicio smbd activo
+[OK]    servicio nfs-server activo
+[OK]    servicio docker activo
+[OK]    servicio mdmonitor activo
+
+RESULTADO: 0 falla(s)
