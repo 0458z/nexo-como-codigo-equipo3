@@ -1,0 +1,1296 @@
+# nexo.ps1 up (1-crear.bat), 2026-12-14 05:08: Coatepec (scripts de la Parte B) + Xalapa + Córdoba + Huatusco + nube.
+# La primera vez incluye la instalación desatendida de la imagen base de Debian 13 de Coatepec.
+
+[NEXO] Acción: up  Sede: todas  Inicio: 12/14/2026 05:08:46
+
+>>> sedes\coatepec\crear.ps1 
+[+] Generando llave SSH de automatizacion en C:\Users\crist\nexo-como-codigo-equipo3\secrets\coatepec\ssh\nexo_ed25519
+[+] Creando VM base sv-base-debian13 en C:\Users\crist\vms
+[+] Instalacion desatendida de Debian 13 (ISO netinst: descarga paquetes; 15-30 min)
+[+] Instalacion terminada; limpiando y apagando la imagen base
+[OK] Imagen base sv-base-debian13 lista (snapshot 'base')
+[+] Generando secretos de la sede en C:\Users\crist\nexo-como-codigo-equipo3\secrets\coatepec\coatepec.env (fuera del repositorio)
+[+] Clonando sv-base-debian13 -> NEXO-COT-MAIL01 (clon enlazado)
+
+==== Esperando SSH de NEXO-COT-MAIL01 ====
+
+==== Configurando con Ansible ====
+
+PLAY [Sede Coatepec - correo, almacenamiento y respaldos] **********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [Comprobar que llegaron los secretos] *************************************
+ok: [localhost]
+
+TASK [common : Nombre de host] *************************************************
+changed: [localhost]
+
+TASK [common : /etc/hosts con el FQDN del correo] ******************************
+changed: [localhost]
+
+TASK [common : Paquetes base] **************************************************
+changed: [localhost]
+
+TASK [common : Usuario administrativo comun del equipo (usuario_vm de secrets/secretos.yml, con sudo)] ***
+changed: [localhost]
+
+TASK [common : Directorio de estado] *******************************************
+changed: [localhost]
+
+TASK [common : Grupos por area (GID fijo)] *************************************
+changed: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+changed: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+changed: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+TASK [common : Usuarios de la sede (UID fijo; misma cuenta para correo, Samba y NFS)] ***
+changed: [localhost] => (item=(censored due to no_log))
+changed: [localhost] => (item=(censored due to no_log))
+changed: [localhost] => (item=(censored due to no_log))
+
+TASK [network : Interfaces del laboratorio (ifupdown)] *************************
+changed: [localhost]
+
+TASK [network : Aplicar la red ahora (los servicios siguientes escuchan en 10.10.20.10)] ***
+
+RUNNING HANDLER [network : reiniciar interfaces del laboratorio] ***************
+changed: [localhost]
+
+TASK [network : Comprobar que la IP del laboratorio esta activa] ***************
+ok: [localhost]
+
+TASK [raid : Instalar mdadm] ***************************************************
+changed: [localhost]
+
+TASK [raid : Script que asegura el arreglo sin destruir datos] *****************
+changed: [localhost]
+
+TASK [raid : Crear / ensamblar / reparar el RAID 5] ****************************
+changed: [localhost]
+
+TASK [raid : Sistema de archivos ext4 en el arreglo] ***************************
+changed: [localhost]
+
+TASK [raid : UUID del sistema de archivos] *************************************
+ok: [localhost]
+
+TASK [raid : Activar cuotas de proyecto en el ext4 del NAS (una sola vez; desmonta un momento si ya estaba montado)] ***
+changed: [localhost]
+
+TASK [raid : Montar el arreglo en /srv/nas (por UUID)] *************************
+changed: [localhost]
+
+TASK [raid : Leer definicion del arreglo (sin "spares=", que solo aparece mientras sincroniza)] ***
+ok: [localhost]
+
+TASK [raid : mdadm.conf (arreglo + alertas por correo a ana)] ******************
+changed: [localhost]
+
+TASK [raid : Monitor de mdadm activo (envia correo ante falla de disco)] *******
+ok: [localhost]
+
+TASK [nas : Paquetes NAS] ******************************************************
+changed: [localhost]
+
+TASK [nas : Carpetas por area (solo el grupo del area puede entrar; setgid conserva el grupo)] ***
+changed: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+changed: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+changed: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+TASK [nas : Proyecto de cuota por area (id = GID; +P hace que lo nuevo herede el proyecto)] ***
+changed: [localhost] => (item=administracion)
+changed: [localhost] => (item=produccion)
+changed: [localhost] => (item=calidad)
+
+TASK [nas : Cuota por area (suave 90 %, dura = quota_mb)] **********************
+changed: [localhost] => (item=administracion: 900 MiB)
+changed: [localhost] => (item=produccion: 450 MiB)
+changed: [localhost] => (item=calidad: 450 MiB)
+
+TASK [nas : smb.conf] **********************************************************
+changed: [localhost]
+
+TASK [nas : Cuentas Samba (corrige la contrasena si cambio el secreto; idempotente)] ***
+changed: [localhost] => (item=(censored due to no_log))
+changed: [localhost] => (item=(censored due to no_log))
+changed: [localhost] => (item=(censored due to no_log))
+
+TASK [nas : Exports NFS por area] **********************************************
+changed: [localhost]
+
+TASK [nas : Servicios NAS activos] *********************************************
+ok: [localhost] => (item=smbd)
+ok: [localhost] => (item=nfs-server)
+
+TASK [mail : Preconfigurar Postfix (debconf)] **********************************
+changed: [localhost] => (item={'q': 'postfix/main_mailer_type', 't': 'select', 'v': 'Internet Site'})
+changed: [localhost] => (item={'q': 'postfix/mailname', 't': 'string', 'v': 'sierraverde.test'})
+
+TASK [mail : Paquetes de correo] ***********************************************
+changed: [localhost]
+
+TASK [mail : /etc/mailname] ****************************************************
+ok: [localhost]
+
+TASK [mail : Directorio DKIM] **************************************************
+changed: [localhost]
+
+TASK [mail : Instalar la llave DKIM guardada en secrets (si existe)] ***********
+skipping: [localhost]
+
+TASK [mail : Generar llave DKIM solo si no existe (primera construccion)] ******
+changed: [localhost]
+
+TASK [mail : Permisos de la llave DKIM] ****************************************
+changed: [localhost]
+
+TASK [mail : Derivar la llave publica DKIM de la privada] **********************
+ok: [localhost]
+
+TASK [mail : Registro DKIM en trozos de 250 caracteres (limite de 255 por cadena TXT)] ***
+ok: [localhost]
+
+TASK [mail : Hosts internos que OpenDKIM firma] ********************************
+changed: [localhost]
+
+TASK [mail : Resolver de OpenDKIM (libunbound -> dnsmasq local)] ***************
+changed: [localhost]
+
+TASK [mail : opendkim.conf] ****************************************************
+changed: [localhost]
+
+TASK [mail : Socket de OpenDKIM en /etc/default (Debian lo pasa con -p y tiene prioridad sobre opendkim.conf)] ***
+changed: [localhost]
+
+TASK [mail : Regenerar la unidad systemd de OpenDKIM a partir de /etc/default] ***
+changed: [localhost]
+
+TASK [mail : Postfix main.cf] **************************************************
+ok: [localhost] => (item=myhostname)
+changed: [localhost] => (item=mydomain)
+changed: [localhost] => (item=myorigin)
+changed: [localhost] => (item=mydestination)
+changed: [localhost] => (item=mynetworks)
+ok: [localhost] => (item=inet_interfaces)
+changed: [localhost] => (item=inet_protocols)
+changed: [localhost] => (item=home_mailbox)
+ok: [localhost] => (item=mailbox_command)
+changed: [localhost] => (item=milter_default_action)
+changed: [localhost] => (item=milter_protocol)
+changed: [localhost] => (item=smtpd_milters)
+changed: [localhost] => (item=non_smtpd_milters)
+changed: [localhost] => (item=smtpd_relay_restrictions)
+changed: [localhost] => (item=message_size_limit)
+
+TASK [mail : Alias (root, postmaster, dmarc y mdadm llegan a ana)] *************
+changed: [localhost] => (item=root)
+changed: [localhost] => (item=postmaster)
+changed: [localhost] => (item=dmarc)
+changed: [localhost] => (item=mdadm)
+changed: [localhost] => (item=abuse)
+
+TASK [mail : Dovecot - Maildir y autenticacion local] **************************
+changed: [localhost]
+
+TASK [mail : Registros DNS que A debe publicar (contrato con el DNS interno)] ***
+changed: [localhost]
+
+TASK [mail : Servicios de correo activos] **************************************
+ok: [localhost] => (item=opendkim)
+ok: [localhost] => (item=postfix)
+ok: [localhost] => (item=dovecot)
+
+TASK [dns_lab : dnsmasq] *******************************************************
+changed: [localhost]
+
+TASK [dns_lab : Zona de laboratorio sierraverde.test (A, MX, SPF, DKIM, DMARC)] ***
+changed: [localhost]
+
+TASK [dns_lab : dnsmasq activo] ************************************************
+ok: [localhost]
+
+TASK [dns_lab : Aplicar la zona antes de seguir] *******************************
+
+RUNNING HANDLER [raid : actualizar initramfs] **********************************
+changed: [localhost]
+
+RUNNING HANDLER [nas : reiniciar samba] ****************************************
+changed: [localhost]
+
+RUNNING HANDLER [nas : reexportar nfs] *****************************************
+changed: [localhost]
+
+RUNNING HANDLER [mail : reiniciar opendkim] ************************************
+changed: [localhost]
+
+RUNNING HANDLER [mail : reiniciar postfix] *************************************
+changed: [localhost]
+
+RUNNING HANDLER [mail : reiniciar dovecot] *************************************
+changed: [localhost]
+
+RUNNING HANDLER [mail : newaliases] ********************************************
+changed: [localhost]
+
+RUNNING HANDLER [dns_lab : reiniciar dnsmasq] **********************************
+changed: [localhost]
+
+TASK [dns_lab : Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhclient] ***
+skipping: [localhost]
+
+TASK [dns_lab : Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhcpcd] ***
+changed: [localhost]
+
+TASK [dns_lab : Aplicar la configuracion de dhcpcd antes de fijar resolv.conf] ***
+
+RUNNING HANDLER [dns_lab : recargar dhcpcd] ************************************
+changed: [localhost]
+
+TASK [dns_lab : resolv.conf apunta al dnsmasq local] ***************************
+changed: [localhost]
+
+TASK [db_lab : Motor de contenedores] ******************************************
+changed: [localhost]
+
+TASK [db_lab : Docker activo] **************************************************
+ok: [localhost]
+
+TASK [db_lab : Carpetas de la BD de laboratorio] *******************************
+changed: [localhost] => (item=/srv/dblab)
+changed: [localhost] => (item=/srv/dblab/init)
+
+TASK [db_lab : Datos iniciales de trazabilidad (solo se cargan si la BD esta vacia)] ***
+changed: [localhost]
+
+TASK [db_lab : Contenedor PostgreSQL de trazabilidad] **************************
+changed: [localhost]
+
+TASK [db_lab : Esperar a que la BD acepte conexiones] **************************
+FAILED - RETRYING: [localhost]: Esperar a que la BD acepte conexiones (30 retries left).
+ok: [localhost]
+
+TASK [backup : Origen de la BD (BD real del portal de C si esta definida; si no, la BD de laboratorio)] ***
+ok: [localhost]
+
+TASK [backup : Entorno del respaldo (secretos solo dentro de la VM, modo 0600)] ***
+changed: [localhost]
+
+TASK [backup : Carpeta de respaldos en el NAS (area administracion)] ***********
+changed: [localhost]
+
+TASK [backup : Scripts de respaldo y restauracion] *****************************
+changed: [localhost] => (item=backup-db.sh)
+changed: [localhost] => (item=restore-db.sh)
+
+TASK [backup : Servicio y temporizador systemd del respaldo] *******************
+changed: [localhost] => (item=nexo-backup.service)
+changed: [localhost] => (item=nexo-backup.timer)
+
+TASK [backup : Recargar systemd si cambiaron las unidades] *********************
+ok: [localhost]
+
+TASK [backup : Temporizador de respaldo activo] ********************************
+changed: [localhost]
+
+TASK [monitoring : Agente Zabbix] **********************************************
+changed: [localhost]
+
+TASK [monitoring : Configuracion del agente] ***********************************
+changed: [localhost]
+
+TASK [monitoring : Agente Zabbix activo] ***************************************
+ok: [localhost]
+
+RUNNING HANDLER [monitoring : reiniciar agente zabbix] *************************
+changed: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=79   changed=62   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+[+] Llave DKIM guardada en C:\Users\crist\nexo-como-codigo-equipo3\secrets\coatepec\dkim\lab.private (se reutiliza en cada reconstruccion)
+[OK] NEXO-COT-MAIL01 lista en 4.0 min (ok=79 changed=62)
+[OK] Sede Coatepec construida en 9.2 min
+[NEXO] coatepec: datos de respaldo de la Parte C (BD del portal y SAS) copiados a secrets\coatepec\coatepec.env
+
+>>> sedes\coatepec\sede.ps1 provision
+
+PLAY [Sede Coatepec - correo, almacenamiento y respaldos] **********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [Comprobar que llegaron los secretos] *************************************
+ok: [localhost]
+
+TASK [common : Nombre de host] *************************************************
+ok: [localhost]
+
+TASK [common : /etc/hosts con el FQDN del correo] ******************************
+ok: [localhost]
+
+TASK [common : Paquetes base] **************************************************
+ok: [localhost]
+
+TASK [common : Usuario administrativo comun del equipo (usuario_vm de secrets/secretos.yml, con sudo)] ***
+ok: [localhost]
+
+TASK [common : Directorio de estado] *******************************************
+ok: [localhost]
+
+TASK [common : Grupos por area (GID fijo)] *************************************
+ok: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+ok: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+ok: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+TASK [common : Usuarios de la sede (UID fijo; misma cuenta para correo, Samba y NFS)] ***
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+
+TASK [network : Interfaces del laboratorio (ifupdown)] *************************
+ok: [localhost]
+
+TASK [network : Aplicar la red ahora (los servicios siguientes escuchan en 10.10.20.10)] ***
+
+TASK [network : Comprobar que la IP del laboratorio esta activa] ***************
+ok: [localhost]
+
+TASK [raid : Instalar mdadm] ***************************************************
+ok: [localhost]
+
+TASK [raid : Script que asegura el arreglo sin destruir datos] *****************
+ok: [localhost]
+
+TASK [raid : Crear / ensamblar / reparar el RAID 5] ****************************
+ok: [localhost]
+
+TASK [raid : Sistema de archivos ext4 en el arreglo] ***************************
+ok: [localhost]
+
+TASK [raid : UUID del sistema de archivos] *************************************
+ok: [localhost]
+
+TASK [raid : Activar cuotas de proyecto en el ext4 del NAS (una sola vez; desmonta un momento si ya estaba montado)] ***
+ok: [localhost]
+
+TASK [raid : Montar el arreglo en /srv/nas (por UUID)] *************************
+ok: [localhost]
+
+TASK [raid : Leer definicion del arreglo (sin "spares=", que solo aparece mientras sincroniza)] ***
+ok: [localhost]
+
+TASK [raid : mdadm.conf (arreglo + alertas por correo a ana)] ******************
+ok: [localhost]
+
+TASK [raid : Monitor de mdadm activo (envia correo ante falla de disco)] *******
+ok: [localhost]
+
+TASK [nas : Paquetes NAS] ******************************************************
+ok: [localhost]
+
+TASK [nas : Carpetas por area (solo el grupo del area puede entrar; setgid conserva el grupo)] ***
+ok: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+ok: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+ok: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+TASK [nas : Proyecto de cuota por area (id = GID; +P hace que lo nuevo herede el proyecto)] ***
+ok: [localhost] => (item=administracion)
+ok: [localhost] => (item=produccion)
+ok: [localhost] => (item=calidad)
+
+TASK [nas : Cuota por area (suave 90 %, dura = quota_mb)] **********************
+ok: [localhost] => (item=administracion: 900 MiB)
+ok: [localhost] => (item=produccion: 450 MiB)
+ok: [localhost] => (item=calidad: 450 MiB)
+
+TASK [nas : smb.conf] **********************************************************
+ok: [localhost]
+
+TASK [nas : Cuentas Samba (corrige la contrasena si cambio el secreto; idempotente)] ***
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+
+TASK [nas : Exports NFS por area] **********************************************
+ok: [localhost]
+
+TASK [nas : Servicios NAS activos] *********************************************
+ok: [localhost] => (item=smbd)
+ok: [localhost] => (item=nfs-server)
+
+TASK [mail : Preconfigurar Postfix (debconf)] **********************************
+ok: [localhost] => (item={'q': 'postfix/main_mailer_type', 't': 'select', 'v': 'Internet Site'})
+ok: [localhost] => (item={'q': 'postfix/mailname', 't': 'string', 'v': 'sierraverde.test'})
+
+TASK [mail : Paquetes de correo] ***********************************************
+ok: [localhost]
+
+TASK [mail : /etc/mailname] ****************************************************
+ok: [localhost]
+
+TASK [mail : Directorio DKIM] **************************************************
+ok: [localhost]
+
+TASK [mail : Instalar la llave DKIM guardada en secrets (si existe)] ***********
+ok: [localhost]
+
+TASK [mail : Generar llave DKIM solo si no existe (primera construccion)] ******
+ok: [localhost]
+
+TASK [mail : Permisos de la llave DKIM] ****************************************
+ok: [localhost]
+
+TASK [mail : Derivar la llave publica DKIM de la privada] **********************
+ok: [localhost]
+
+TASK [mail : Registro DKIM en trozos de 250 caracteres (limite de 255 por cadena TXT)] ***
+ok: [localhost]
+
+TASK [mail : Hosts internos que OpenDKIM firma] ********************************
+ok: [localhost]
+
+TASK [mail : Resolver de OpenDKIM (libunbound -> dnsmasq local)] ***************
+ok: [localhost]
+
+TASK [mail : opendkim.conf] ****************************************************
+ok: [localhost]
+
+TASK [mail : Socket de OpenDKIM en /etc/default (Debian lo pasa con -p y tiene prioridad sobre opendkim.conf)] ***
+ok: [localhost]
+
+TASK [mail : Regenerar la unidad systemd de OpenDKIM a partir de /etc/default] ***
+skipping: [localhost]
+
+TASK [mail : Postfix main.cf] **************************************************
+ok: [localhost] => (item=myhostname)
+ok: [localhost] => (item=mydomain)
+ok: [localhost] => (item=myorigin)
+ok: [localhost] => (item=mydestination)
+ok: [localhost] => (item=mynetworks)
+ok: [localhost] => (item=inet_interfaces)
+ok: [localhost] => (item=inet_protocols)
+ok: [localhost] => (item=home_mailbox)
+ok: [localhost] => (item=mailbox_command)
+ok: [localhost] => (item=milter_default_action)
+ok: [localhost] => (item=milter_protocol)
+ok: [localhost] => (item=smtpd_milters)
+ok: [localhost] => (item=non_smtpd_milters)
+ok: [localhost] => (item=smtpd_relay_restrictions)
+ok: [localhost] => (item=message_size_limit)
+
+TASK [mail : Alias (root, postmaster, dmarc y mdadm llegan a ana)] *************
+ok: [localhost] => (item=root)
+ok: [localhost] => (item=postmaster)
+ok: [localhost] => (item=dmarc)
+ok: [localhost] => (item=mdadm)
+ok: [localhost] => (item=abuse)
+
+TASK [mail : Dovecot - Maildir y autenticacion local] **************************
+ok: [localhost]
+
+TASK [mail : Registros DNS que A debe publicar (contrato con el DNS interno)] ***
+ok: [localhost]
+
+TASK [mail : Servicios de correo activos] **************************************
+ok: [localhost] => (item=opendkim)
+ok: [localhost] => (item=postfix)
+ok: [localhost] => (item=dovecot)
+
+TASK [dns_lab : dnsmasq] *******************************************************
+ok: [localhost]
+
+TASK [dns_lab : Zona de laboratorio sierraverde.test (A, MX, SPF, DKIM, DMARC)] ***
+ok: [localhost]
+
+TASK [dns_lab : dnsmasq activo] ************************************************
+ok: [localhost]
+
+TASK [dns_lab : Aplicar la zona antes de seguir] *******************************
+
+TASK [dns_lab : Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhclient] ***
+skipping: [localhost]
+
+TASK [dns_lab : Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhcpcd] ***
+ok: [localhost]
+
+TASK [dns_lab : Aplicar la configuracion de dhcpcd antes de fijar resolv.conf] ***
+
+TASK [dns_lab : resolv.conf apunta al dnsmasq local] ***************************
+ok: [localhost]
+
+TASK [db_lab : Motor de contenedores] ******************************************
+ok: [localhost]
+
+TASK [db_lab : Docker activo] **************************************************
+ok: [localhost]
+
+TASK [db_lab : Carpetas de la BD de laboratorio] *******************************
+ok: [localhost] => (item=/srv/dblab)
+ok: [localhost] => (item=/srv/dblab/init)
+
+TASK [db_lab : Datos iniciales de trazabilidad (solo se cargan si la BD esta vacia)] ***
+ok: [localhost]
+
+TASK [db_lab : Contenedor PostgreSQL de trazabilidad] **************************
+ok: [localhost]
+
+TASK [db_lab : Esperar a que la BD acepte conexiones] **************************
+ok: [localhost]
+
+TASK [backup : Origen de la BD (BD real del portal de C si esta definida; si no, la BD de laboratorio)] ***
+ok: [localhost]
+
+TASK [backup : Entorno del respaldo (secretos solo dentro de la VM, modo 0600)] ***
+changed: [localhost]
+
+TASK [backup : Carpeta de respaldos en el NAS (area administracion)] ***********
+ok: [localhost]
+
+TASK [backup : Scripts de respaldo y restauracion] *****************************
+ok: [localhost] => (item=backup-db.sh)
+ok: [localhost] => (item=restore-db.sh)
+
+TASK [backup : Servicio y temporizador systemd del respaldo] *******************
+ok: [localhost] => (item=nexo-backup.service)
+ok: [localhost] => (item=nexo-backup.timer)
+
+TASK [backup : Recargar systemd si cambiaron las unidades] *********************
+skipping: [localhost]
+
+TASK [backup : Temporizador de respaldo activo] ********************************
+ok: [localhost]
+
+TASK [monitoring : Agente Zabbix] **********************************************
+ok: [localhost]
+
+TASK [monitoring : Configuracion del agente] ***********************************
+ok: [localhost]
+
+TASK [monitoring : Agente Zabbix activo] ***************************************
+ok: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=67   changed=1    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+
+changed=1
+
+>>> vagrant up --provision
+Bringing machine 'xalapa' up with 'virtualbox' provider...
+Bringing machine 'cordoba' up with 'virtualbox' provider...
+Bringing machine 'huatusco' up with 'virtualbox' provider...
+==> xalapa: Running provisioner: bootstrap (shell)...
+    xalapa: Running: C:/Users/crist/AppData/Local/Temp/vagrant-shell20261214-7864-rym0pl.sh
+    xalapa: [NEXO] Debian GNU/Linux 13 (trixie) | ansible [core 2.19.11]
+==> xalapa: Running provisioner: ansible (ansible_local)...
+    xalapa: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Xalapa - identidad, directorio y DNS] *******************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'xalapa' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [xalapa]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [xalapa]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [xalapa]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [xalapa]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [xalapa]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [xalapa]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [xalapa]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [xalapa] => (item=vethdd0ae0d) 
+skipping: [xalapa] => (item=lo) 
+skipping: [xalapa] => (item=vethcc0bce8) 
+skipping: [xalapa] => (item=eth0) 
+skipping: [xalapa] => (item=vethc13c4f7) 
+ok: [xalapa] => (item=eth1)
+skipping: [xalapa] => (item=veth6d5f45b) 
+skipping: [xalapa] => (item=br-39b1721bb598) 
+skipping: [xalapa] => (item=veth627ddb0) 
+skipping: [xalapa] => (item=docker0) 
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [xalapa] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [xalapa]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [xalapa]
+
+TASK [comun : Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube] ***
+ok: [xalapa]
+
+TASK [comun : Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)] ***
+ok: [xalapa]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [xalapa]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [xalapa]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [xalapa]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [xalapa]
+
+TASK [dns : Directorios del DNS] ***********************************************
+ok: [xalapa] => (item=/opt/nexo/dns)
+ok: [xalapa] => (item=/opt/nexo/dns/zonas)
+
+TASK [dns : Calcular número de serie de las zonas a partir de su contenido (idempotente)] ***
+ok: [xalapa]
+
+TASK [dns : Configuración de BIND] *********************************************
+ok: [xalapa]
+
+TASK [dns : Zona directa sierraverde.test] *************************************
+changed: [xalapa]
+
+TASK [dns : Zona inversa 10.10.in-addr.arpa] ***********************************
+changed: [xalapa]
+
+TASK [dns : Contenedor DNS (BIND 9)] *******************************************
+ok: [xalapa]
+
+TASK [dns : Aplicar cambios de zona antes de seguir] ***************************
+
+RUNNING HANDLER [dns : Reiniciar dns] ******************************************
+changed: [xalapa]
+
+TASK [dns : Verificar sintaxis de las zonas] ***********************************
+ok: [xalapa]
+
+TASK [dns : Esperar a que el DNS responda] *************************************
+ok: [xalapa]
+
+TASK [ldap : Volúmenes persistentes del directorio] ****************************
+ok: [xalapa] => (item=nexo-ldap-datos)
+ok: [xalapa] => (item=nexo-ldap-config)
+
+TASK [ldap : Contenedor OpenLDAP] **********************************************
+ok: [xalapa]
+
+TASK [ldap : Esperar a que el directorio acepte conexiones] ********************
+ok: [xalapa]
+
+TASK [ldap : OU por sede] ******************************************************
+ok: [xalapa] => (item=Xalapa)
+ok: [xalapa] => (item=Coatepec)
+ok: [xalapa] => (item=Cordoba)
+ok: [xalapa] => (item=Huatusco)
+
+TASK [ldap : OU de usuarios y equipos dentro de cada sede] *********************
+ok: [xalapa] => (item=Usuarios/Xalapa)
+ok: [xalapa] => (item=Equipos/Xalapa)
+ok: [xalapa] => (item=Usuarios/Coatepec)
+ok: [xalapa] => (item=Equipos/Coatepec)
+ok: [xalapa] => (item=Usuarios/Cordoba)
+ok: [xalapa] => (item=Equipos/Cordoba)
+ok: [xalapa] => (item=Usuarios/Huatusco)
+ok: [xalapa] => (item=Equipos/Huatusco)
+
+TASK [ldap : OU globales (Grupos y Servicios)] *********************************
+ok: [xalapa] => (item=Grupos)
+ok: [xalapa] => (item=Servicios)
+
+TASK [ldap : Usuarios] *********************************************************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=rsolis)
+ok: [xalapa] => (item=imendoza)
+ok: [xalapa] => (item=turibe)
+ok: [xalapa] => (item=preyes)
+
+TASK [ldap : Atributos de usuario (corrige deriva)] ****************************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=rsolis)
+ok: [xalapa] => (item=imendoza)
+ok: [xalapa] => (item=turibe)
+ok: [xalapa] => (item=preyes)
+
+TASK [ldap : Contraseña inicial de los usuarios (desde secretos)] **************
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [ldap : Calcular DN de los miembros de cada grupo] ************************
+ok: [xalapa]
+
+TASK [ldap : Grupos] ***********************************************************
+ok: [xalapa] => (item=grp-ti)
+ok: [xalapa] => (item=grp-trazabilidad)
+ok: [xalapa] => (item=grp-intranet)
+ok: [xalapa] => (item=grp-correo)
+ok: [xalapa] => (item=grp-monitoreo)
+
+TASK [ldap : Membresía exacta de los grupos (corrige deriva)] ******************
+ok: [xalapa] => (item=grp-ti)
+ok: [xalapa] => (item=grp-trazabilidad)
+ok: [xalapa] => (item=grp-intranet)
+ok: [xalapa] => (item=grp-correo)
+ok: [xalapa] => (item=grp-monitoreo)
+
+TASK [keycloak : Volumen persistente de la base de datos de Keycloak] **********
+ok: [xalapa]
+
+TASK [keycloak : Base de datos de Keycloak (PostgreSQL)] ***********************
+ok: [xalapa]
+
+TASK [keycloak : Keycloak] *****************************************************
+ok: [xalapa]
+
+TASK [keycloak : Esperar a que Keycloak esté listo] ****************************
+ok: [xalapa]
+
+TASK [keycloak : Realm sierraverde] ********************************************
+ok: [xalapa]
+
+TASK [keycloak : Federación de usuarios con OpenLDAP (solo lectura)] ***********
+ok: [xalapa]
+
+TASK [keycloak : Ámbito de cliente "groups" (oauth2-proxy lo solicita al filtrar por grupo)] ***
+ok: [xalapa]
+
+TASK [keycloak : Clientes OIDC (servicios con inicio de sesión único)] *********
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [keycloak : Ámbitos por defecto de cada cliente (incluye "groups")] *******
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [keycloak : Sincronizar usuarios y grupos desde LDAP] *********************
+included: /vagrant/ansible/roles/keycloak/tasks/sincronizar.yml for xalapa
+
+TASK [keycloak : Token de administración] **************************************
+ok: [xalapa]
+
+TASK [keycloak : Identificador de la federación LDAP] **************************
+ok: [xalapa]
+
+TASK [keycloak : Mapeador de grupos] *******************************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronizar grupos LDAP -> Keycloak] **************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronización completa de usuarios] **************************
+ok: [xalapa]
+
+TASK [keycloak : Resultado de la sincronización] *******************************
+ok: [xalapa] => {
+    "msg": "0 imported users, 5 updated users"
+}
+
+TASK [intranet : Aplicación de intranet (backend)] *****************************
+ok: [xalapa]
+
+TASK [intranet : Proxy de autenticación OIDC (oauth2-proxy)] *******************
+ok: [xalapa]
+
+TASK [intranet : Esperar a la intranet (debe redirigir al inicio de sesión)] ***
+ok: [xalapa]
+
+PLAY RECAP *********************************************************************
+xalapa                     : ok=58   changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+==> cordoba: Running provisioner: windows (shell)...
+    cordoba: Running: sedes/cordoba/configurar.ps1 as C:\tmp\vagrant-shell.ps1
+    cordoba: [NEXO] Configurando cor-win01 (Microsoft Windows Server 2025 Standard Evaluation)
+    cordoba: [NEXO] ok:     zona horaria
+    cordoba: [NEXO] ok:     nombre de la interfaz
+    cordoba: [NEXO] ok:     IP 10.10.30.10/16
+    cordoba: [NEXO] ok:     DNS 10.10.10.10
+    cordoba: [NEXO] ok:     sufijo sierraverde.test
+    cordoba: [NEXO] ok:     regla de firewall NEXO-Ping
+    cordoba: [NEXO] ok:     regla de firewall NEXO-Zabbix-Agente
+    cordoba: [NEXO] ok:     agente de Zabbix instalado
+    cordoba: [NEXO] ok:     configuración del agente
+    cordoba: [NEXO] pendiente: el NAS 10.10.20.10 no responde en el puerto 445 (se monta en la siguiente provisión)
+    cordoba: [NEXO] cordoba : changed=0
+==> huatusco: Running provisioner: bootstrap (shell)...
+    huatusco: Running: C:/Users/crist/AppData/Local/Temp/vagrant-shell20261214-7864-6znca7.sh
+    huatusco: [NEXO] Debian GNU/Linux 13 (trixie) | ansible [core 2.19.11]
+==> huatusco: Running provisioner: ansible (ansible_local)...
+    huatusco: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Huatusco - monitoreo y portal de trazabilidad] **********************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'huatusco' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [huatusco]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [huatusco]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [huatusco]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [huatusco]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [huatusco]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [huatusco]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [huatusco]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [huatusco] => (item=veth97e7312) 
+skipping: [huatusco] => (item=eth0) 
+skipping: [huatusco] => (item=vethceb4f69) 
+skipping: [huatusco] => (item=veth3ccba41) 
+skipping: [huatusco] => (item=vethff40da8) 
+skipping: [huatusco] => (item=docker0) 
+skipping: [huatusco] => (item=br-48d104c44fe4) 
+skipping: [huatusco] => (item=lo) 
+skipping: [huatusco] => (item=wg0) 
+ok: [huatusco] => (item=eth1)
+skipping: [huatusco] => (item=vethcaec250) 
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [huatusco] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [huatusco]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [huatusco]
+
+TASK [comun : Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube] ***
+ok: [huatusco]
+
+TASK [comun : Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)] ***
+ok: [huatusco]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [huatusco]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [huatusco]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [huatusco]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [huatusco] => (item=zeta)
+ok: [huatusco] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Volumen persistente de la base de datos de Zabbix] *******
+ok: [huatusco]
+
+TASK [zabbix_server : Base de datos de Zabbix (PostgreSQL)] ********************
+ok: [huatusco]
+
+TASK [zabbix_server : Servidor Zabbix (los agentes de todas las sedes se reportan al puerto 10051)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Tablero web de Zabbix] ***********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Esperar a la API de Zabbix (la primera vez crea su base de datos)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Carpetas del script de configuración y de las plantillas] ***
+ok: [huatusco] => (item=/opt/nexo/monitoreo)
+ok: [huatusco] => (item=/opt/nexo/monitoreo/plantillas)
+
+TASK [zabbix_server : Script de configuración de Zabbix] ***********************
+ok: [huatusco]
+
+TASK [zabbix_server : Plantillas de Zabbix (por ejemplo, la de Coatepec)] ******
+ok: [huatusco]
+
+TASK [zabbix_server : Configurar Zabbix por su API (contraseña, correo, plantillas y autorregistro)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Resultado de la configuración de Zabbix] *****************
+ok: [huatusco] => {
+    "zbx_cfg.stdout_lines": [
+        "[zabbix] API disponible (Zabbix 7.0.32)",
+        "[zabbix] Sesión iniciada como Admin (contraseña ya configurada)",
+        "[zabbix] Plantilla importada/actualizada: plantilla-nexo-sede.yaml",
+        "[zabbix] Correo de alertas: 10.10.20.10:25 sin TLS ni autenticación",
+        "[zabbix] Las alertas llegarán a ana@sierraverde.test",
+        "[zabbix] Autorregistro 'sierraverde' actualizada",
+        "[zabbix] Autorregistro 'linux' actualizada -> Linux by Zabbix agent active",
+        "[zabbix] Autorregistro 'windows' actualizada -> Windows by Zabbix agent active",
+        "[zabbix] Autorregistro 'coatepec' actualizada -> NEXO Sede",
+        "[zabbix] Configuración de Zabbix completa"
+    ]
+}
+
+TASK [zabbix_agent : Agente 2 de Zabbix (paquete de Debian)] *******************
+ok: [huatusco]
+
+TASK [zabbix_agent : Servidor, nombre del equipo y metadata de autorregistro] ***
+ok: [huatusco] => (item={'clave': 'Server', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'ServerActive', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'Hostname', 'valor': 'hua-mon01'})
+ok: [huatusco] => (item={'clave': 'HostMetadata', 'valor': 'sierraverde linux huatusco'})
+
+TASK [zabbix_agent : Agente encendido y al arranque de la VM] ******************
+ok: [huatusco]
+
+TASK [portal : Carpeta del portal] *********************************************
+ok: [huatusco]
+
+TASK [portal : Copiar el código del portal] ************************************
+ok: [huatusco]
+
+TASK [portal : Construir la imagen del portal (solo si cambió el código)] ******
+ok: [huatusco]
+
+TASK [portal : Volumen persistente de la base de datos del portal] *************
+ok: [huatusco]
+
+TASK [portal : Base de datos del portal (PostgreSQL 17)] ***********************
+ok: [huatusco]
+
+TASK [portal : Portal de trazabilidad] *****************************************
+ok: [huatusco]
+
+TASK [portal : Esperar a que el portal conteste en /salud] *********************
+ok: [huatusco]
+
+TASK [tunel_nube : ¿Existe la configuración del túnel generada por la nube?] ***
+ok: [huatusco]
+
+TASK [tunel_nube : Herramientas de WireGuard] **********************************
+ok: [huatusco]
+
+TASK [tunel_nube : Configuración del túnel (wg0)] ******************************
+ok: [huatusco]
+
+TASK [tunel_nube : Túnel encendido y al arranque de la VM] *********************
+ok: [huatusco]
+
+PLAY RECAP *********************************************************************
+huatusco                   : ok=42   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+>>> sedes\nube\crear.ps1 
+[NUBE] Suscripción de Azure: Azure for Students
+[NUBE] Región y tamaño guardados: chilecentral / Standard_B2als_v2
+[NUBE] Región: chilecentral  Tamaño de VM: Standard_B2als_v2  (portal: https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com)
+[NUBE] terraform init/apply en sedes\nube\respaldos
+Initializing the backend...
+
+Initializing provider plugins...
+- Reusing version 2.9.1 of hashicorp/local from the dependency lock file
+- Reusing version 4.81.0 of hashicorp/azurerm from the dependency lock file
+- Reusing version 3.9.1 of hashicorp/random from the dependency lock file
+- Using previously-installed hashicorp/local v2.9.1
+- Using previously-installed hashicorp/azurerm v4.81.0
+- Using previously-installed hashicorp/random v3.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+random_string.sufijo: Refreshing state... [id=xua69w]
+azurerm_resource_group.respaldos: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg]
+azurerm_storage_account.respaldos: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg/providers/Microsoft.Storage/storageAccounts/nexorespaldosxua69w]
+azurerm_storage_container.trazabilidad: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg/providers/Microsoft.Storage/storageAccounts/nexorespaldosxua69w/blobServices/default/containers/respaldos-trazabilidad]
+data.azurerm_storage_account_blob_container_sas.restauracion: Reading...
+data.azurerm_storage_account_blob_container_sas.coatepec: Reading...
+data.azurerm_storage_account_blob_container_sas.coatepec: Read complete after 0s [id=cf1c91a67f38aea9b5d5f77fa7b189723658cf5b4163290f649cab07c655db6b]
+data.azurerm_storage_account_blob_container_sas.restauracion: Read complete after 0s [id=93a2cdaf5b2e9d3e207d300a524abf4ea7557939a2c392c92d2159ae0c38202d]
+local_sensitive_file.sas_coatepec: Refreshing state... [id=a0fed457d37d6f3123c4beaf618d3c525db60998]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+contenedor = "respaldos-trazabilidad"
+cuenta = "nexorespaldosxua69w"
+sas_restauracion = <sensitive>
+url_contenedor = "https://nexorespaldosxua69w.blob.core.windows.net/respaldos-trazabilidad"
+[NUBE] terraform init/apply en sedes\nube\infra
+Initializing the backend...
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Reusing version 3.6.3 of hashicorp/http from the dependency lock file
+- Reusing version 2.8.1 of hashicorp/archive from the dependency lock file
+- Reusing version 0.4.1 of ojford/wireguard from the dependency lock file
+- Reusing version 4.81.0 of hashicorp/azurerm from the dependency lock file
+- Reusing version 4.4.2 of hashicorp/tls from the dependency lock file
+- Reusing version 2.9.1 of hashicorp/local from the dependency lock file
+- Using previously-installed hashicorp/http v3.6.3
+- Using previously-installed hashicorp/archive v2.8.1
+- Using previously-installed ojford/wireguard v0.4.1
+- Using previously-installed hashicorp/azurerm v4.81.0
+- Using previously-installed hashicorp/tls v4.4.2
+- Using previously-installed hashicorp/local v2.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+wireguard_asymmetric_key.nube: Refreshing state... [id=TmHMFnfME9BD6lE+Gd/FNKJphq9qBQmcHZAwXS0gk04=]
+data.terraform_remote_state.respaldos: Reading...
+wireguard_asymmetric_key.huatusco: Refreshing state... [id=qOa9M/1E/CLODLWZqd3s6hTtL78WpYv4BzdRAgpo7n0=]
+data.http.mi_ip: Reading...
+data.terraform_remote_state.respaldos: Read complete after 0s
+data.archive_file.portal: Reading...
+tls_private_key.ssh: Refreshing state... [id=d90275c18fdb048e40bb8fae2ef9b8250e41f377]
+local_sensitive_file.ssh: Refreshing state... [id=191ce03d1533051aac11aee46d02db39f0a49cfe]
+data.archive_file.portal: Read complete after 0s [id=4e638e82a777516f7e8ea6ca20c142282af7e2ff]
+data.http.mi_ip: Read complete after 0s [id=https://api.ipify.org]
+azurerm_resource_group.nube: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg]
+azurerm_public_ip.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip]
+azurerm_virtual_network.nube: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet]
+azurerm_network_security_group.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg]
+azurerm_subnet.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+local_sensitive_file.wireguard_huatusco: Refreshing state... [id=874f7e22839f494a9bdf02ecb8d284856e76a478]
+azurerm_subnet_network_security_group_association.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_network_interface.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkInterfaces/nexo-portal-nic]
+azurerm_linux_virtual_machine.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/virtualMachines/nube-portal01]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ip_privada = "10.10.100.10"
+ip_publica = "57.156.69.44"
+ssh_emergencia = "ssh -i secrets/nube-ssh.pem nexoadmin@57.156.69.44"
+uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback"
+url_portal = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com"
+ip_privada = "10.10.100.10"
+ip_publica = "57.156.69.44"
+ssh_emergencia = "ssh -i secrets/nube-ssh.pem nexoadmin@57.156.69.44"
+uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback"
+url_portal = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com"
+[NUBE] Listo. El portal tarda 3-5 minutos más en instalarse dentro de la VM (cloud-init).
+
+>>> vagrant provision huatusco --provision-with ansible
+==> huatusco: Running provisioner: ansible (ansible_local)...
+    huatusco: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Huatusco - monitoreo y portal de trazabilidad] **********************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'huatusco' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [huatusco]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [huatusco]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [huatusco]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [huatusco]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [huatusco]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [huatusco]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [huatusco]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [huatusco] => (item=vethceb4f69) 
+skipping: [huatusco] => (item=eth0) 
+skipping: [huatusco] => (item=docker0) 
+skipping: [huatusco] => (item=veth97e7312) 
+skipping: [huatusco] => (item=br-48d104c44fe4) 
+skipping: [huatusco] => (item=veth3ccba41) 
+skipping: [huatusco] => (item=vethff40da8) 
+skipping: [huatusco] => (item=wg0) 
+skipping: [huatusco] => (item=vethcaec250) 
+ok: [huatusco] => (item=eth1)
+skipping: [huatusco] => (item=lo) 
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [huatusco] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [huatusco]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [huatusco]
+
+TASK [comun : Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube] ***
+ok: [huatusco]
+
+TASK [comun : Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)] ***
+ok: [huatusco]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [huatusco]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [huatusco]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [huatusco]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [huatusco] => (item=zeta)
+ok: [huatusco] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Volumen persistente de la base de datos de Zabbix] *******
+ok: [huatusco]
+
+TASK [zabbix_server : Base de datos de Zabbix (PostgreSQL)] ********************
+ok: [huatusco]
+
+TASK [zabbix_server : Servidor Zabbix (los agentes de todas las sedes se reportan al puerto 10051)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Tablero web de Zabbix] ***********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Esperar a la API de Zabbix (la primera vez crea su base de datos)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Carpetas del script de configuración y de las plantillas] ***
+ok: [huatusco] => (item=/opt/nexo/monitoreo)
+ok: [huatusco] => (item=/opt/nexo/monitoreo/plantillas)
+
+TASK [zabbix_server : Script de configuración de Zabbix] ***********************
+ok: [huatusco]
+
+TASK [zabbix_server : Plantillas de Zabbix (por ejemplo, la de Coatepec)] ******
+ok: [huatusco]
+
+TASK [zabbix_server : Configurar Zabbix por su API (contraseña, correo, plantillas y autorregistro)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Resultado de la configuración de Zabbix] *****************
+ok: [huatusco] => {
+    "zbx_cfg.stdout_lines": [
+        "[zabbix] API disponible (Zabbix 7.0.32)",
+        "[zabbix] Sesión iniciada como Admin (contraseña ya configurada)",
+        "[zabbix] Plantilla importada/actualizada: plantilla-nexo-sede.yaml",
+        "[zabbix] Correo de alertas: 10.10.20.10:25 sin TLS ni autenticación",
+        "[zabbix] Las alertas llegarán a ana@sierraverde.test",
+        "[zabbix] Autorregistro 'sierraverde' actualizada",
+        "[zabbix] Autorregistro 'linux' actualizada -> Linux by Zabbix agent active",
+        "[zabbix] Autorregistro 'windows' actualizada -> Windows by Zabbix agent active",
+        "[zabbix] Autorregistro 'coatepec' actualizada -> NEXO Sede",
+        "[zabbix] Configuración de Zabbix completa"
+    ]
+}
+
+TASK [zabbix_agent : Agente 2 de Zabbix (paquete de Debian)] *******************
+ok: [huatusco]
+
+TASK [zabbix_agent : Servidor, nombre del equipo y metadata de autorregistro] ***
+ok: [huatusco] => (item={'clave': 'Server', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'ServerActive', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'Hostname', 'valor': 'hua-mon01'})
+ok: [huatusco] => (item={'clave': 'HostMetadata', 'valor': 'sierraverde linux huatusco'})
+
+TASK [zabbix_agent : Agente encendido y al arranque de la VM] ******************
+ok: [huatusco]
+
+TASK [portal : Carpeta del portal] *********************************************
+ok: [huatusco]
+
+TASK [portal : Copiar el código del portal] ************************************
+ok: [huatusco]
+
+TASK [portal : Construir la imagen del portal (solo si cambió el código)] ******
+ok: [huatusco]
+
+TASK [portal : Volumen persistente de la base de datos del portal] *************
+ok: [huatusco]
+
+TASK [portal : Base de datos del portal (PostgreSQL 17)] ***********************
+ok: [huatusco]
+
+TASK [portal : Portal de trazabilidad] *****************************************
+ok: [huatusco]
+
+TASK [portal : Esperar a que el portal conteste en /salud] *********************
+ok: [huatusco]
+
+TASK [tunel_nube : ¿Existe la configuración del túnel generada por la nube?] ***
+ok: [huatusco]
+
+TASK [tunel_nube : Herramientas de WireGuard] **********************************
+ok: [huatusco]
+
+TASK [tunel_nube : Configuración del túnel (wg0)] ******************************
+ok: [huatusco]
+
+TASK [tunel_nube : Túnel encendido y al arranque de la VM] *********************
+ok: [huatusco]
+
+PLAY RECAP *********************************************************************
+huatusco                   : ok=42   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+[NEXO] Esperando a que el portal de la nube responda: https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/salud
+[NEXO] Portal de la nube en línea con HTTPS tras 0 min 0 s de espera (05:23:41)
+[NEXO] up -> OK en 14 min 54 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\up-20261214-050846.log)

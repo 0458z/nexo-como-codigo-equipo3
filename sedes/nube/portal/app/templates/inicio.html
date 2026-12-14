@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="portada">
+  <h1>Portal de trazabilidad de lotes</h1>
+  <p>Registra y consulta el recorrido de cada lote, desde la cosecha hasta la entrega.</p>
+  <p><a class="boton grande" href="{{ url_for('rutas.iniciar_sesion') }}">Iniciar sesión con tu cuenta Sierra Verde</a></p>
+</section>
+<section class="tarjeta">
+  <h2>Consulta pública</h2>
+  <p>¿Tienes el código del lote impreso en tu empaque? Consulta su origen sin iniciar sesión.</p>
+  <form method="get" onsubmit="location.href='{{ url_for('rutas.inicio') }}consulta/' + encodeURIComponent(this.codigo.value.trim().toUpperCase()); return false;">
+    <input name="codigo" placeholder="Ej. CAF-2026-001" required>
+    <button type="submit">Consultar</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+---
+# Servidor de monitoreo Zabbix 7.0 en contenedores (sede Huatusco).
+# Tres contenedores: base de datos, servidor (recibe a los agentes) y tablero web.
+- name: Volumen persistente de la base de datos de Zabbix
+  community.docker.docker_volume:
+    name: nexo-zabbix-db
+
+- name: Base de datos de Zabbix (PostgreSQL)
+  community.docker.docker_container:
+    name: nexo-zabbix-db
+    image: "{{ zabbix_imagen_db }}"
+    restart_policy: unless-stopped
+    env:
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: "{{ zabbix_db_password }}"
+      TZ: "{{ zona_horaria }}"
+    volumes: ["nexo-zabbix-db:/var/lib/postgresql/data"]
+    networks: [{ name: "{{ red_docker }}", aliases: [zabbix-db] }]
+    labels: { nexo.sede: huatusco, nexo.servicio: monitoreo-db }
+  no_log: true
+
+- name: Servidor Zabbix (los agentes de todas las sedes se reportan al puerto 10051)
+  community.docker.docker_container:
+    name: nexo-zabbix-server
+    image: "{{ zabbix_imagen_server }}"
+    restart_policy: unless-stopped
+    env:
+      DB_SERVER_HOST: zabbix-db
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: "{{ zabbix_db_password }}"
+    ports: ["10051:10051"]
+    networks: [{ name: "{{ red_docker }}", aliases: [zabbix-server] }]
+    labels: { nexo.sede: huatusco, nexo.servicio: monitoreo }
+  no_log: true
+
+- name: Tablero web de Zabbix
+  community.docker.docker_container:
+    name: nexo-zabbix-web
+    image: "{{ zabbix_imagen_web }}"
+    restart_policy: unless-stopped
+    env:
+      ZBX_SERVER_HOST: zabbix-server
+      DB_SERVER_HOST: zabbix-db
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: "{{ zabbix_db_password }}"
+      PHP_TZ: "{{ zona_horaria }}"
+    ports: ["{{ zabbix_puerto_web }}:8080"]
+    networks: [{ name: "{{ red_docker }}", aliases: [zabbix-web] }]
+    labels: { nexo.sede: huatusco, nexo.servicio: monitoreo-web }
+  no_log: true
+
+- name: Esperar a la API de Zabbix (la primera vez crea su base de datos)
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ zabbix_puerto_web }}/api_jsonrpc.php"
+    method: POST
+    body_format: json
+    body: { jsonrpc: "2.0", method: apiinfo.version, params: {}, id: 1 }
+  register: zbx_api
+  until: zbx_api.status == 200 and zbx_api.json.result is defined
+  retries: 60
+  delay: 5
+
+- name: Carpetas del script de configuración y de las plantillas
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+  loop:
+    - "{{ nexo_dir }}/monitoreo"
+    - "{{ nexo_dir }}/monitoreo/plantillas"
+
+- name: Script de configuración de Zabbix
+  ansible.builtin.copy:
+    src: configurar-zabbix.py
+    dest: "{{ nexo_dir }}/monitoreo/configurar-zabbix.py"
+    mode: "0750"
+
+- name: Plantillas de Zabbix (por ejemplo, la de Coatepec)
+  ansible.builtin.copy:
+    src: plantillas/
+    dest: "{{ nexo_dir }}/monitoreo/plantillas/"
+    mode: "0640"
+
+- name: Configurar Zabbix por su API (contraseña, correo, plantillas y autorregistro)
+  ansible.builtin.command:
+    cmd: "python3 {{ nexo_dir }}/monitoreo/configurar-zabbix.py"
+  environment:
+    ZBX_URL: "http://127.0.0.1:{{ zabbix_puerto_web }}/api_jsonrpc.php"
+    ZBX_ADMIN_PASSWORD: "{{ zabbix_admin_password }}"
+    ZBX_SMTP_SERVER: "{{ zabbix_alertas.smtp_servidor }}"
+    ZBX_SMTP_PORT: "{{ zabbix_alertas.smtp_puerto }}"
+    ZBX_SMTP_HELO: "{{ zabbix_alertas.helo }}"
+    ZBX_SMTP_EMAIL: "{{ zabbix_alertas.remitente }}"
+    ZBX_ALERTAS_PARA: "{{ zabbix_alertas.destinatario }}"
+    ZBX_PLANTILLAS_DIR: "{{ nexo_dir }}/monitoreo/plantillas"
+    ZBX_REGLAS: "{{ zabbix_reglas }}"
+  register: zbx_cfg
+  changed_when: zbx_cfg.stdout is search('creada|creado|reemplazada|desactivado|activada')
+  no_log: true
+
+- name: Resultado de la configuración de Zabbix
+  ansible.builtin.debug:
+    var: zbx_cfg.stdout_lines

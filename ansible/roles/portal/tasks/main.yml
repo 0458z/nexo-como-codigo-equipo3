@@ -1,0 +1,74 @@
+---
+# Portal de trazabilidad de lotes (aplicación + PostgreSQL 17) en contenedores.
+- name: Carpeta del portal
+  ansible.builtin.file:
+    path: "{{ nexo_dir }}/portal"
+    state: directory
+    mode: "0750"
+
+- name: Copiar el código del portal
+  ansible.builtin.copy:
+    src: "{{ portal_origen }}/"
+    dest: "{{ nexo_dir }}/portal/"
+    mode: "u=rwX,g=rX,o=rX"
+  register: portal_codigo
+
+- name: Construir la imagen del portal (solo si cambió el código)
+  community.docker.docker_image:
+    name: "{{ portal_imagen }}"
+    source: build
+    build:
+      path: "{{ nexo_dir }}/portal"
+    force_source: "{{ portal_codigo.changed }}"
+
+- name: Volumen persistente de la base de datos del portal
+  community.docker.docker_volume:
+    name: nexo-portal-db
+
+- name: Base de datos del portal (PostgreSQL 17)
+  community.docker.docker_container:
+    name: nexo-portal-db
+    image: "{{ portal_imagen_db }}"
+    restart_policy: unless-stopped
+    env:
+      POSTGRES_DB: trazabilidad
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: "{{ portal_db_password }}"
+      RESPALDO_RO_PASSWORD: "{{ respaldo_ro_password }}"
+      TZ: "{{ zona_horaria }}"
+    volumes:
+      - "nexo-portal-db:/var/lib/postgresql/data"
+      - "{{ nexo_dir }}/portal/db-init:/docker-entrypoint-initdb.d:ro"
+    ports: ["{{ portal_db_ip }}:5432:5432"]
+    networks: [{ name: "{{ red_docker }}", aliases: [portal-db] }]
+    labels: { nexo.sede: huatusco, nexo.servicio: portal-db }
+  no_log: true
+
+- name: Portal de trazabilidad
+  community.docker.docker_container:
+    name: nexo-portal
+    image: "{{ portal_imagen }}"
+    restart_policy: unless-stopped
+    env:
+      DATABASE_URL: "postgresql://portal:{{ portal_db_password }}@portal-db:5432/trazabilidad"
+      PORTAL_SECRET_KEY: "{{ portal_secret_key }}"
+      OIDC_ISSUER: "{{ portal_oidc_issuer }}"
+      OIDC_CLIENT_ID: portal-trazabilidad
+      OIDC_CLIENT_SECRET: "{{ cliente_portal_secret }}"
+      OIDC_REDIRECT_URI: "{{ portal_redirect_uri }}"
+      OIDC_URL_NAVEGADOR: "{{ portal_url_navegador }}"
+      PORTAL_SEDE: "{{ portal_sede }}"
+      PORTAL_COOKIE_SEGURA: "0"
+      PGTZ: "{{ zona_horaria }}"
+    ports: ["{{ portal_puerto }}:8000"]
+    networks: [{ name: "{{ red_docker }}", aliases: [portal] }]
+    labels: { nexo.sede: huatusco, nexo.servicio: portal }
+  no_log: true
+
+- name: Esperar a que el portal conteste en /salud
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ portal_puerto }}/salud"
+  register: portal_salud
+  until: portal_salud.status == 200
+  retries: 30
+  delay: 5

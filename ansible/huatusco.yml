@@ -1,0 +1,23 @@
+---
+# Sede HUATUSCO - Integrante C (Cristóbal)
+# Monitoreo de TODAS las sedes (servidor Zabbix 7.0) y copia local del
+# portal de trazabilidad (la copia pública vive en la nube).
+- name: Sede Huatusco - monitoreo y portal de trazabilidad
+  hosts: all
+  become: true
+  vars_files:
+    - ../config/nexo.yml
+    - ../secrets/secretos.yml
+    - vars/monitoreo.yml
+  vars:
+    sede_clave: huatusco
+    sede: "{{ sedes[sede_clave] }}"
+    nexo_dir: /opt/nexo
+    red_docker: nexo-huatusco
+  roles:
+    - comun
+    - docker
+    - zabbix_server
+    - zabbix_agent
+    - portal
+    - tunel_nube        # se activa cuando existe la nube (secrets/wireguard-huatusco.conf)

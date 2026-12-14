@@ -1,0 +1,1121 @@
+﻿[NEXO] Acción: simulacro  Sede: nube  Inicio: 12/12/2026 21:57:12
+[NEXO] SIMULACRO: se destruye 'nube' (21:57:12)
+
+>>> sedes\nube\destruir.ps1 
+[NUBE] Suscripción de Azure: Azure for Students
+[NUBE] terraform destroy en sedes\nube\infra
+wireguard_asymmetric_key.huatusco: Refreshing state... [id=kOHs4N4MIrwQ1bD1jPHe+YnHWcia6vtSPAIAuw/0VRY=]
+wireguard_asymmetric_key.nube: Refreshing state... [id=d7CGA7oNRXcGyWQTmIFV6ib715jMkJzRERzideI/DkQ=]
+data.terraform_remote_state.respaldos: Reading...
+tls_private_key.ssh: Refreshing state... [id=e766d403724d78933ca3b16df7b1d3fed593c274]
+data.http.mi_ip: Reading...
+data.archive_file.portal: Reading...
+data.terraform_remote_state.respaldos: Read complete after 0s
+local_sensitive_file.ssh: Refreshing state... [id=5be67afdf68db085783454e8e9ae59b0f3416e6b]
+data.http.mi_ip: Read complete after 0s [id=https://api.ipify.org]
+data.archive_file.portal: Read complete after 0s [id=4e638e82a777516f7e8ea6ca20c142282af7e2ff]
+azurerm_resource_group.nube: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg]
+azurerm_public_ip.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip]
+azurerm_virtual_network.nube: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet]
+azurerm_network_security_group.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg]
+local_sensitive_file.wireguard_huatusco: Refreshing state... [id=68f24992b7222181f692bc6535ed55bc3662d589]
+azurerm_subnet.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_subnet_network_security_group_association.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_network_interface.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkInterfaces/nexo-portal-nic]
+azurerm_linux_virtual_machine.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/virtualMachines/nube-portal01]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # azurerm_linux_virtual_machine.portal will be destroyed
+  - resource "azurerm_linux_virtual_machine" "portal" {
+      - admin_username                                         = "nexoadmin" -> null
+      - allow_extension_operations                             = true -> null
+      - bypass_platform_safety_checks_on_user_schedule_enabled = false -> null
+      - computer_name                                          = "nube-portal01" -> null
+      - custom_data                                            = (sensitive value) -> null
+      - disable_password_authentication                        = true -> null
+      - disk_controller_type                                   = "SCSI" -> null
+      - encryption_at_host_enabled                             = false -> null
+      - extensions_time_budget                                 = "PT1H30M" -> null
+      - id                                                     = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/virtualMachines/nube-portal01" -> null
+      - location                                               = "chilecentral" -> null
+      - max_bid_price                                          = -1 -> null
+      - name                                                   = "nube-portal01" -> null
+      - network_interface_ids                                  = [
+          - "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkInterfaces/nexo-portal-nic",
+        ] -> null
+      - os_managed_disk_id                                     = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/disks/nube-portal01_OsDisk_1_7ece5d3724dd47e2bbe1624a246c9a43" -> null
+      - patch_assessment_mode                                  = "ImageDefault" -> null
+      - patch_mode                                             = "ImageDefault" -> null
+      - platform_fault_domain                                  = -1 -> null
+      - priority                                               = "Regular" -> null
+      - private_ip_address                                     = "10.10.100.10" -> null
+      - private_ip_addresses                                   = [
+          - "10.10.100.10",
+        ] -> null
+      - provision_vm_agent                                     = true -> null
+      - public_ip_address                                      = "68.211.147.6" -> null
+      - public_ip_addresses                                    = [
+          - "68.211.147.6",
+        ] -> null
+      - resource_group_name                                    = "nexo-nube-chilecentral-rg" -> null
+      - secure_boot_enabled                                    = false -> null
+      - size                                                   = "Standard_B2als_v2" -> null
+      - tags                                                   = {
+          - "componente"  = "portal-trazabilidad"
+          - "costo"       = "azure-for-students"
+          - "equipo"      = "equipo3"
+          - "proyecto"    = "nexo-como-codigo"
+          - "responsable" = "integrante-c"
+        } -> null
+      - virtual_machine_id                                     = "b9416f72-aa56-4548-a0a6-c9a4ac5820ae" -> null
+      - vm_agent_platform_updates_enabled                      = true -> null
+      - vtpm_enabled                                           = false -> null
+        # (13 unchanged attributes hidden)
+
+      - admin_ssh_key {
+          - public_key = <<-EOT
+                ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCo8YhQditCT7/eDRObTJfIY4c0oyQqyziL21/pjSiMHSOQH4hQpBT8AdeGCiGvslqet/+ovC+TxJ9jz0/go9iCGCJdNyHBskXsW5Vaxq6KeLhYtTiSTdF8mvBaSfjsWBMzfArwg2aU7Vms1a2FA79HKO5UfiuwZuR+seCKyYMLph0Jx86vrujSRz2K1BeQsDfKMk2YpoNHADvKdXpMGD7sHentwcZeI3A4PfWKXTw2PcMkQy0PUNBdKBvkE9Wx3n+tezDQBctkKzf1lTbQOfqmlx07myHI4qEwnSbi4F4HQOGDv+PtKEDBBC4fURegZ9KOGDcO78KrFF3+YOd1rshXAbgN3mHvgZndXvUYy+sRIiY1MIsf49MDpkr9rrVS1h5Y14K1NYoeODqBIl+YRMUeqdLrK7mzMipkpOfMpxLBcTDMlRlhpHKqtGuIKH3g8Rd6KZK5VXx4JIEgTDE1HDANt0OVhD0ChpQf2qRSa8UqnRj8yKT+AHfGqaeabaqVyQzPUSO7543l0oIjPKV4fTgQOoiPUStzQtqlHOO9ghswqqmh8e1cGDfzdViaVl8rsVuDRh1HF6m4Gky/zFc6KdguICAe60bU1agK+ona7T4CvfRKwk2OCONgxiMnebUG1rfpTvMpjKqVWozpHSeMMAZXWn44tVt+udcjW5/0ZwgPhw==
+            EOT -> null
+          - username   = "nexoadmin" -> null
+        }
+
+      - os_disk {
+          - caching                          = "ReadWrite" -> null
+          - disk_size_gb                     = 30 -> null
+          - id                               = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/disks/nube-portal01_OsDisk_1_7ece5d3724dd47e2bbe1624a246c9a43" -> null
+          - name                             = "nube-portal01_OsDisk_1_7ece5d3724dd47e2bbe1624a246c9a43" -> null
+          - storage_account_type             = "Standard_LRS" -> null
+          - write_accelerator_enabled        = false -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - source_image_reference {
+          - offer     = "ubuntu-24_04-lts" -> null
+          - publisher = "Canonical" -> null
+          - sku       = "server" -> null
+          - version   = "latest" -> null
+        }
+    }
+
+  # azurerm_network_interface.portal will be destroyed
+  - resource "azurerm_network_interface" "portal" {
+      - accelerated_networking_enabled = false -> null
+      - applied_dns_servers            = [] -> null
+      - dns_servers                    = [] -> null
+      - id                             = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkInterfaces/nexo-portal-nic" -> null
+      - ip_forwarding_enabled          = false -> null
+      - location                       = "chilecentral" -> null
+      - mac_address                    = "E4-FA-DE-11-79-5A" -> null
+      - name                           = "nexo-portal-nic" -> null
+      - private_ip_address             = "10.10.100.10" -> null
+      - private_ip_addresses           = [
+          - "10.10.100.10",
+        ] -> null
+      - resource_group_name            = "nexo-nube-chilecentral-rg" -> null
+      - tags                           = {
+          - "componente"  = "portal-trazabilidad"
+          - "costo"       = "azure-for-students"
+          - "equipo"      = "equipo3"
+          - "proyecto"    = "nexo-como-codigo"
+          - "responsable" = "integrante-c"
+        } -> null
+      - virtual_machine_id             = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/virtualMachines/nube-portal01" -> null
+        # (5 unchanged attributes hidden)
+
+      - ip_configuration {
+          - name                                               = "principal" -> null
+          - primary                                            = true -> null
+          - private_ip_address                                 = "10.10.100.10" -> null
+          - private_ip_address_allocation                      = "Static" -> null
+          - private_ip_address_version                         = "IPv4" -> null
+          - public_ip_address_id                               = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip" -> null
+          - subnet_id                                          = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # azurerm_network_security_group.portal will be destroyed
+  - resource "azurerm_network_security_group" "portal" {
+      - id                  = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg" -> null
+      - location            = "chilecentral" -> null
+      - name                = "nexo-portal-nsg" -> null
+      - resource_group_name = "nexo-nube-chilecentral-rg" -> null
+      - security_rule       = [
+          - {
+              - access                                     = "Allow"
+              - destination_address_prefix                 = "*"
+              - destination_address_prefixes               = []
+              - destination_application_security_group_ids = []
+              - destination_port_ranges                    = [
+                  - "443",
+                  - "80",
+                ]
+              - direction                                  = "Inbound"
+              - name                                       = "http-https-portal"
+              - priority                                   = 100
+              - protocol                                   = "Tcp"
+              - source_address_prefix                      = "Internet"
+              - source_address_prefixes                    = []
+              - source_application_security_group_ids      = []
+              - source_port_range                          = "*"
+              - source_port_ranges                         = []
+                # (2 unchanged attributes hidden)
+            },
+          - {
+              - access                                     = "Allow"
+              - destination_address_prefix                 = "*"
+              - destination_address_prefixes               = []
+              - destination_application_security_group_ids = []
+              - destination_port_range                     = "22"
+              - destination_port_ranges                    = []
+              - direction                                  = "Inbound"
+              - name                                       = "ssh-solo-desde-mi-ip"
+              - priority                                   = 120
+              - protocol                                   = "Tcp"
+              - source_address_prefix                      = "187.225.45.173/32"
+              - source_address_prefixes                    = []
+              - source_application_security_group_ids      = []
+              - source_port_range                          = "*"
+              - source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+          - {
+              - access                                     = "Allow"
+              - destination_address_prefix                 = "*"
+              - destination_address_prefixes               = []
+              - destination_application_security_group_ids = []
+              - destination_port_range                     = "51820"
+              - destination_port_ranges                    = []
+              - direction                                  = "Inbound"
+              - name                                       = "wireguard-laboratorio"
+              - priority                                   = 110
+              - protocol                                   = "Udp"
+              - source_address_prefix                      = "Internet"
+              - source_address_prefixes                    = []
+              - source_application_security_group_ids      = []
+              - source_port_range                          = "*"
+              - source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+        ] -> null
+      - tags                = {
+          - "componente"  = "portal-trazabilidad"
+          - "costo"       = "azure-for-students"
+          - "equipo"      = "equipo3"
+          - "proyecto"    = "nexo-como-codigo"
+          - "responsable" = "integrante-c"
+        } -> null
+    }
+
+  # azurerm_public_ip.portal will be destroyed
+  - resource "azurerm_public_ip" "portal" {
+      - allocation_method       = "Static" -> null
+      - ddos_protection_mode    = "VirtualNetworkInherited" -> null
+      - domain_name_label       = "sierraverde-portal-eq3" -> null
+      - fqdn                    = "sierraverde-portal-eq3.chilecentral.cloudapp.azure.com" -> null
+      - id                      = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip" -> null
+      - idle_timeout_in_minutes = 4 -> null
+      - ip_address              = "68.211.147.6" -> null
+      - ip_tags                 = {} -> null
+      - ip_version              = "IPv4" -> null
+      - location                = "chilecentral" -> null
+      - name                    = "nexo-portal-ip" -> null
+      - resource_group_name     = "nexo-nube-chilecentral-rg" -> null
+      - sku                     = "Standard" -> null
+      - sku_tier                = "Regional" -> null
+      - tags                    = {
+          - "componente"  = "portal-trazabilidad"
+          - "costo"       = "azure-for-students"
+          - "equipo"      = "equipo3"
+          - "proyecto"    = "nexo-como-codigo"
+          - "responsable" = "integrante-c"
+        } -> null
+      - zones                   = [] -> null
+        # (3 unchanged attributes hidden)
+    }
+
+  # azurerm_resource_group.nube will be destroyed
+  - resource "azurerm_resource_group" "nube" {
+      - id         = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg" -> null
+      - location   = "chilecentral" -> null
+      - name       = "nexo-nube-chilecentral-rg" -> null
+      - tags       = {
+          - "componente"  = "portal-trazabilidad"
+          - "costo"       = "azure-for-students"
+          - "equipo"      = "equipo3"
+          - "proyecto"    = "nexo-como-codigo"
+          - "responsable" = "integrante-c"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # azurerm_subnet.portal will be destroyed
+  - resource "azurerm_subnet" "portal" {
+      - address_prefixes                              = [
+          - "10.10.100.0/24",
+        ] -> null
+      - default_outbound_access_enabled               = true -> null
+      - id                                            = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal" -> null
+      - name                                          = "portal" -> null
+      - private_endpoint_network_policies             = "Disabled" -> null
+      - private_link_service_network_policies_enabled = true -> null
+      - resource_group_name                           = "nexo-nube-chilecentral-rg" -> null
+      - service_endpoint_policy_ids                   = [] -> null
+      - service_endpoints                             = [] -> null
+      - virtual_network_name                          = "nexo-nube-vnet" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # azurerm_subnet_network_security_group_association.portal will be destroyed
+  - resource "azurerm_subnet_network_security_group_association" "portal" {
+      - id                        = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal" -> null
+      - network_security_group_id = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg" -> null
+      - subnet_id                 = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal" -> null
+    }
+
+  # azurerm_virtual_network.nube will be destroyed
+  - resource "azurerm_virtual_network" "nube" {
+      - address_space                  = [
+          - "10.10.100.0/24",
+        ] -> null
+      - dns_servers                    = [] -> null
+      - flow_timeout_in_minutes        = 0 -> null
+      - guid                           = "f7b295cc-4039-49dd-a069-ae94d5ee36fa" -> null
+      - id                             = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet" -> null
+      - location                       = "chilecentral" -> null
+      - name                           = "nexo-nube-vnet" -> null
+      - private_endpoint_vnet_policies = "Disabled" -> null
+      - resource_group_name            = "nexo-nube-chilecentral-rg" -> null
+      - subnet                         = [
+          - {
+              - address_prefixes                              = [
+                  - "10.10.100.0/24",
+                ]
+              - default_outbound_access_enabled               = true
+              - delegation                                    = []
+              - id                                            = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal"
+              - name                                          = "portal"
+              - private_endpoint_network_policies             = "Disabled"
+              - private_link_service_network_policies_enabled = true
+              - security_group                                = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg"
+              - service_endpoint_policy_ids                   = []
+              - service_endpoints                             = []
+                # (1 unchanged attribute hidden)
+            },
+        ] -> null
+      - tags                           = {
+          - "componente"  = "portal-trazabilidad"
+          - "costo"       = "azure-for-students"
+          - "equipo"      = "equipo3"
+          - "proyecto"    = "nexo-como-codigo"
+          - "responsable" = "integrante-c"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # local_sensitive_file.ssh will be destroyed
+  - resource "local_sensitive_file" "ssh" {
+      - content              = (sensitive value) -> null
+      - content_base64sha256 = "3JoAWFE9mQZauvHoJklWt5g1WUJC+/zukgHmZaZcNpU=" -> null
+      - content_base64sha512 = "dXDYF/HX8HCsIM0DxqstoTQmjqNM62B+Z5GtqdSwxfTHU8gGfq0xDhSb4bEK3sBG7V9PFvrxmurf1VgVvnf9tg==" -> null
+      - content_md5          = "bd7139bbeb53a3a1a72f13f9432c40f1" -> null
+      - content_sha1         = "5be67afdf68db085783454e8e9ae59b0f3416e6b" -> null
+      - content_sha256       = "dc9a0058513d99065abaf1e8264956b79835594242fbfcee9201e665a65c3695" -> null
+      - content_sha512       = "7570d817f1d7f070ac20cd03c6ab2da134268ea34ceb607e6791ada9d4b0c5f4c753c8067ead310e149be1b10adec046ed5f4f16faf19aeadfd55815be77fdb6" -> null
+      - directory_permission = "0700" -> null
+      - file_permission      = "0600" -> null
+      - filename             = "./../../../secrets/nube-ssh.pem" -> null
+      - id                   = "5be67afdf68db085783454e8e9ae59b0f3416e6b" -> null
+    }
+
+  # local_sensitive_file.wireguard_huatusco will be destroyed
+  - resource "local_sensitive_file" "wireguard_huatusco" {
+      - content              = (sensitive value) -> null
+      - content_base64sha256 = "dNtFra5fwDASjnO3n1lGFbqF1uUsFQOIXZd6A7BUJ2w=" -> null
+      - content_base64sha512 = "VZdDqOpqGSwpJeEbLYc7sb4O08Pthu6OfP1DWL4VemDFMjNGY5xui49fzLPcLV2+zY5gtJ3/fC0NM1MgsZnJ/Q==" -> null
+      - content_md5          = "c76b0cef1223faadbdbc9f9c30f49d32" -> null
+      - content_sha1         = "68f24992b7222181f692bc6535ed55bc3662d589" -> null
+      - content_sha256       = "74db45adae5fc030128e73b79f594615ba85d6e52c1503885d977a03b054276c" -> null
+      - content_sha512       = "559743a8ea6a192c2925e11b2d873bb1be0ed3c3ed86ee8e7cfd4358be157a60c5323346639c6e8b8f5fccb3dc2d5dbecd8e60b49dff7c2d0d335320b199c9fd" -> null
+      - directory_permission = "0700" -> null
+      - file_permission      = "0600" -> null
+      - filename             = "./../../../secrets/wireguard-huatusco.conf" -> null
+      - id                   = "68f24992b7222181f692bc6535ed55bc3662d589" -> null
+    }
+
+  # tls_private_key.ssh will be destroyed
+  - resource "tls_private_key" "ssh" {
+      - algorithm                     = "RSA" -> null
+      - ecdsa_curve                   = "P224" -> null
+      - id                            = "e766d403724d78933ca3b16df7b1d3fed593c274" -> null
+      - private_key_openssh           = (sensitive value) -> null
+      - private_key_pem               = (sensitive value) -> null
+      - private_key_pem_pkcs8         = (sensitive value) -> null
+      - public_key_fingerprint_md5    = "53:67:ca:82:fc:ab:b0:0a:27:c6:7f:cb:ad:4a:34:62" -> null
+      - public_key_fingerprint_sha256 = "SHA256:j/9J66UEkgxHNT58wpTTOTy6yJMqqvl2ZqakGG5JjXo" -> null
+      - public_key_openssh            = <<-EOT
+            ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCo8YhQditCT7/eDRObTJfIY4c0oyQqyziL21/pjSiMHSOQH4hQpBT8AdeGCiGvslqet/+ovC+TxJ9jz0/go9iCGCJdNyHBskXsW5Vaxq6KeLhYtTiSTdF8mvBaSfjsWBMzfArwg2aU7Vms1a2FA79HKO5UfiuwZuR+seCKyYMLph0Jx86vrujSRz2K1BeQsDfKMk2YpoNHADvKdXpMGD7sHentwcZeI3A4PfWKXTw2PcMkQy0PUNBdKBvkE9Wx3n+tezDQBctkKzf1lTbQOfqmlx07myHI4qEwnSbi4F4HQOGDv+PtKEDBBC4fURegZ9KOGDcO78KrFF3+YOd1rshXAbgN3mHvgZndXvUYy+sRIiY1MIsf49MDpkr9rrVS1h5Y14K1NYoeODqBIl+YRMUeqdLrK7mzMipkpOfMpxLBcTDMlRlhpHKqtGuIKH3g8Rd6KZK5VXx4JIEgTDE1HDANt0OVhD0ChpQf2qRSa8UqnRj8yKT+AHfGqaeabaqVyQzPUSO7543l0oIjPKV4fTgQOoiPUStzQtqlHOO9ghswqqmh8e1cGDfzdViaVl8rsVuDRh1HF6m4Gky/zFc6KdguICAe60bU1agK+ona7T4CvfRKwk2OCONgxiMnebUG1rfpTvMpjKqVWozpHSeMMAZXWn44tVt+udcjW5/0ZwgPhw==
+        EOT -> null
+      - public_key_pem                = <<-EOT
+            -----BEGIN PUBLIC KEY-----
+            MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAqPGIUHYrQk+/3g0Tm0yX
+            yGOHNKMkKss4i9tf6Y0ojB0jkB+IUKQU/AHXhgohr7Janrf/qLwvk8SfY89P4KPY
+            ghgiXTchwbJF7FuVWsauini4WLU4kk3RfJrwWkn47FgTM3wK8INmlO1ZrNWthQO/
+            RyjuVH4rsGbkfrHgismDC6YdCcfOr67o0kc9itQXkLA3yjJNmKaDRwA7ynV6TBg+
+            7B3p7cHGXiNwOD31il08Nj3DJEMtD1DQXSgb5BPVsd5/rXsw0AXLZCs39ZU20Dn6
+            ppcdO5shyOKhMJ0m4uBeB0Dhg7/j7ShAwQQuH1EXoGfSjhg3Du/CqxRd/mDnda7I
+            VwG4Dd5h74GZ3V71GMvrESImNTCLH+PTA6ZK/a61UtYeWNeCtTWKHjg6gSJfmETF
+            HqnS6yu5szIqZKTnzKcSwXEwzJUZYaRyqrRriCh94PEXeimSuVV8eCSBIEwxNRww
+            DbdDlYQ9AoaUH9qkUmvFKp0Y/Mik/gB3xqmnmm2qlckMz1Eju+eN5dKCIzyleH04
+            EDqIj1Erc0LapRzjvYIbMKqpofHtXBg383VYmlZfK7Fbg0YdRxepuBpMv8xXOinY
+            LiAgHutG1NWoCvqJ2u0+Ar30SsJNjgjjYMYjJ3m1Bta36U7zKYyqlVqM6R0njDAG
+            V1p+OLVbfrnXI1uf9GcID4cCAwEAAQ==
+            -----END PUBLIC KEY-----
+        EOT -> null
+      - rsa_bits                      = 4096 -> null
+    }
+
+  # wireguard_asymmetric_key.huatusco will be destroyed
+  - resource "wireguard_asymmetric_key" "huatusco" {
+      - id          = "kOHs4N4MIrwQ1bD1jPHe+YnHWcia6vtSPAIAuw/0VRY=" -> null
+      - private_key = (sensitive value) -> null
+      - public_key  = "kOHs4N4MIrwQ1bD1jPHe+YnHWcia6vtSPAIAuw/0VRY=" -> null
+    }
+
+  # wireguard_asymmetric_key.nube will be destroyed
+  - resource "wireguard_asymmetric_key" "nube" {
+      - id          = "d7CGA7oNRXcGyWQTmIFV6ib715jMkJzRERzideI/DkQ=" -> null
+      - private_key = (sensitive value) -> null
+      - public_key  = "d7CGA7oNRXcGyWQTmIFV6ib715jMkJzRERzideI/DkQ=" -> null
+    }
+
+Plan: 0 to add, 0 to change, 13 to destroy.
+
+Changes to Outputs:
+  - ip_privada           = "10.10.100.10" -> null
+  - ip_publica           = "68.211.147.6" -> null
+  - ssh_emergencia       = "ssh -i secrets/nube-ssh.pem nexoadmin@68.211.147.6" -> null
+  - uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback" -> null
+  - url_portal           = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com" -> null
+local_sensitive_file.wireguard_huatusco: Destroying... [id=68f24992b7222181f692bc6535ed55bc3662d589]
+local_sensitive_file.ssh: Destroying... [id=5be67afdf68db085783454e8e9ae59b0f3416e6b]
+local_sensitive_file.wireguard_huatusco: Destruction complete after 0s
+local_sensitive_file.ssh: Destruction complete after 0s
+azurerm_subnet_network_security_group_association.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_linux_virtual_machine.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/virtualMachines/nube-portal01]
+azurerm_subnet_network_security_group_association.portal: Destruction complete after 5s
+azurerm_network_security_group.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg]
+azurerm_linux_virtual_machine.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-....Compute/virtualMachines/nube-portal01, 00m10s elapsed]
+azurerm_network_security_group.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-.../networkSecurityGroups/nexo-portal-nsg, 00m10s elapsed]
+azurerm_network_security_group.portal: Destruction complete after 13s
+azurerm_linux_virtual_machine.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-....Compute/virtualMachines/nube-portal01, 00m20s elapsed]
+azurerm_linux_virtual_machine.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-....Compute/virtualMachines/nube-portal01, 00m30s elapsed]
+azurerm_linux_virtual_machine.portal: Destruction complete after 35s
+azurerm_network_interface.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkInterfaces/nexo-portal-nic]
+wireguard_asymmetric_key.huatusco: Destroying... [id=kOHs4N4MIrwQ1bD1jPHe+YnHWcia6vtSPAIAuw/0VRY=]
+wireguard_asymmetric_key.nube: Destroying... [id=d7CGA7oNRXcGyWQTmIFV6ib715jMkJzRERzideI/DkQ=]
+wireguard_asymmetric_key.huatusco: Destruction complete after 0s
+wireguard_asymmetric_key.nube: Destruction complete after 0s
+tls_private_key.ssh: Destroying... [id=e766d403724d78933ca3b16df7b1d3fed593c274]
+tls_private_key.ssh: Destruction complete after 0s
+azurerm_network_interface.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-...work/networkInterfaces/nexo-portal-nic, 00m10s elapsed]
+azurerm_network_interface.portal: Destruction complete after 13s
+azurerm_subnet.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_public_ip.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip]
+azurerm_public_ip.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-...twork/publicIPAddresses/nexo-portal-ip, 00m10s elapsed]
+azurerm_subnet.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-...Networks/nexo-nube-vnet/subnets/portal, 00m10s elapsed]
+azurerm_subnet.portal: Destruction complete after 11s
+azurerm_virtual_network.nube: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet]
+azurerm_public_ip.portal: Destruction complete after 13s
+azurerm_virtual_network.nube: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-...Network/virtualNetworks/nexo-nube-vnet, 00m10s elapsed]
+azurerm_virtual_network.nube: Destruction complete after 12s
+azurerm_resource_group.nube: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg]
+azurerm_resource_group.nube: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-...sourceGroups/nexo-nube-chilecentral-rg, 00m10s elapsed]
+azurerm_resource_group.nube: Destruction complete after 12s
+
+Destroy complete! Resources: 13 destroyed.
+[NUBE] Comprobación en Azure (grupos de recursos nexo-*):
+nexo-respaldos-rg
+[NEXO] SIMULACRO: 'nube' destruido (21:59:28). Reconstrucción solo con el código:
+
+>>> sedes\nube\crear.ps1 
+[NUBE] Suscripción de Azure: Azure for Students
+[NUBE] Región y tamaño guardados: chilecentral / Standard_B2als_v2
+[NUBE] Región: chilecentral  Tamaño de VM: Standard_B2als_v2  (portal: https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com)
+[NUBE] terraform init/apply en sedes\nube\respaldos
+Initializing the backend...
+
+Initializing provider plugins...
+- Reusing version 2.9.1 of hashicorp/local from the dependency lock file
+- Reusing version 4.81.0 of hashicorp/azurerm from the dependency lock file
+- Reusing version 3.9.1 of hashicorp/random from the dependency lock file
+- Using previously-installed hashicorp/local v2.9.1
+- Using previously-installed hashicorp/azurerm v4.81.0
+- Using previously-installed hashicorp/random v3.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+random_string.sufijo: Refreshing state... [id=xua69w]
+azurerm_resource_group.respaldos: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg]
+azurerm_storage_account.respaldos: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg/providers/Microsoft.Storage/storageAccounts/nexorespaldosxua69w]
+azurerm_storage_container.trazabilidad: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg/providers/Microsoft.Storage/storageAccounts/nexorespaldosxua69w/blobServices/default/containers/respaldos-trazabilidad]
+data.azurerm_storage_account_blob_container_sas.coatepec: Reading...
+data.azurerm_storage_account_blob_container_sas.restauracion: Reading...
+data.azurerm_storage_account_blob_container_sas.coatepec: Read complete after 0s [id=cf1c91a67f38aea9b5d5f77fa7b189723658cf5b4163290f649cab07c655db6b]
+data.azurerm_storage_account_blob_container_sas.restauracion: Read complete after 0s [id=93a2cdaf5b2e9d3e207d300a524abf4ea7557939a2c392c92d2159ae0c38202d]
+local_sensitive_file.sas_coatepec: Refreshing state... [id=a0fed457d37d6f3123c4beaf618d3c525db60998]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+contenedor = "respaldos-trazabilidad"
+cuenta = "nexorespaldosxua69w"
+sas_restauracion = <sensitive>
+url_contenedor = "https://nexorespaldosxua69w.blob.core.windows.net/respaldos-trazabilidad"
+[NUBE] terraform init/apply en sedes\nube\infra
+Initializing the backend...
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Reusing version 3.6.3 of hashicorp/http from the dependency lock file
+- Reusing version 2.8.1 of hashicorp/archive from the dependency lock file
+- Reusing version 0.4.1 of ojford/wireguard from the dependency lock file
+- Reusing version 4.81.0 of hashicorp/azurerm from the dependency lock file
+- Reusing version 4.4.2 of hashicorp/tls from the dependency lock file
+- Reusing version 2.9.1 of hashicorp/local from the dependency lock file
+- Using previously-installed hashicorp/http v3.6.3
+- Using previously-installed hashicorp/archive v2.8.1
+- Using previously-installed ojford/wireguard v0.4.1
+- Using previously-installed hashicorp/azurerm v4.81.0
+- Using previously-installed hashicorp/tls v4.4.2
+- Using previously-installed hashicorp/local v2.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+data.terraform_remote_state.respaldos: Reading...
+data.terraform_remote_state.respaldos: Read complete after 0s
+data.http.mi_ip: Reading...
+data.archive_file.portal: Reading...
+data.archive_file.portal: Read complete after 0s [id=4e638e82a777516f7e8ea6ca20c142282af7e2ff]
+data.http.mi_ip: Read complete after 0s [id=https://api.ipify.org]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # azurerm_linux_virtual_machine.portal will be created
+  + resource "azurerm_linux_virtual_machine" "portal" {
+      + admin_username                                         = "nexoadmin"
+      + allow_extension_operations                             = (known after apply)
+      + bypass_platform_safety_checks_on_user_schedule_enabled = false
+      + computer_name                                          = "nube-portal01"
+      + custom_data                                            = (sensitive value)
+      + disable_password_authentication                        = true
+      + disk_controller_type                                   = (known after apply)
+      + extensions_time_budget                                 = "PT1H30M"
+      + id                                                     = (known after apply)
+      + location                                               = "chilecentral"
+      + max_bid_price                                          = -1
+      + name                                                   = "nube-portal01"
+      + network_interface_ids                                  = (known after apply)
+      + os_managed_disk_id                                     = (known after apply)
+      + patch_assessment_mode                                  = (known after apply)
+      + patch_mode                                             = (known after apply)
+      + platform_fault_domain                                  = -1
+      + priority                                               = "Regular"
+      + private_ip_address                                     = (known after apply)
+      + private_ip_addresses                                   = (known after apply)
+      + provision_vm_agent                                     = (known after apply)
+      + public_ip_address                                      = (known after apply)
+      + public_ip_addresses                                    = (known after apply)
+      + resource_group_name                                    = "nexo-nube-chilecentral-rg"
+      + size                                                   = "Standard_B2als_v2"
+      + tags                                                   = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+      + virtual_machine_id                                     = (known after apply)
+      + vm_agent_platform_updates_enabled                      = (known after apply)
+
+      + admin_ssh_key {
+          + public_key = (known after apply)
+          + username   = "nexoadmin"
+        }
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = 30
+          + id                        = (known after apply)
+          + name                      = (known after apply)
+          + storage_account_type      = "Standard_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "ubuntu-24_04-lts"
+          + publisher = "Canonical"
+          + sku       = "server"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+  # azurerm_network_interface.portal will be created
+  + resource "azurerm_network_interface" "portal" {
+      + accelerated_networking_enabled = false
+      + applied_dns_servers            = (known after apply)
+      + id                             = (known after apply)
+      + internal_domain_name_suffix    = (known after apply)
+      + ip_forwarding_enabled          = false
+      + location                       = "chilecentral"
+      + mac_address                    = (known after apply)
+      + name                           = "nexo-portal-nic"
+      + private_ip_address             = (known after apply)
+      + private_ip_addresses           = (known after apply)
+      + resource_group_name            = "nexo-nube-chilecentral-rg"
+      + tags                           = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+      + virtual_machine_id             = (known after apply)
+
+      + ip_configuration {
+          + gateway_load_balancer_frontend_ip_configuration_id = (known after apply)
+          + name                                               = "principal"
+          + primary                                            = (known after apply)
+          + private_ip_address                                 = "10.10.100.10"
+          + private_ip_address_allocation                      = "Static"
+          + private_ip_address_version                         = "IPv4"
+          + public_ip_address_id                               = (known after apply)
+          + subnet_id                                          = (known after apply)
+        }
+    }
+
+  # azurerm_network_security_group.portal will be created
+  + resource "azurerm_network_security_group" "portal" {
+      + id                  = (known after apply)
+      + location            = "chilecentral"
+      + name                = "nexo-portal-nsg"
+      + resource_group_name = "nexo-nube-chilecentral-rg"
+      + security_rule       = [
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_ranges                    = [
+                  + "443",
+                  + "80",
+                ]
+              + direction                                  = "Inbound"
+              + name                                       = "http-https-portal"
+              + priority                                   = 100
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "Internet"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (2 unchanged attributes hidden)
+            },
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_range                     = "22"
+              + destination_port_ranges                    = []
+              + direction                                  = "Inbound"
+              + name                                       = "ssh-solo-desde-mi-ip"
+              + priority                                   = 120
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "187.225.45.173/32"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_range                     = "51820"
+              + destination_port_ranges                    = []
+              + direction                                  = "Inbound"
+              + name                                       = "wireguard-laboratorio"
+              + priority                                   = 110
+              + protocol                                   = "Udp"
+              + source_address_prefix                      = "Internet"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+        ]
+      + tags                = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+    }
+
+  # azurerm_public_ip.portal will be created
+  + resource "azurerm_public_ip" "portal" {
+      + allocation_method       = "Static"
+      + ddos_protection_mode    = "VirtualNetworkInherited"
+      + domain_name_label       = "sierraverde-portal-eq3"
+      + fqdn                    = (known after apply)
+      + id                      = (known after apply)
+      + idle_timeout_in_minutes = 4
+      + ip_address              = (known after apply)
+      + ip_version              = "IPv4"
+      + location                = "chilecentral"
+      + name                    = "nexo-portal-ip"
+      + resource_group_name     = "nexo-nube-chilecentral-rg"
+      + sku                     = "Standard"
+      + sku_tier                = "Regional"
+      + tags                    = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+    }
+
+  # azurerm_resource_group.nube will be created
+  + resource "azurerm_resource_group" "nube" {
+      + id       = (known after apply)
+      + location = "chilecentral"
+      + name     = "nexo-nube-chilecentral-rg"
+      + tags     = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+    }
+
+  # azurerm_subnet.portal will be created
+  + resource "azurerm_subnet" "portal" {
+      + address_prefixes                              = [
+          + "10.10.100.0/24",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "portal"
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "nexo-nube-chilecentral-rg"
+      + virtual_network_name                          = "nexo-nube-vnet"
+    }
+
+  # azurerm_subnet_network_security_group_association.portal will be created
+  + resource "azurerm_subnet_network_security_group_association" "portal" {
+      + id                        = (known after apply)
+      + network_security_group_id = (known after apply)
+      + subnet_id                 = (known after apply)
+    }
+
+  # azurerm_virtual_network.nube will be created
+  + resource "azurerm_virtual_network" "nube" {
+      + address_space                  = [
+          + "10.10.100.0/24",
+        ]
+      + dns_servers                    = (known after apply)
+      + guid                           = (known after apply)
+      + id                             = (known after apply)
+      + location                       = "chilecentral"
+      + name                           = "nexo-nube-vnet"
+      + private_endpoint_vnet_policies = "Disabled"
+      + resource_group_name            = "nexo-nube-chilecentral-rg"
+      + subnet                         = (known after apply)
+      + tags                           = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+    }
+
+  # local_sensitive_file.ssh will be created
+  + resource "local_sensitive_file" "ssh" {
+      + content              = (sensitive value)
+      + content_base64sha256 = (known after apply)
+      + content_base64sha512 = (known after apply)
+      + content_md5          = (known after apply)
+      + content_sha1         = (known after apply)
+      + content_sha256       = (known after apply)
+      + content_sha512       = (known after apply)
+      + directory_permission = "0700"
+      + file_permission      = "0600"
+      + filename             = "./../../../secrets/nube-ssh.pem"
+      + id                   = (known after apply)
+    }
+
+  # local_sensitive_file.wireguard_huatusco will be created
+  + resource "local_sensitive_file" "wireguard_huatusco" {
+      + content              = (sensitive value)
+      + content_base64sha256 = (known after apply)
+      + content_base64sha512 = (known after apply)
+      + content_md5          = (known after apply)
+      + content_sha1         = (known after apply)
+      + content_sha256       = (known after apply)
+      + content_sha512       = (known after apply)
+      + directory_permission = "0700"
+      + file_permission      = "0600"
+      + filename             = "./../../../secrets/wireguard-huatusco.conf"
+      + id                   = (known after apply)
+    }
+
+  # tls_private_key.ssh will be created
+  + resource "tls_private_key" "ssh" {
+      + algorithm                     = "RSA"
+      + ecdsa_curve                   = "P224"
+      + id                            = (known after apply)
+      + private_key_openssh           = (sensitive value)
+      + private_key_pem               = (sensitive value)
+      + private_key_pem_pkcs8         = (sensitive value)
+      + public_key_fingerprint_md5    = (known after apply)
+      + public_key_fingerprint_sha256 = (known after apply)
+      + public_key_openssh            = (known after apply)
+      + public_key_pem                = (known after apply)
+      + rsa_bits                      = 4096
+    }
+
+  # wireguard_asymmetric_key.huatusco will be created
+  + resource "wireguard_asymmetric_key" "huatusco" {
+      + id          = (known after apply)
+      + private_key = (sensitive value)
+      + public_key  = (known after apply)
+    }
+
+  # wireguard_asymmetric_key.nube will be created
+  + resource "wireguard_asymmetric_key" "nube" {
+      + id          = (known after apply)
+      + private_key = (sensitive value)
+      + public_key  = (known after apply)
+    }
+
+Plan: 13 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + ip_privada           = "10.10.100.10"
+  + ip_publica           = (known after apply)
+  + ssh_emergencia       = (known after apply)
+  + uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback"
+  + url_portal           = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com"
+wireguard_asymmetric_key.huatusco: Creating...
+wireguard_asymmetric_key.nube: Creating...
+tls_private_key.ssh: Creating...
+wireguard_asymmetric_key.huatusco: Creation complete after 0s [id=qOa9M/1E/CLODLWZqd3s6hTtL78WpYv4BzdRAgpo7n0=]
+wireguard_asymmetric_key.nube: Creation complete after 0s [id=TmHMFnfME9BD6lE+Gd/FNKJphq9qBQmcHZAwXS0gk04=]
+tls_private_key.ssh: Creation complete after 1s [id=d90275c18fdb048e40bb8fae2ef9b8250e41f377]
+local_sensitive_file.ssh: Creating...
+local_sensitive_file.ssh: Creation complete after 0s [id=191ce03d1533051aac11aee46d02db39f0a49cfe]
+azurerm_resource_group.nube: Creating...
+azurerm_resource_group.nube: Still creating... [00m10s elapsed]
+azurerm_resource_group.nube: Still creating... [00m20s elapsed]
+azurerm_resource_group.nube: Creation complete after 27s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg]
+azurerm_virtual_network.nube: Creating...
+azurerm_public_ip.portal: Creating...
+azurerm_network_security_group.portal: Creating...
+azurerm_network_security_group.portal: Creation complete after 5s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg]
+azurerm_public_ip.portal: Creation complete after 9s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip]
+local_sensitive_file.wireguard_huatusco: Creating...
+local_sensitive_file.wireguard_huatusco: Creation complete after 0s [id=874f7e22839f494a9bdf02ecb8d284856e76a478]
+azurerm_virtual_network.nube: Still creating... [00m10s elapsed]
+azurerm_virtual_network.nube: Creation complete after 11s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet]
+azurerm_subnet.portal: Creating...
+azurerm_subnet.portal: Creation complete after 7s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_subnet_network_security_group_association.portal: Creating...
+azurerm_network_interface.portal: Creating...
+azurerm_subnet_network_security_group_association.portal: Creation complete after 7s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_network_interface.portal: Creation complete after 10s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkInterfaces/nexo-portal-nic]
+azurerm_linux_virtual_machine.portal: Creating...
+azurerm_linux_virtual_machine.portal: Still creating... [00m10s elapsed]
+azurerm_linux_virtual_machine.portal: Still creating... [00m20s elapsed]
+azurerm_linux_virtual_machine.portal: Still creating... [00m30s elapsed]
+azurerm_linux_virtual_machine.portal: Creation complete after 33s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/virtualMachines/nube-portal01]
+
+Apply complete! Resources: 13 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ip_privada = "10.10.100.10"
+ip_publica = "57.156.69.44"
+ssh_emergencia = "ssh -i secrets/nube-ssh.pem nexoadmin@57.156.69.44"
+uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback"
+url_portal = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com"
+ip_privada = "10.10.100.10"
+ip_publica = "57.156.69.44"
+ssh_emergencia = "ssh -i secrets/nube-ssh.pem nexoadmin@57.156.69.44"
+uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback"
+url_portal = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com"
+[NUBE] Listo. El portal tarda 3-5 minutos más en instalarse dentro de la VM (cloud-init).
+
+>>> vagrant provision huatusco --provision-with ansible
+==> huatusco: Running provisioner: ansible (ansible_local)...
+    huatusco: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Huatusco - monitoreo y portal de trazabilidad] **********************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'huatusco' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [huatusco]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [huatusco]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [huatusco]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [huatusco]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [huatusco]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [huatusco]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [huatusco]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [huatusco] => (item=veth8757612) 
+skipping: [huatusco] => (item=vetha434d17) 
+skipping: [huatusco] => (item=lo) 
+skipping: [huatusco] => (item=vethf3872bf) 
+skipping: [huatusco] => (item=docker0) 
+skipping: [huatusco] => (item=wg0) 
+skipping: [huatusco] => (item=veth2f52218) 
+skipping: [huatusco] => (item=br-69f73fdb4aa5) 
+skipping: [huatusco] => (item=veth3544b14) 
+skipping: [huatusco] => (item=eth0) 
+ok: [huatusco] => (item=eth1)
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [huatusco] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [huatusco]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [huatusco]
+
+TASK [comun : Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube] ***
+ok: [huatusco]
+
+TASK [comun : Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)] ***
+ok: [huatusco]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [huatusco]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [huatusco]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [huatusco]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [huatusco] => (item=zeta)
+ok: [huatusco] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Volumen persistente de la base de datos de Zabbix] *******
+ok: [huatusco]
+
+TASK [zabbix_server : Base de datos de Zabbix (PostgreSQL)] ********************
+ok: [huatusco]
+
+TASK [zabbix_server : Servidor Zabbix (los agentes de todas las sedes se reportan al puerto 10051)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Tablero web de Zabbix] ***********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Esperar a la API de Zabbix (la primera vez crea su base de datos)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Carpetas del script de configuración y de las plantillas] ***
+ok: [huatusco] => (item=/opt/nexo/monitoreo)
+ok: [huatusco] => (item=/opt/nexo/monitoreo/plantillas)
+
+TASK [zabbix_server : Script de configuración de Zabbix] ***********************
+ok: [huatusco]
+
+TASK [zabbix_server : Plantillas de Zabbix (por ejemplo, la de Coatepec)] ******
+ok: [huatusco]
+
+TASK [zabbix_server : Configurar Zabbix por su API (contraseña, correo, plantillas y autorregistro)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Resultado de la configuración de Zabbix] *****************
+ok: [huatusco] => {
+    "zbx_cfg.stdout_lines": [
+        "[zabbix] API disponible (Zabbix 7.0.32)",
+        "[zabbix] Sesión iniciada como Admin (contraseña ya configurada)",
+        "[zabbix] Correo de alertas: 10.10.20.10:25 sin TLS ni autenticación",
+        "[zabbix] Las alertas llegarán a ana@sierraverde.test",
+        "[zabbix] Autorregistro 'sierraverde' actualizada",
+        "[zabbix] Autorregistro 'linux' actualizada -> Linux by Zabbix agent active",
+        "[zabbix] Autorregistro 'windows' actualizada -> Windows by Zabbix agent active",
+        "[zabbix] AVISO: La plantilla «NEXO Sede» no existe todavía (regla 'coatepec')",
+        "[zabbix] Configuración de Zabbix completa"
+    ]
+}
+
+TASK [zabbix_agent : Agente 2 de Zabbix (paquete de Debian)] *******************
+ok: [huatusco]
+
+TASK [zabbix_agent : Servidor, nombre del equipo y metadata de autorregistro] ***
+ok: [huatusco] => (item={'clave': 'Server', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'ServerActive', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'Hostname', 'valor': 'hua-mon01'})
+ok: [huatusco] => (item={'clave': 'HostMetadata', 'valor': 'sierraverde linux huatusco'})
+
+TASK [zabbix_agent : Agente encendido y al arranque de la VM] ******************
+ok: [huatusco]
+
+TASK [portal : Carpeta del portal] *********************************************
+ok: [huatusco]
+
+TASK [portal : Copiar el código del portal] ************************************
+changed: [huatusco]
+
+TASK [portal : Construir la imagen del portal (solo si cambió el código)] ******
+changed: [huatusco]
+
+TASK [portal : Volumen persistente de la base de datos del portal] *************
+ok: [huatusco]
+
+TASK [portal : Base de datos del portal (PostgreSQL 17)] ***********************
+ok: [huatusco]
+
+TASK [portal : Portal de trazabilidad] *****************************************
+changed: [huatusco]
+
+TASK [portal : Esperar a que el portal conteste en /salud] *********************
+FAILED - RETRYING: [huatusco]: Esperar a que el portal conteste en /salud (30 retries left).
+ok: [huatusco]
+
+TASK [tunel_nube : ¿Existe la configuración del túnel generada por la nube?] ***
+ok: [huatusco]
+
+TASK [tunel_nube : Herramientas de WireGuard] **********************************
+ok: [huatusco]
+
+TASK [tunel_nube : Configuración del túnel (wg0)] ******************************
+changed: [huatusco]
+
+TASK [tunel_nube : Túnel encendido y al arranque de la VM] *********************
+ok: [huatusco]
+
+RUNNING HANDLER [tunel_nube : Reiniciar el túnel] ******************************
+changed: [huatusco]
+
+PLAY RECAP *********************************************************************
+huatusco                   : ok=43   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+>>> vagrant ssh huatusco -c sudo bash /vagrant/tests/validar-huatusco.sh
+== NEXO - validación sede Huatusco (hua-mon01.sierraverde.test, 2026-12-12 22:03:06) ==
+   SO: Debian GNU/Linux 13 (trixie)
+-- Red
+  [OK]    IP de sede 10.10.40.10/16 en la interfaz puente
+-- Contenedores
+  [OK]    contenedor nexo-zabbix-db en ejecución
+  [OK]    contenedor nexo-zabbix-server en ejecución
+  [OK]    contenedor nexo-zabbix-web en ejecución
+  [OK]    contenedor nexo-portal-db en ejecución
+  [OK]    contenedor nexo-portal en ejecución
+-- Monitoreo (Zabbix)
+  [OK]    API de Zabbix responde
+  [OK]    La contraseña de fábrica del Admin ya no sirve
+  [OK]    Admin entra con la contraseña de secretos.yml
+  [OK]    Puerto 10051 abierto para los agentes
+  [OK]    Agente local (zabbix-agent2) activo
+  [OK]    Correo de alertas apunta al SMTP de Coatepec
+  [OK]    Acción de autorregistro 'NEXO: alta de sedes' activa
+  [OK]    hua-mon01 se registró sola en Zabbix (autorregistro)
+   Equipos registrados: hua-mon01, cor-win01, nube-portal01
+-- Portal de trazabilidad
+  [OK]    Portal responde en /salud con la base de datos
+  [OK]    Consulta pública del lote CAF-2026-001
+  [OK]    Las páginas internas exigen iniciar sesión
+  [OK]    Usuario de respaldos respaldo_ro puede leer
+  [OK]    Usuario de respaldos respaldo_ro NO puede escribir
+  [OK]    SSO: el portal local obtiene y valida un token de Keycloak (zeta)
+          emisor del token: http://10.10.10.10:8080/realms/sierraverde | emisor esperado: http://10.10.10.10:8080/realms/sierraverde | desfase de reloj: 0 s
+          token validado por el portal
+   Últimos errores del portal local:
+-- Nube (túnel WireGuard hacia Azure)
+  [OK]    Interfaz del túnel wg0 activa (10.10.250.2)
+  [FALLA] La nube responde por el túnel (10.10.250.1:443)
+          
+  [FALLA] Saludo WireGuard reciente con la nube (menos de 3 min)
+          
+  [FALLA] Base del portal en la nube alcanzable por el túnel (10.10.100.10:5432)
+          
+  [FALLA] SSO: el portal de Azure obtiene y valida un token de Keycloak por el túnel (zeta)
+          ssh: connect to host 10.10.250.1 port 22: Connection timed out
+
+   Últimos errores del portal en Azure:
+  [OK]    nube-portal01 (Azure) se registró sola en Zabbix por el túnel
+-- Integración con las otras sedes (informativo si la sede aún no existe)
+  [OK]    Keycloak de Xalapa alcanzable desde Huatusco
+  [OK]    El portal redirige a Keycloak para iniciar sesión
+  [INFO]  SMTP de Coatepec aún no disponible (sede B pendiente)
+== Resultado: 24 correctas, 4 fallidas ==
+[NEXO] RTO MEDIDO 'nube': reconstrucción 3 min 33 s · reconstrucción + validación 4 min 14 s · pruebas CON FALLAS
+[NEXO] simulacro -> FALLO en 6 min 29 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\simulacro-20261212-215712.log)

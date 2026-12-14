@@ -1,0 +1,150 @@
+#cloud-config
+# Primer arranque de nube-portal01 (lo genera Terraform; NO contiene nada fijo
+# en el repositorio: los secretos vienen de secrets/secretos.yml).
+package_update: true
+packages: [docker.io, docker-compose-v2, wireguard, unzip, curl]
+
+write_files:
+  - path: /opt/nexo/portal.zip
+    encoding: b64
+    permissions: "0600"
+    content: ${portal_zip_b64}
+
+  - path: /opt/nexo/portal.env
+    permissions: "0600"
+    content: |
+      PORTAL_DB_PASSWORD=${db_password}
+      RESPALDO_RO_PASSWORD=${respaldo_password}
+      PORTAL_SECRET_KEY=${secret_key}
+      OIDC_ISSUER=${keycloak}
+      OIDC_CLIENT_ID=portal-trazabilidad
+      OIDC_CLIENT_SECRET=${cliente_secret}
+      OIDC_REDIRECT_URI=https://${fqdn}/callback
+      OIDC_URL_NAVEGADOR=${url_navegador}
+      PORTAL_SEDE="Nube (Azure)"
+      PORTAL_PUERTO=127.0.0.1:8090
+      PORTAL_DB_IP=${ip_vm}
+      PORTAL_COOKIE_SEGURA=1
+
+  - path: /opt/nexo/docker-compose.nube.yml
+    content: |
+      # Agrega Caddy (HTTPS automático con Let's Encrypt) delante del portal
+      services:
+        caddy:
+          image: caddy:2
+          container_name: nexo-caddy
+          restart: unless-stopped
+          depends_on: [portal]
+          ports: ["80:80", "443:443"]
+          volumes:
+            - /opt/nexo/Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy-datos:/data
+      volumes:
+        caddy-datos:
+
+  - path: /opt/nexo/Caddyfile
+    content: |
+      ${fqdn} {
+        reverse_proxy portal:8000
+      }
+
+  - path: /etc/wireguard/wg0.conf
+    permissions: "0600"
+    content: |
+      # Túnel hacia el laboratorio (hua-mon01). La nube es 10.10.250.1.
+      [Interface]
+      Address = 10.10.250.1/24
+      ListenPort = 51820
+      PrivateKey = ${privada_nube}
+
+      [Peer]
+      # hua-mon01: detrás de él están todas las sedes del laboratorio (10.10.0.0/18)
+      PublicKey = ${publica_huatusco}
+      AllowedIPs = 10.10.250.2/32, 10.10.0.0/18
+
+  - path: /opt/nexo/respaldos.env
+    permissions: "0600"
+    content: |
+      URL_RESPALDOS='${url_respaldos}'
+      SAS_RESTAURACION='${sas_restauracion}'
+
+  - path: /opt/nexo/restaurar.sh
+    permissions: "0750"
+    content: |
+      #!/usr/bin/env bash
+      # Restaura en la base del portal el respaldo MÁS RECIENTE del almacenamiento
+      # de objetos (lo sube la Parte B). Se ejecuta al crear la VM (simulacro:
+      # "despliegue en la nube destruido") y se puede ejecutar a mano.
+      set -euo pipefail
+      . /opt/nexo/respaldos.env
+      LISTA=$(curl -fsS "$URL_RESPALDOS?restype=container&comp=list&$${SAS_RESTAURACION#?}")
+      ULTIMO=$(python3 - "$LISTA" <<'PY'
+      import sys, xml.etree.ElementTree as ET
+      from email.utils import parsedate_to_datetime
+      raiz = ET.fromstring(sys.argv[1])
+      cands = []
+      for b in raiz.iter("Blob"):
+          nombre = b.findtext("Name")
+          fecha = b.findtext("Properties/Last-Modified")
+          if nombre.endswith((".dump", ".backup", ".sql", ".sql.gz")):
+              cands.append((parsedate_to_datetime(fecha), nombre))
+      print(max(cands)[1] if cands else "")
+      PY
+      )
+      if [ -z "$ULTIMO" ]; then echo "[NEXO] No hay respaldos todavía: se queda la base nueva."; exit 0; fi
+      echo "[NEXO] Restaurando $ULTIMO"
+      curl -fsS -o /tmp/respaldo "$URL_RESPALDOS/$ULTIMO?$${SAS_RESTAURACION#?}"
+      until docker exec nexo-portal-db pg_isready -U portal -d trazabilidad >/dev/null 2>&1; do sleep 3; done
+      case "$ULTIMO" in
+        *.dump|*.backup)
+          docker exec -i nexo-portal-db pg_restore --clean --if-exists --no-owner -U portal -d trazabilidad < /tmp/respaldo ;;
+        *.sql.gz|*.sql)
+          docker exec nexo-portal-db psql -U portal -d trazabilidad -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+          if [[ "$ULTIMO" == *.gz ]]; then gunzip -c /tmp/respaldo; else cat /tmp/respaldo; fi \
+            | docker exec -i nexo-portal-db psql -q -U portal -d trazabilidad ;;
+      esac
+      docker restart nexo-portal >/dev/null
+      rm -f /tmp/respaldo
+      echo "[NEXO] Restauración completa: $ULTIMO"
+
+  - path: /opt/nexo/instalar-agente.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Agente 2 de Zabbix 7.0 (misma versión que el servidor de hua-mon01) desde el
+      # repositorio oficial: Ubuntu 24.04 ya no trae el paquete zabbix-agent2.
+      export DEBIAN_FRONTEND=noninteractive
+      if ! dpkg -s zabbix-agent2 >/dev/null 2>&1; then
+        BASE=https://repo.zabbix.com/zabbix/7.0
+        for URL in "$BASE/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest+ubuntu24.04_all.deb" \
+                   "$BASE/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu24.04_all.deb" \
+                   "$BASE/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest+ubuntu24.04_all.deb"; do
+          curl -fsSL --retry 3 -o /tmp/zabbix-release.deb "$URL" && break
+        done
+        dpkg -i /tmp/zabbix-release.deb
+        # Solo paquetes binarios (los índices de código fuente del repositorio a veces fallan)
+        sed -i '/^deb-src/d' /etc/apt/sources.list.d/zabbix*.list 2>/dev/null
+        sed -i 's/^Types: deb deb-src/Types: deb/' /etc/apt/sources.list.d/zabbix*.sources 2>/dev/null
+        apt-get update
+        apt-get install -y zabbix-agent2
+      fi
+      C=/etc/zabbix/zabbix_agent2.conf
+      # Quita los valores de fábrica y deja los de NEXO (sin claves repetidas)
+      sed -i -E '/^[#[:space:]]*(Server|ServerActive|Hostname|HostMetadata|HostInterface)=/d' "$C"
+      cat >> "$C" <<'CONF'
+      Server=${zabbix_ip},10.10.250.2
+      ServerActive=${zabbix_ip}
+      Hostname=nube-portal01
+      HostMetadata=sierraverde linux nube
+      HostInterface=10.10.250.1
+      CONF
+      systemctl enable zabbix-agent2
+      systemctl restart zabbix-agent2
+      systemctl is-active zabbix-agent2
+
+runcmd:
+  - [bash, -c, "mkdir -p /opt/nexo/portal && unzip -o -q /opt/nexo/portal.zip -d /opt/nexo/portal && cp /opt/nexo/portal.env /opt/nexo/portal/.env"]
+  - [bash, -c, "cd /opt/nexo/portal && docker compose -f docker-compose.yml -f /opt/nexo/docker-compose.nube.yml up -d --build"]
+  - [systemctl, enable, --now, wg-quick@wg0]
+  - [bash, -c, "/opt/nexo/instalar-agente.sh >> /var/log/nexo-agente.log 2>&1 || true"]
+  - [bash, -c, "/opt/nexo/restaurar.sh >> /var/log/nexo-restaurar.log 2>&1 || true"]

@@ -1,0 +1,4 @@
+---
+# Valores por defecto del portal (se pueden cambiar en ansible/vars/monitoreo.yml).
+portal_origen: "{{ playbook_dir }}/../sedes/nube/portal"
+portal_db_ip: "{{ sede.ip }}"   # la base escucha en la IP de la sede para los respaldos de la Parte B

@@ -9,6 +9,7 @@ zona_horaria: America/Mexico_City
 red:
   # Adaptador físico del anfitrión al que se conectan en MODO PUENTE las VM.
   # Ver nombres disponibles con:  VBoxManage list bridgedifs
+  # Cada PC puede usar el suyo sin tocar este archivo: config/nexo.local.yml
   adaptador_puente: "Hyper-V Virtual Ethernet Adapter #2"
   plan: 10.10.0.0/16
   prefijo: 16
@@ -53,28 +54,30 @@ sedes:
     playbook: coatepec.yml
     puertos: []
   cordoba:
-    habilitada: false        # Integrante C: nodo Windows Server 2025
+    habilitada: true         # Integrante C: nodo Windows Server 2025 (Core, sin escritorio)
     responsable: "Integrante C - Cristóbal Pérez Sánchez"
     tipo: windows
-    box: CAMBIAR/windows-server-2025
+    box: gusztavvargadr/windows-server-2025-standard-core
+    box_version: "2601.0.0"   # la 2607.0.0 publica un archivo inexistente (error 404)
     hostname: cor-win01
     ip: 10.10.30.10
     mac_puente: "080027A0300A"
-    memoria: 4096
+    memoria: 2048            # Core: sin escritorio gráfico, cabe junto a las demás VM
     cpus: 2
     playbook: cordoba.yml
     puertos: []
   huatusco:
-    habilitada: false        # Integrante C: monitoreo
+    habilitada: true         # Integrante C: monitoreo (Zabbix) + copia local del portal
     responsable: "Integrante C - Cristóbal Pérez Sánchez"
     tipo: linux
     hostname: hua-mon01
     ip: 10.10.40.10
     mac_puente: "080027A0400A"
-    memoria: 2048
+    memoria: 3072            # Zabbix (3 contenedores) + portal (2 contenedores)
     cpus: 2
     playbook: huatusco.yml
-    puertos: []
+    # 8081 = tablero de Zabbix, 8090 = portal de trazabilidad (8080 es de Keycloak)
+    puertos: [[8081, 8081], [8090, 8090]]
 
 # Registros DNS adicionales (servicios) -> se publican en sierraverde.test
 dns_servicios:
@@ -83,7 +86,7 @@ dns_servicios:
   - { nombre: sso,      tipo: CNAME, valor: xal-idm01 }
   - { nombre: intranet, tipo: CNAME, valor: xal-idm01 }
   - { nombre: mail,     tipo: A,     valor: 10.10.20.10 }   # destino del MX: A y no CNAME (RFC 2181)
-  - { nombre: nas,      tipo: A,     valor: 10.10.20.10 }   # el NAS vive en cot-mail01
+  - { nombre: nas,      tipo: A,     valor: 10.10.20.10 }   # el NAS vive en cot-mail01 (Integrante B)
   - { nombre: monitoreo, tipo: CNAME, valor: hua-mon01 }
   - { nombre: portal,   tipo: A,     valor: 10.10.100.10 }
 # DKIM de sierraverde.test (Integrante B): selector "lab", llave RSA 2048 estable (la privada vive en

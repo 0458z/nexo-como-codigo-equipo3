@@ -1,0 +1,88 @@
+﻿[NEXO] Acción: simulacro  Sede: cordoba  Inicio: 12/12/2026 22:16:21
+[NEXO] SIMULACRO: se destruye 'cordoba' (22:16:21)
+
+>>> vagrant destroy -f cordoba
+==> cordoba: Forcing shutdown of VM...
+==> cordoba: Destroying VM and associated drives...
+[NEXO] SIMULACRO: 'cordoba' destruido (22:16:29). Reconstrucción solo con el código:
+
+>>> vagrant up cordoba --provision
+Bringing machine 'cordoba' up with 'virtualbox' provider...
+==> cordoba: Importing base box 'gusztavvargadr/windows-server-2025-standard-core'...
+
+[KProgress: 10%
+[KProgress: 90%
+[K==> cordoba: Matching MAC address for NAT networking...
+==> cordoba: Setting the name of the VM: NEXO-COR-WIN01
+==> cordoba: Fixed port collision for 22 => 2222. Now on port 2201.
+==> cordoba: Clearing any previously set network interfaces...
+==> cordoba: Preparing network interfaces based on configuration...
+    cordoba: Adapter 1: nat
+    cordoba: Adapter 2: bridged
+==> cordoba: Forwarding ports...
+    cordoba: 3389 (guest) => 53389 (host) (adapter 1)
+    cordoba: 5985 (guest) => 55985 (host) (adapter 1)
+    cordoba: 5986 (guest) => 55986 (host) (adapter 1)
+    cordoba: 22 (guest) => 2201 (host) (adapter 1)
+==> cordoba: Running 'pre-boot' VM customizations...
+==> cordoba: Booting VM...
+==> cordoba: Waiting for machine to boot. This may take a few minutes...
+    cordoba: WinRM address: 127.0.0.1:55985
+    cordoba: WinRM username: vagrant
+    cordoba: WinRM execution_time_limit: PT2H
+    cordoba: WinRM transport: negotiate
+==> cordoba: Machine booted and ready!
+==> cordoba: Checking for guest additions in VM...
+==> cordoba: Setting hostname...
+==> cordoba: Waiting for machine to reboot...
+==> cordoba: Configuring and enabling network interfaces...
+==> cordoba: Mounting shared folders...
+    cordoba: C:/Users/crist/nexo-como-codigo-equipo3 => /vagrant
+==> cordoba: Running provisioner: windows (shell)...
+    cordoba: Running: sedes/cordoba/configurar.ps1 as C:\tmp\vagrant-shell.ps1
+    cordoba: [NEXO] Configurando cor-win01 (Microsoft Windows Server 2025 Standard Evaluation)
+    cordoba: [NEXO] cambio: zona horaria
+    cordoba: [NEXO] cambio: nombre de la interfaz
+    cordoba: [NEXO] cambio: IP 10.10.30.10/16
+    cordoba: [NEXO] cambio: DNS 10.10.10.10
+    cordoba: [NEXO] cambio: sufijo sierraverde.test
+    cordoba: [NEXO] cambio: regla de firewall NEXO-Ping
+    cordoba: [NEXO] cambio: regla de firewall NEXO-Zabbix-Agente
+    cordoba: [NEXO] cambio: agente de Zabbix instalado
+    cordoba: [NEXO] ok:     configuración del agente
+    cordoba: [NEXO] cambio: agente encendido
+    cordoba: [NEXO] cordoba : changed=9
+
+>>> vagrant winrm cordoba -e -c powershell -NoProfile -ExecutionPolicy Bypass -File C:\vagrant\tests\validar-cordoba.ps1
+== NEXO - validación sede Córdoba (COR-WIN01, 2026-12-12 22:21:57) ==
+
+   SO: Microsoft Windows Server 2025 Standard Evaluation (10.0.26100)
+
+-- Sistema
+
+  [OK]    Sistema operativo Windows Server 2025
+
+  [OK]    Nombre del equipo cor-win01
+
+  [OK]    Zona horaria de México
+
+-- Red
+
+  [OK]    IP 10.10.30.10/16 en la interfaz NEXO-Sede
+
+  [OK]    DNS de la sede = 10.10.10.10 (Xalapa)
+
+  [OK]    Resuelve xal-idm01.sierraverde.test
+
+-- Monitoreo
+
+  [OK]    Servicio Zabbix Agent 2 en ejecución
+
+  [OK]    Agente con metadata de autorregistro
+
+  [OK]    Llega al servidor Zabbix 10.10.40.10:10051
+
+== Resultado: 9 correctas, 0 fallidas ==
+
+[NEXO] RTO MEDIDO 'cordoba': reconstrucción 5 min 8 s · reconstrucción + validación 5 min 29 s · pruebas OK
+[NEXO] simulacro -> OK en 5 min 37 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\simulacro-20261212-221621.log)

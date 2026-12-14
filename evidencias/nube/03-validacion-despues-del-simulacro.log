@@ -1,0 +1,123 @@
+﻿[NEXO] Acción: validar  Sede: todas  Inicio: 12/12/2026 22:05:40
+
+>>> vagrant ssh xalapa -c sudo bash /vagrant/tests/validar-xalapa.sh
+== NEXO - validación sede Xalapa (xal-idm01.sierraverde.test, 2026-12-12 22:05:50) ==
+   SO: Debian GNU/Linux 13 (trixie)
+-- Red
+  [OK]    IP de sede 10.10.10.10/16 en la interfaz puente
+          eth0             UP             10.0.2.15/24 
+          eth1             UP             192.168.1.81/24 10.10.10.10/16 
+          docker0          UP             172.17.0.1/16 
+          br-39b1721bb598  UP             172.18.0.1/16 
+-- Contenedores
+  [OK]    contenedor nexo-dns en ejecución
+  [OK]    contenedor nexo-ldap en ejecución
+  [OK]    contenedor nexo-keycloak-db en ejecución
+  [OK]    contenedor nexo-keycloak en ejecución
+  [OK]    contenedor nexo-intranet-app en ejecución
+  [OK]    contenedor nexo-intranet-sso en ejecución
+-- DNS interno
+  [OK]    A xal-idm01.sierraverde.test = 10.10.10.10
+  [OK]    CNAME sso.sierraverde.test -> xal-idm01
+  [OK]    MX sierraverde.test -> mail.sierraverde.test
+  [OK]    TXT SPF y DMARC publicados
+  [OK]    PTR 10.10.10.10 -> xal-idm01
+  [OK]    Recursión hacia internet
+-- Directorio LDAP
+  [OK]    OU ou=Xalapa con Usuarios y Equipos
+  [OK]    OU ou=Coatepec con Usuarios y Equipos
+  [OK]    OU ou=Cordoba con Usuarios y Equipos
+  [OK]    OU ou=Huatusco con Usuarios y Equipos
+  [OK]    5 usuarios de prueba en el directorio
+  [OK]    usuario zeta autentica contra LDAP
+-- Proveedor de identidad (Keycloak)
+  [OK]    Keycloak listo (/health/ready)
+  [OK]    Realm sierraverde publicado (OIDC discovery)
+-- Inicio de sesión único: el MISMO usuario (zeta) en DOS servicios
+  [OK]    zeta obtuvo token en 'portal-trazabilidad': usuario=zeta sede=Xalapa grupos=["grp-correo","grp-intranet","grp-monitoreo","grp-ti","grp-trazabilidad"]
+  [OK]    zeta obtuvo token en 'intranet-xalapa': usuario=zeta sede=Xalapa grupos=["grp-correo","grp-intranet","grp-monitoreo","grp-ti","grp-trazabilidad"]
+  [OK]    Keycloak acepta el inicio de sesión de la intranet (scope openid email profile groups)
+  [OK]    Intranet protegida: redirige a Keycloak sin sesión
+== Resultado: 25 correctas, 0 fallidas ==
+
+>>> vagrant winrm cordoba -e -c powershell -NoProfile -ExecutionPolicy Bypass -File C:\vagrant\tests\validar-cordoba.ps1
+== NEXO - validación sede Córdoba (COR-WIN01, 2026-12-12 22:06:07) ==
+
+   SO: Microsoft Windows Server 2025 Standard Evaluation (10.0.26100)
+
+-- Sistema
+
+  [OK]    Sistema operativo Windows Server 2025
+
+  [OK]    Nombre del equipo cor-win01
+
+  [OK]    Zona horaria de México
+
+-- Red
+
+  [OK]    IP 10.10.30.10/16 en la interfaz NEXO-Sede
+
+  [OK]    DNS de la sede = 10.10.10.10 (Xalapa)
+
+  [OK]    Resuelve xal-idm01.sierraverde.test
+
+-- Monitoreo
+
+  [OK]    Servicio Zabbix Agent 2 en ejecución
+
+  [OK]    Agente con metadata de autorregistro
+
+  [OK]    Llega al servidor Zabbix 10.10.40.10:10051
+
+== Resultado: 9 correctas, 0 fallidas ==
+
+
+>>> vagrant ssh huatusco -c sudo bash /vagrant/tests/validar-huatusco.sh
+== NEXO - validación sede Huatusco (hua-mon01.sierraverde.test, 2026-12-12 22:06:14) ==
+   SO: Debian GNU/Linux 13 (trixie)
+-- Red
+  [OK]    IP de sede 10.10.40.10/16 en la interfaz puente
+-- Contenedores
+  [OK]    contenedor nexo-zabbix-db en ejecución
+  [OK]    contenedor nexo-zabbix-server en ejecución
+  [OK]    contenedor nexo-zabbix-web en ejecución
+  [OK]    contenedor nexo-portal-db en ejecución
+  [OK]    contenedor nexo-portal en ejecución
+-- Monitoreo (Zabbix)
+  [OK]    API de Zabbix responde
+  [OK]    La contraseña de fábrica del Admin ya no sirve
+  [OK]    Admin entra con la contraseña de secretos.yml
+  [OK]    Puerto 10051 abierto para los agentes
+  [OK]    Agente local (zabbix-agent2) activo
+  [OK]    Correo de alertas apunta al SMTP de Coatepec
+  [OK]    Acción de autorregistro 'NEXO: alta de sedes' activa
+  [OK]    hua-mon01 se registró sola en Zabbix (autorregistro)
+   Equipos registrados: hua-mon01, cor-win01, nube-portal01
+-- Portal de trazabilidad
+  [OK]    Portal responde en /salud con la base de datos
+  [OK]    Consulta pública del lote CAF-2026-001
+  [OK]    Las páginas internas exigen iniciar sesión
+  [OK]    Usuario de respaldos respaldo_ro puede leer
+  [OK]    Usuario de respaldos respaldo_ro NO puede escribir
+  [OK]    SSO: el portal local obtiene y valida un token de Keycloak (zeta)
+          emisor del token: http://10.10.10.10:8080/realms/sierraverde | emisor esperado: http://10.10.10.10:8080/realms/sierraverde | desfase de reloj: 0 s
+          token validado por el portal
+   Últimos errores del portal local:
+-- Nube (túnel WireGuard hacia Azure)
+  [OK]    Interfaz del túnel wg0 activa (10.10.250.2)
+  [OK]    La nube responde por el túnel (10.10.250.1:443)
+  [OK]    Saludo WireGuard reciente con la nube (menos de 3 min)
+  [OK]    Base del portal en la nube alcanzable por el túnel (10.10.100.10:5432)
+  [OK]    SSO: el portal de Azure obtiene y valida un token de Keycloak por el túnel (zeta)
+          emisor del token: http://10.10.10.10:8080/realms/sierraverde | emisor esperado: http://10.10.10.10:8080/realms/sierraverde | desfase de reloj: 0 s
+          token validado por el portal
+   Momentos clave en la VM de Azure (para medir el RTO):
+          VM arrancó: 2026-12-13 04:00:57 · portal activo desde: 2026-12-13T04:03:27 UTC · túnel activo desde: Sun 2026-12-13 04:03:29 UTC
+   Últimos errores del portal en Azure:
+  [OK]    nube-portal01 (Azure) se registró sola en Zabbix por el túnel
+-- Integración con las otras sedes (informativo si la sede aún no existe)
+  [OK]    Keycloak de Xalapa alcanzable desde Huatusco
+  [OK]    El portal redirige a Keycloak para iniciar sesión
+  [INFO]  SMTP de Coatepec aún no disponible (sede B pendiente)
+== Resultado: 28 correctas, 0 fallidas ==
+[NEXO] validar -> OK en 0 min 49 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\validar-20261212-220540.log)

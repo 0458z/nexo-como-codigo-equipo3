@@ -1,0 +1,248 @@
+# nexo.ps1 validar (2-validar.bat), 2026-12-14 05:30: las 4 sedes en la misma laptop.
+
+[NEXO] Acción: validar  Sede: todas  Inicio: 12/14/2026 05:30:37
+
+>>> vagrant ssh xalapa -c sudo bash /vagrant/tests/validar-xalapa.sh
+== NEXO - validación sede Xalapa (xal-idm01.sierraverde.test, 2026-12-14 05:30:46) ==
+   SO: Debian GNU/Linux 13 (trixie)
+-- Red
+  [OK]    IP de sede 10.10.10.10/16 en la interfaz puente
+          eth0             UP             10.0.2.15/24 
+          eth1             UP             192.168.1.81/24 10.10.10.10/16 
+          docker0          UP             172.17.0.1/16 
+          br-39b1721bb598  UP             172.18.0.1/16 
+-- Contenedores
+  [OK]    contenedor nexo-dns en ejecución
+  [OK]    contenedor nexo-ldap en ejecución
+  [OK]    contenedor nexo-keycloak-db en ejecución
+  [OK]    contenedor nexo-keycloak en ejecución
+  [OK]    contenedor nexo-intranet-app en ejecución
+  [OK]    contenedor nexo-intranet-sso en ejecución
+-- DNS interno
+  [OK]    A xal-idm01.sierraverde.test = 10.10.10.10
+  [OK]    CNAME sso.sierraverde.test -> xal-idm01
+  [OK]    MX sierraverde.test -> mail.sierraverde.test
+  [OK]    TXT SPF y DMARC publicados
+  [OK]    PTR 10.10.10.10 -> xal-idm01
+  [OK]    Recursión hacia internet
+-- Directorio LDAP
+  [OK]    OU ou=Xalapa con Usuarios y Equipos
+  [OK]    OU ou=Coatepec con Usuarios y Equipos
+  [OK]    OU ou=Cordoba con Usuarios y Equipos
+  [OK]    OU ou=Huatusco con Usuarios y Equipos
+  [OK]    5 usuarios de prueba en el directorio
+  [OK]    usuario zeta autentica contra LDAP
+-- Proveedor de identidad (Keycloak)
+  [OK]    Keycloak listo (/health/ready)
+  [OK]    Realm sierraverde publicado (OIDC discovery)
+-- Inicio de sesión único: el MISMO usuario (zeta) en DOS servicios
+  [OK]    zeta obtuvo token en 'portal-trazabilidad': usuario=zeta sede=Xalapa grupos=["grp-correo","grp-intranet","grp-monitoreo","grp-ti","grp-trazabilidad"]
+  [OK]    zeta obtuvo token en 'intranet-xalapa': usuario=zeta sede=Xalapa grupos=["grp-correo","grp-intranet","grp-monitoreo","grp-ti","grp-trazabilidad"]
+  [OK]    Keycloak acepta el inicio de sesión de la intranet (scope openid email profile groups)
+  [OK]    Intranet protegida: redirige a Keycloak sin sesión
+== Resultado: 25 correctas, 0 fallidas ==
+
+>>> vagrant winrm cordoba -e -c powershell -NoProfile -ExecutionPolicy Bypass -File C:\vagrant\tests\validar-cordoba.ps1
+== NEXO - validación sede Córdoba (COR-WIN01, 2026-12-14 05:31:03) ==
+
+   SO: Microsoft Windows Server 2025 Standard Evaluation (10.0.26100)
+
+-- Sistema
+
+  [OK]    Sistema operativo Windows Server 2025
+
+  [OK]    Nombre del equipo cor-win01
+
+  [OK]    Zona horaria de México
+
+-- Red
+
+  [OK]    IP 10.10.30.10/16 en la interfaz NEXO-Sede
+
+  [OK]    DNS de la sede = 10.10.10.10 (Xalapa)
+
+  [OK]    Resuelve xal-idm01.sierraverde.test
+
+-- Monitoreo
+
+  [OK]    Servicio Zabbix Agent 2 en ejecución
+
+  [OK]    Agente con metadata de autorregistro
+
+  [OK]    Llega al servidor Zabbix 10.10.40.10:10051
+
+-- Almacenamiento (NAS de Coatepec, Integrante B)
+
+  [OK]    Unidad Z: montada en \\10.10.20.10\administracion (SIERRAVERDE\ana)
+
+  [OK]    Escribe, lee y borra un archivo en el NAS
+
+== Resultado: 11 correctas, 0 fallidas ==
+
+
+>>> vagrant ssh huatusco -c sudo bash /vagrant/tests/validar-huatusco.sh
+== NEXO - validación sede Huatusco (hua-mon01.sierraverde.test, 2026-12-14 05:31:08) ==
+   SO: Debian GNU/Linux 13 (trixie)
+-- Red
+  [OK]    IP de sede 10.10.40.10/16 en la interfaz puente
+-- Contenedores
+  [OK]    contenedor nexo-zabbix-db en ejecución
+  [OK]    contenedor nexo-zabbix-server en ejecución
+  [OK]    contenedor nexo-zabbix-web en ejecución
+  [OK]    contenedor nexo-portal-db en ejecución
+  [OK]    contenedor nexo-portal en ejecución
+-- Monitoreo (Zabbix)
+  [OK]    API de Zabbix responde
+  [OK]    La contraseña de fábrica del Admin ya no sirve
+  [OK]    Admin entra con la contraseña de secretos.yml
+  [OK]    Puerto 10051 abierto para los agentes
+  [OK]    Agente local (zabbix-agent2) activo
+  [OK]    Correo de alertas apunta al SMTP de Coatepec
+  [OK]    Acción de autorregistro 'NEXO: alta de sedes' activa
+  [OK]    hua-mon01 se registró sola en Zabbix (autorregistro)
+   Equipos registrados: cor-win01, hua-mon01, nube-portal01, cot-mail01
+-- Portal de trazabilidad
+  [OK]    Portal responde en /salud con la base de datos
+  [OK]    Consulta pública del lote CAF-2026-001
+  [OK]    Las páginas internas exigen iniciar sesión
+  [OK]    Usuario de respaldos respaldo_ro puede leer
+  [OK]    Usuario de respaldos respaldo_ro NO puede escribir
+  [OK]    SSO: el portal local obtiene y valida un token de Keycloak (zeta)
+          emisor del token: http://10.10.10.10:8080/realms/sierraverde | emisor esperado: http://10.10.10.10:8080/realms/sierraverde | desfase de reloj: 0 s
+          token validado por el portal
+   Últimos errores del portal local:
+-- Nube (túnel WireGuard hacia Azure)
+  [OK]    Interfaz del túnel wg0 activa (10.10.250.2)
+  [OK]    La nube responde por el túnel (10.10.250.1:443)
+  [OK]    Saludo WireGuard reciente con la nube (menos de 3 min)
+  [OK]    Base del portal en la nube alcanzable por el túnel (10.10.100.10:5432)
+  [OK]    SSO: el portal de Azure obtiene y valida un token de Keycloak por el túnel (zeta)
+          emisor del token: http://10.10.10.10:8080/realms/sierraverde | emisor esperado: http://10.10.10.10:8080/realms/sierraverde | desfase de reloj: 0 s
+          token validado por el portal
+   Momentos clave en la VM de Azure (para medir el RTO):
+          VM arrancó: 2026-12-13 04:00:57 · portal activo desde: 2026-12-13T04:03:27 UTC · túnel activo desde: Sun 2026-12-13 04:03:29 UTC
+   Últimos errores del portal en Azure:
+  [OK]    nube-portal01 (Azure) se registró sola en Zabbix por el túnel
+-- Integración con las otras sedes (informativo si la sede aún no existe)
+  [OK]    Keycloak de Xalapa alcanzable desde Huatusco
+  [OK]    El portal redirige a Keycloak para iniciar sesión
+  [INFO]  SMTP de Coatepec (10.10.20.10:25) alcanzable
+== Resultado: 28 correctas, 0 fallidas ==
+
+>>> sedes\coatepec\sede.ps1 validar
+Verificacion sede Coatepec - cot-mail01 - 2026-12-14 05:31:21 CST
+  lo 127.0.0.1/8
+  enp0s3 10.0.2.15/24
+  enp0s8 10.10.20.10/16
+  docker0 172.17.0.1/16
+
+=== RAID por software ===
+Personalities : [raid6] [raid5] [raid4] 
+md127 : active raid5 sdd[3] sdc[1] sdb[0]
+      2093056 blocks super 1.2 level 5, 512k chunk, algorithm 2 [3/3] [UUU]
+      
+unused devices: <none>
+        Raid Level : raid5
+        Array Size : 2093056 (2044.00 MiB 2143.29 MB)
+             State : clean 
+    Active Devices : 3
+    Failed Devices : 0
+       0       8       16        0      active sync   /dev/sdb
+       1       8       32        1      active sync   /dev/sdc
+       3       8       48        2      active sync   /dev/sdd
+[OK]    arreglo /dev/md/nas sano
+[OK]    montado en /srv/nas (2.0G)
+
+=== NAS: Samba y NFS con permisos por area ===
+drwxrws--- 3 root area_admin    4096 Dec 14 05:31 /srv/nas/administracion/
+drwxrws--- 2 root area_calidad  4096 Dec 14 05:25 /srv/nas/calidad/
+drwx------ 2 root root         16384 Dec 14 05:15 /srv/nas/lost+found/
+drwxrws--- 2 root area_prod     4096 Dec 14 05:15 /srv/nas/produccion/
+[OK]    NFS exporta administracion
+[OK]    NFS exporta produccion
+[OK]    NFS exporta calidad
+[OK]    Samba: pedro accede a produccion
+[OK]    Samba: pedro denegado en administracion (permiso por area)
+
+=== NAS: cuotas por area (cuota de proyecto ext4; id = GID del area) ===
+Project         used    soft    hard  grace    used  soft  hard  grace
+#3001     --     16K    810M    900M              5     0     0       
+#3002     --      4K    405M    450M              1     0     0       
+#3003     --      4K    405M    450M              1     0     0       
+[OK]    cuota activa en administracion (810M visibles)
+[OK]    cuota activa en produccion (405M visibles)
+[OK]    cuota activa en calidad (405M visibles)
+[OK]    lucia no puede escribir mas de 450 MiB en calidad (Disk quota exceeded)
+
+=== DNS de laboratorio: MX, SPF, DKIM, DMARC ===
+MX:    10 mail.sierraverde.test.
+SPF:   "v=spf1 mx ip4:10.10.20.10 -all"
+DMARC: "v=DMARC1; p=quarantine; rua=mailto:dmarc@sierraverde.test; adkim=s; aspf=s"
+DKIM:  "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqmqcARLuhcDPayQNd...
+[OK]    registro MX
+[OK]    registro SPF
+[OK]    registro DMARC
+opendkim-testkey: checking key 'lab._domainkey.sierraverde.test'
+opendkim-testkey: key not secure
+opendkim-testkey: key OK
+[OK]    opendkim-testkey: la llave publicada coincide con la privada
+
+=== Correo: envio ana -> pedro, firma DKIM y lectura por IMAP ===
+[OK]    entregado en el buzon de pedro (/home/pedro/Maildir/new/1797247883.V801Idf383M124323.cot-mail01)
+--- encabezados relevantes ---
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=sierraverde.test;
+Subject: NEXO verificacion 1797247882
+To: <pedro@sierraverde.test>
+From: "Ana (Administracion)" <ana@sierraverde.test>
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=sierraverde.test;
+	s=lab; t=1797247883;
+	bh=GvSlkw5Jf5HPyhqY7fRVfPA9fr65tGEqtbiSMIFgbGI=;
+	h=Subject:To:Date:From:From;
+------------------------------
+[OK]    mensaje firmado con DKIM (d=sierraverde.test s=lab)
+signature ok
+[OK]    firma DKIM VALIDA (dkimverify contra el DNS)
+[OK]    IMAP (Dovecot): pedro inicia sesion y ve su buzon (MESSAGES 2)
+
+=== Respaldo automatico de la BD de trazabilidad y restauracion ===
+NEXT                        LEFT LAST PASSED UNIT              ACTIVATES
+Tue 2026-12-15 02:01:43 CST  20h -         - nexo-backup.timer nexo-backup.service
+[OK]    respaldo ejecutado (nexo-backup.service)
+NOTICE: Config file "/root/.config/rclone/rclone.conf" not found - using defaults
+NUBE OK nube:respaldos-trazabilidad/trazabilidad/trazabilidad-20261214-053126.sql.gz
+nexo-backup.service: Deactivated successfully.
+Finished nexo-backup.service - Respaldo de la BD de trazabilidad hacia NAS y nube.
+-rw-r----- 1 root area_admin  102 Dec 14 05:25 trazabilidad-20261214-052506.sql.gz.sha256
+-rw-r----- 1 root area_admin 1568 Dec 14 05:31 trazabilidad-20261214-053126.sql.gz
+-rw-r----- 1 root area_admin  102 Dec 14 05:31 trazabilidad-20261214-053126.sql.gz.sha256
+lrwxrwxrwx 1 root area_admin   35 Dec 14 05:31 ultimo.sql.gz -> trazabilidad-20261214-053126.sql.gz
+Respaldo: /srv/nas/administracion/respaldos/trazabilidad-20261214-053126.sql.gz
+trazabilidad-20261214-053126.sql.gz: OK
+NOTICE:  database "trazabilidad_restore_test" does not exist, skipping
+Restaurado en la BD: trazabilidad_restore_test (servidor 127.0.0.1:5432); origen: 10.10.100.10:5432/trazabilidad
+  tabla public.eventos: origen=6 restaurado=6
+  tabla public.lotes: origen=3 restaurado=3
+RESTAURACION OK
+[OK]    respaldo restaurado y comprobado
+
+=== Monitoreo ===
+[OK]    agente Zabbix activo (servidor: 10.10.40.10)
+[OK]    metadata de autorregistro: sierraverde linux coatepec
+
+=== Red: IP del plan y ruta a la nube por hua-mon01 ===
+[OK]    cot-mail01 = 10.10.20.10/16 (modo puente)
+[OK]    ruta 10.10.100.0/24 via 10.10.40.10 (WireGuard de hua-mon01)
+
+=== Servicios ===
+[OK]    servicio postfix activo
+[OK]    servicio dovecot activo
+[OK]    servicio opendkim activo
+[OK]    servicio dnsmasq activo
+[OK]    servicio smbd activo
+[OK]    servicio nfs-server activo
+[OK]    servicio docker activo
+[OK]    servicio mdmonitor activo
+
+RESULTADO: 0 falla(s)
+Evidencia: C:\Users\crist\nexo-como-codigo-equipo3\evidencias\coatepec\verify-20261214-053122.log
+[NEXO] validar -> OK en 1 min 10 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\validar-20261214-053037.log)

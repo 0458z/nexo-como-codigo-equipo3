@@ -1,0 +1,27 @@
+---
+# Monitoreo (Zabbix) y portal de trazabilidad - Integrante C.
+# Valores NO secretos. Los secretos están en secrets/secretos.yml.
+zabbix_imagen_db: postgres:16-alpine
+zabbix_imagen_server: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+zabbix_imagen_web: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+zabbix_puerto_web: 8081            # 8080 lo usa Keycloak en la laptop
+
+# Alertas por el correo de Coatepec (Integrante B)
+zabbix_alertas:
+  smtp_servidor: 10.10.20.10       # mail.sierraverde.test
+  smtp_puerto: 25                  # sin TLS ni autenticación (red de laboratorio)
+  helo: sierraverde.test
+  remitente: zabbix@sierraverde.test
+  destinatario: ana@sierraverde.test
+
+# Autorregistro: palabra en la metadata del agente = plantillas que se enlazan
+zabbix_reglas: "linux=Linux by Zabbix agent active;windows=Windows by Zabbix agent active;coatepec=NEXO Sede"
+
+# Portal de trazabilidad (copia local en Huatusco)
+portal_imagen: nexo/portal-trazabilidad:local
+portal_imagen_db: postgres:17-alpine     # la Parte B respalda con pg_dump 17
+portal_puerto: 8090
+portal_sede: "Huatusco (laboratorio)"
+portal_oidc_issuer: "http://10.10.10.10:8080/realms/sierraverde"
+portal_redirect_uri: "http://localhost:8090/callback"
+portal_url_navegador: "http://localhost:8080"   # desde la laptop, Keycloak está en localhost:8080

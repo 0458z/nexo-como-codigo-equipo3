@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Lotes{% endblock %}
+{% block contenido %}
+<h1>Lotes registrados</h1>
+<form method="get" class="busqueda">
+  <input name="q" value="{{ texto }}" placeholder="Buscar por código o producto">
+  <button type="submit">Buscar</button>
+</form>
+<table>
+  <thead><tr><th>Código</th><th>Producto</th><th>Origen</th><th>Cosecha</th><th>Kg</th><th>Última etapa</th></tr></thead>
+  <tbody>
+  {% for l in lotes %}
+    <tr>
+      <td><a href="{{ url_for('rutas.detalle_lote', codigo=l.codigo) }}">{{ l.codigo }}</a></td>
+      <td>{{ l.producto }}</td>
+      <td>{{ l.sede_origen }}</td>
+      <td>{{ l.fecha_cosecha.strftime('%d/%m/%Y') }}</td>
+      <td class="num">{{ '{:,.2f}'.format(l.cantidad_kg) }}</td>
+      <td>{{ l.ultima_etapa or '—' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No hay lotes que coincidan.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
