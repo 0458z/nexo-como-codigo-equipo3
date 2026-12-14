@@ -1,0 +1,6 @@
+# Gestionado por Ansible (rol raid, sede {{ sede }})
+HOMEHOST <system>
+MAILADDR {{ mail_admin }}@{{ mail_domain }}
+MAILFROM mdadm@{{ mail_fqdn }}
+DEVICE partitions
+{{ md_scan.stdout }}

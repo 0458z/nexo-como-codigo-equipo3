@@ -1,0 +1,6 @@
+# Gestionado por Ansible (rol nas, sede {{ sede }})
+# Permisos por area: carpeta 2770 root:<grupo_area>; NFS respeta UID/GID (iguales en servidor y clientes).
+# root_squash: el root del cliente NO es root en el NAS.
+{% for a in areas %}
+{{ nas_root }}/{{ a.name }} {{ nfs_clients }}(rw,sync,no_subtree_check,root_squash)
+{% endfor %}

@@ -1,0 +1,7 @@
+Cliente Windows: ROBERTOACER (Microsoft Windows 11 Home Single Language) -> NAS \\192.168.1.110
+  pedro -> \\192.168.1.110\produccion : montado y escrito. Contenido: prueba-windows-pedro.txt
+  [OK] esperado=permitido
+  pedro -> \\192.168.1.110\administracion : ACCESO DENEGADO (Acceso denegado.)
+  [OK] esperado=denegado
+  ana -> \\192.168.1.110\administracion : montado y escrito. Contenido: prueba-windows-ana.txt
+  [OK] esperado=permitido

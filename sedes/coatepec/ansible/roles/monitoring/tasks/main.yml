@@ -1,0 +1,10 @@
+# Agente Zabbix: el servidor (de C) registra este host solo, por autorregistro activo (HostMetadata).
+- name: Agente Zabbix
+  ansible.builtin.apt: { name: zabbix-agent, state: present }
+
+- name: Configuracion del agente
+  ansible.builtin.template: { src: nexo.conf.j2, dest: /etc/zabbix/zabbix_agentd.conf.d/nexo.conf, mode: "0644" }
+  notify: reiniciar agente zabbix
+
+- name: Agente Zabbix activo
+  ansible.builtin.service: { name: zabbix-agent, state: started, enabled: true }

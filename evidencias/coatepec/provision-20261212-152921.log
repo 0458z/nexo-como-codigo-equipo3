@@ -1,0 +1,259 @@
+
+PLAY [Sede Coatepec - correo, almacenamiento y respaldos] **********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [Comprobar que llegaron los secretos] *************************************
+ok: [localhost]
+
+TASK [common : Nombre de host] *************************************************
+ok: [localhost]
+
+TASK [common : /etc/hosts con el FQDN del correo] ******************************
+ok: [localhost]
+
+TASK [common : Paquetes base] **************************************************
+ok: [localhost]
+
+TASK [common : Usuario administrativo comun del equipo (usuario_vm de secrets/secretos.yml, con sudo)] ***
+skipping: [localhost]
+
+TASK [common : Directorio de estado] *******************************************
+ok: [localhost]
+
+TASK [common : Grupos por area (GID fijo)] *************************************
+ok: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+ok: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+ok: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+TASK [common : Usuarios de la sede (UID fijo; misma cuenta para correo, Samba y NFS)] ***
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+
+TASK [network : Interfaces del laboratorio (ifupdown)] *************************
+ok: [localhost]
+
+TASK [network : Aplicar la red ahora (los servicios siguientes escuchan en 10.10.20.10)] ***
+
+TASK [network : Comprobar que la IP del laboratorio esta activa] ***************
+ok: [localhost]
+
+TASK [raid : Instalar mdadm] ***************************************************
+ok: [localhost]
+
+TASK [raid : Script que asegura el arreglo sin destruir datos] *****************
+ok: [localhost]
+
+TASK [raid : Crear / ensamblar / reparar el RAID 5] ****************************
+ok: [localhost]
+
+TASK [raid : Sistema de archivos ext4 en el arreglo] ***************************
+ok: [localhost]
+
+TASK [raid : UUID del sistema de archivos] *************************************
+ok: [localhost]
+
+TASK [raid : Activar cuotas de proyecto en el ext4 del NAS (una sola vez; desmonta un momento si ya estaba montado)] ***
+ok: [localhost]
+
+TASK [raid : Montar el arreglo en /srv/nas (por UUID)] *************************
+ok: [localhost]
+
+TASK [raid : Leer definicion del arreglo (sin "spares=", que solo aparece mientras sincroniza)] ***
+ok: [localhost]
+
+TASK [raid : mdadm.conf (arreglo + alertas por correo a ana)] ******************
+ok: [localhost]
+
+TASK [raid : Monitor de mdadm activo (envia correo ante falla de disco)] *******
+ok: [localhost]
+
+TASK [nas : Paquetes NAS] ******************************************************
+ok: [localhost]
+
+TASK [nas : Carpetas por area (solo el grupo del area puede entrar; setgid conserva el grupo)] ***
+ok: [localhost] => (item={'name': 'administracion', 'group': 'area_admin', 'gid': 3001, 'quota_mb': 900})
+ok: [localhost] => (item={'name': 'produccion', 'group': 'area_prod', 'gid': 3002, 'quota_mb': 450})
+ok: [localhost] => (item={'name': 'calidad', 'group': 'area_calidad', 'gid': 3003, 'quota_mb': 450})
+
+TASK [nas : Proyecto de cuota por area (id = GID; +P hace que lo nuevo herede el proyecto)] ***
+ok: [localhost] => (item=administracion)
+ok: [localhost] => (item=produccion)
+ok: [localhost] => (item=calidad)
+
+TASK [nas : Cuota por area (suave 90 %, dura = quota_mb)] **********************
+ok: [localhost] => (item=administracion: 900 MiB)
+ok: [localhost] => (item=produccion: 450 MiB)
+ok: [localhost] => (item=calidad: 450 MiB)
+
+TASK [nas : smb.conf] **********************************************************
+ok: [localhost]
+
+TASK [nas : Cuentas Samba (corrige la contrasena si cambio el secreto; idempotente)] ***
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+
+TASK [nas : Exports NFS por area] **********************************************
+ok: [localhost]
+
+TASK [nas : Servicios NAS activos] *********************************************
+ok: [localhost] => (item=smbd)
+ok: [localhost] => (item=nfs-server)
+
+TASK [mail : Preconfigurar Postfix (debconf)] **********************************
+ok: [localhost] => (item={'q': 'postfix/main_mailer_type', 't': 'select', 'v': 'Internet Site'})
+ok: [localhost] => (item={'q': 'postfix/mailname', 't': 'string', 'v': 'sierraverde.test'})
+
+TASK [mail : Paquetes de correo] ***********************************************
+ok: [localhost]
+
+TASK [mail : /etc/mailname] ****************************************************
+ok: [localhost]
+
+TASK [mail : Directorio DKIM] **************************************************
+ok: [localhost]
+
+TASK [mail : Instalar la llave DKIM guardada en secrets (si existe)] ***********
+ok: [localhost]
+
+TASK [mail : Generar llave DKIM solo si no existe (primera construccion)] ******
+ok: [localhost]
+
+TASK [mail : Permisos de la llave DKIM] ****************************************
+ok: [localhost]
+
+TASK [mail : Derivar la llave publica DKIM de la privada] **********************
+ok: [localhost]
+
+TASK [mail : Registro DKIM en trozos de 250 caracteres (limite de 255 por cadena TXT)] ***
+ok: [localhost]
+
+TASK [mail : Hosts internos que OpenDKIM firma] ********************************
+ok: [localhost]
+
+TASK [mail : Resolver de OpenDKIM (libunbound -> dnsmasq local)] ***************
+ok: [localhost]
+
+TASK [mail : opendkim.conf] ****************************************************
+ok: [localhost]
+
+TASK [mail : Socket de OpenDKIM en /etc/default (Debian lo pasa con -p y tiene prioridad sobre opendkim.conf)] ***
+ok: [localhost]
+
+TASK [mail : Regenerar la unidad systemd de OpenDKIM a partir de /etc/default] ***
+skipping: [localhost]
+
+TASK [mail : Postfix main.cf] **************************************************
+ok: [localhost] => (item=myhostname)
+ok: [localhost] => (item=mydomain)
+ok: [localhost] => (item=myorigin)
+ok: [localhost] => (item=mydestination)
+ok: [localhost] => (item=mynetworks)
+ok: [localhost] => (item=inet_interfaces)
+ok: [localhost] => (item=inet_protocols)
+ok: [localhost] => (item=home_mailbox)
+ok: [localhost] => (item=mailbox_command)
+ok: [localhost] => (item=milter_default_action)
+ok: [localhost] => (item=milter_protocol)
+ok: [localhost] => (item=smtpd_milters)
+ok: [localhost] => (item=non_smtpd_milters)
+ok: [localhost] => (item=smtpd_relay_restrictions)
+ok: [localhost] => (item=message_size_limit)
+
+TASK [mail : Alias (root, postmaster, dmarc y mdadm llegan a ana)] *************
+ok: [localhost] => (item=root)
+ok: [localhost] => (item=postmaster)
+ok: [localhost] => (item=dmarc)
+ok: [localhost] => (item=mdadm)
+ok: [localhost] => (item=abuse)
+
+TASK [mail : Dovecot - Maildir y autenticacion local] **************************
+ok: [localhost]
+
+TASK [mail : Registros DNS que A debe publicar (contrato con el DNS interno)] ***
+ok: [localhost]
+
+TASK [mail : Servicios de correo activos] **************************************
+ok: [localhost] => (item=opendkim)
+ok: [localhost] => (item=postfix)
+ok: [localhost] => (item=dovecot)
+
+TASK [dns_lab : dnsmasq] *******************************************************
+ok: [localhost]
+
+TASK [dns_lab : Zona de laboratorio sierraverde.test (A, MX, SPF, DKIM, DMARC)] ***
+ok: [localhost]
+
+TASK [dns_lab : dnsmasq activo] ************************************************
+ok: [localhost]
+
+TASK [dns_lab : Aplicar la zona antes de seguir] *******************************
+
+TASK [dns_lab : Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhclient] ***
+skipping: [localhost]
+
+TASK [dns_lab : Que el cliente DHCP (NIC NAT) no reescriba resolv.conf - dhcpcd] ***
+ok: [localhost]
+
+TASK [dns_lab : Aplicar la configuracion de dhcpcd antes de fijar resolv.conf] ***
+
+TASK [dns_lab : resolv.conf apunta al dnsmasq local] ***************************
+ok: [localhost]
+
+TASK [db_lab : Motor de contenedores] ******************************************
+ok: [localhost]
+
+TASK [db_lab : Docker activo] **************************************************
+ok: [localhost]
+
+TASK [db_lab : Carpetas de la BD de laboratorio] *******************************
+ok: [localhost] => (item=/srv/dblab)
+ok: [localhost] => (item=/srv/dblab/init)
+
+TASK [db_lab : Datos iniciales de trazabilidad (solo se cargan si la BD esta vacia)] ***
+ok: [localhost]
+
+TASK [db_lab : Contenedor PostgreSQL de trazabilidad] **************************
+ok: [localhost]
+
+TASK [db_lab : Esperar a que la BD acepte conexiones] **************************
+ok: [localhost]
+
+TASK [backup : Origen de la BD (BD real del portal de C si esta definida; si no, la BD de laboratorio)] ***
+ok: [localhost]
+
+TASK [backup : Entorno del respaldo (secretos solo dentro de la VM, modo 0600)] ***
+changed: [localhost]
+
+TASK [backup : Carpeta de respaldos en el NAS (area administracion)] ***********
+ok: [localhost]
+
+TASK [backup : Scripts de respaldo y restauracion] *****************************
+ok: [localhost] => (item=backup-db.sh)
+changed: [localhost] => (item=restore-db.sh)
+
+TASK [backup : Servicio y temporizador systemd del respaldo] *******************
+ok: [localhost] => (item=nexo-backup.service)
+ok: [localhost] => (item=nexo-backup.timer)
+
+TASK [backup : Recargar systemd si cambiaron las unidades] *********************
+skipping: [localhost]
+
+TASK [backup : Temporizador de respaldo activo] ********************************
+ok: [localhost]
+
+TASK [monitoring : Agente Zabbix] **********************************************
+ok: [localhost]
+
+TASK [monitoring : Configuracion del agente] ***********************************
+ok: [localhost]
+
+TASK [monitoring : Agente Zabbix activo] ***************************************
+ok: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=66   changed=2    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+

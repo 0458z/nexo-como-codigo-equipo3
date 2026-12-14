@@ -1,0 +1,27 @@
+# Sede Coatepec (integrante B): correo + RAID + NAS + respaldos.
+# Se ejecuta DENTRO de la VM:  ansible-playbook -i localhost, -c local site.yml -e @/root/.nexo/vars.json
+- name: Sede Coatepec - correo, almacenamiento y respaldos
+  hosts: all
+  connection: local
+  become: true
+  vars:
+    # Secretos (vienen de vars.json; sin valor por defecto: si faltan, el playbook falla claro)
+    mail_user_password: "{{ nexo_secrets.MAIL_USER_PASSWORD }}"
+    smb_user_password: "{{ nexo_secrets.SMB_USER_PASSWORD }}"
+    db_password: "{{ nexo_secrets.DB_LAB_PASSWORD }}"
+  pre_tasks:
+    - name: Comprobar que llegaron los secretos
+      ansible.builtin.assert:
+        that: [nexo_secrets is defined]
+        fail_msg: "Faltan secretos: ejecutar desde sedes\\coatepec\\crear.ps1 o sede.ps1 provision (genera /root/.nexo/vars.json)"
+        quiet: true
+  roles:
+    - common      # paquetes base, hostname, usuarios y grupos por area
+    - network     # IP fija 10.10.20.10 (red del laboratorio) y solo-anfitrion
+    - raid        # mdadm RAID5 sobre los discos de 1 GiB -> ext4 -> /srv/nas
+    - nas         # Samba + NFS con permisos por area
+    - mail        # Postfix + Dovecot + OpenDKIM (llave estable)
+    - dns_lab     # dnsmasq con MX/SPF/DKIM/DMARC (sustituto del DNS de A)
+    - db_lab      # PostgreSQL de laboratorio en contenedor (sustituto de la BD de C)
+    - backup      # pg_dump -> NAS -> nube (rclone), timer systemd, restauracion probada
+    - monitoring  # agente Zabbix hacia el servidor de C

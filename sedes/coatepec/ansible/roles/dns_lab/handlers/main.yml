@@ -1,0 +1,5 @@
+- name: reiniciar dnsmasq
+  ansible.builtin.service: { name: dnsmasq, state: restarted }
+
+- name: recargar dhcpcd
+  ansible.builtin.command: dhcpcd -n {{ nat_if }}

@@ -1,0 +1,19 @@
+# Gestionado por Ansible (rol network, sede {{ sede }})
+auto {{ lab_if }}
+iface {{ lab_if }} inet static
+    address {{ lab_ip }}/{{ lab_prefix }}
+{% if lab_gateway %}
+    up ip route replace {{ lab_network }} via {{ lab_gateway }} dev {{ lab_if }}
+{% else %}
+    # Sin router: el resto del laboratorio (10.10.0.0/16) esta en la misma red interna (ruta directa)
+    up ip route replace {{ lab_network }} dev {{ lab_if }}
+{% endif %}
+{% for r in lab_routes %}
+    up ip route replace {{ r.network }} via {{ r.via }} dev {{ lab_if }}
+{% endfor %}
+{% if hostonly_ip %}
+
+auto {{ hostonly_if }}
+iface {{ hostonly_if }} inet static
+    address {{ hostonly_ip }}/{{ hostonly_prefix }}
+{% endif %}

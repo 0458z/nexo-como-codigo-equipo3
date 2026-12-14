@@ -42,7 +42,8 @@ sedes:
     # [puerto en el anfitrión (127.0.0.1), puerto en la VM]
     puertos: [[8080, 8080], [4180, 4180], [1389, 389], [1053, 53]]
   coatepec:
-    habilitada: false        # Integrante B: cambiar a true al tener su playbook
+    habilitada: true         # Integrante B: VM creada por sedes/coatepec/crear.ps1 (VBoxManage), no por Vagrant
+    aprovisionamiento: sedes/coatepec/crear.ps1
     responsable: "Integrante B - Roberto Pérez de la Garza"
     tipo: linux
     hostname: cot-mail01
@@ -84,10 +85,11 @@ dns_servicios:
   - { nombre: ldap,     tipo: CNAME, valor: xal-idm01 }
   - { nombre: sso,      tipo: CNAME, valor: xal-idm01 }
   - { nombre: intranet, tipo: CNAME, valor: xal-idm01 }
-  - { nombre: mail,     tipo: CNAME, valor: cot-mail01 }
+  - { nombre: mail,     tipo: A,     valor: 10.10.20.10 }   # destino del MX: A y no CNAME (RFC 2181)
   - { nombre: nas,      tipo: A,     valor: 10.10.20.10 }   # el NAS vive en cot-mail01 (Integrante B)
   - { nombre: monitoreo, tipo: CNAME, valor: hua-mon01 }
   - { nombre: portal,   tipo: A,     valor: 10.10.100.10 }
-# Integrante B agrega aquí el registro DKIM generado por su código, p. ej.:
-#  - { nombre: "mail._domainkey", tipo: TXT, valor: "\"v=DKIM1; k=rsa; p=...\"" }
-dns_txt_extra: []
+# DKIM de sierraverde.test (Integrante B): selector "lab", llave RSA 2048 estable (la privada vive en
+# secrets/coatepec/dkim/, ignorada por git). Partida en dos cadenas porque cada cadena TXT admite 255 caracteres.
+dns_txt_extra:
+  - { nombre: "lab._domainkey", tipo: TXT, valor: '"v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4lKt5SPx21EeNnUxoMvjSWJOnCaVGk1/sIB5N+WgQNK9gcbaTQIv/JHvpaqylyNRkCHUULep+TPxM2yIT/LPdzZiAFlq5+sKD62vFBJQuVkt/JEGzOzKqMVm3U2RmTc1vaD2hwLRyHju9eZu7/W0FsySYuem" "2XE2CaogJ2Vt2P0YpLqFEXnMzNJ5PrtGTOpi48N9Tn9J2Cl2arWmmKLU2pb5HjRe+oGG6h7jL2D52j131pJ3A40cVTjFUGkkcBb6wLayi3XKE4ksvDuLZW4iZ9IVfm/q4Gq/6c0D3xFsvIpN7uqc5JBG2yR/O44NG6faJIQuhp05NepyXdoV4vbw7wIDAQAB"' }

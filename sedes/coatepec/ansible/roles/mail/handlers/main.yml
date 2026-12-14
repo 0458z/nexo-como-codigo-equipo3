@@ -1,0 +1,11 @@
+- name: reiniciar opendkim
+  ansible.builtin.service: { name: opendkim, state: restarted }
+
+- name: reiniciar postfix
+  ansible.builtin.service: { name: postfix, state: restarted }
+
+- name: reiniciar dovecot
+  ansible.builtin.service: { name: dovecot, state: restarted }
+
+- name: newaliases
+  ansible.builtin.command: newaliases

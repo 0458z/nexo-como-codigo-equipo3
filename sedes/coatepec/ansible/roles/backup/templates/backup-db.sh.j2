@@ -1,0 +1,32 @@
+#!/bin/bash
+# Respaldo de la BD de trazabilidad -> NAS (RAID) -> almacenamiento de objetos en la nube (rclone).
+# Gestionado por Ansible (rol backup). Lo ejecuta nexo-backup.timer; tambien se puede correr a mano.
+set -euo pipefail
+set -a; . /etc/nexo-backup.env; set +a
+: "${NAS_BACKUP_DIR:?}" "${PGHOST:?}" "${PGDATABASE:?}"
+
+mountpoint -q "$NAS_ROOT" || { echo "ERROR: el NAS ($NAS_ROOT) no esta montado" >&2; exit 1; }
+STAMP=$(date +%Y%m%d-%H%M%S)
+NAME="trazabilidad-$STAMP.sql.gz"
+OUT="$NAS_BACKUP_DIR/$NAME"
+
+pg_dump --no-owner --no-privileges "$PGDATABASE" | gzip -9 > "$OUT.part"
+mv "$OUT.part" "$OUT"
+( cd "$NAS_BACKUP_DIR" && sha256sum "$NAME" > "$NAME.sha256" )
+chgrp {{ areas[0].group }} "$OUT" "$OUT.sha256"; chmod 640 "$OUT" "$OUT.sha256"
+ln -sfn "$NAME" "$NAS_BACKUP_DIR/ultimo.sql.gz"
+# Hora del ultimo respaldo, legible por el agente Zabbix (la carpeta del NAS es 2770 y el agente no entra)
+date +%s > {{ state_dir }}/ultimo-respaldo
+echo "NAS OK $OUT ($(stat -c %s "$OUT") bytes)"
+
+# Retencion en el NAS
+find "$NAS_BACKUP_DIR" -name 'trazabilidad-*.sql.gz*' -mtime +"${BACKUP_KEEP_DAYS:-14}" -print -delete
+
+# Copia fuera de sitio (nube). Sin credenciales solo queda en el NAS (se avisa, no falla).
+if [ -n "${RCLONE_CONFIG_NUBE_TYPE:-}" ] && [ -n "${BACKUP_BUCKET:-}" ]; then
+  rclone copy "$OUT" "nube:$BACKUP_BUCKET/trazabilidad/"
+  rclone copy "$OUT.sha256" "nube:$BACKUP_BUCKET/trazabilidad/"
+  echo "NUBE OK nube:$BACKUP_BUCKET/trazabilidad/$NAME"
+else
+  echo "AVISO: almacenamiento de objetos no configurado (RCLONE_CONFIG_NUBE_TYPE/BACKUP_BUCKET); respaldo solo en NAS" >&2
+fi

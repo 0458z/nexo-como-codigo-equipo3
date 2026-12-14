@@ -84,7 +84,9 @@ Todo vive en un repositorio git con un único punto de entrada (`nexo.ps1` en Wi
 | 003 | Contenedores | Docker Engine + `community.docker` | A | Sección A.7 |
 | 004 | Directorio, identidad y DNS | OpenLDAP + Keycloak + BIND 9 | A | Sección A.7 |
 | 005 | Nube pública | *(por definir)* | C | Sección C.7 |
-| 006+ | *(correo, almacenamiento, monitoreo…)* | *(por definir)* | B / C | Secciones B.7 / C.7 |
+| 006 | Correo | Postfix + Dovecot + OpenDKIM con Ansible | B | Sección B.7 · [`ADR-006`](../adr/ADR-006-correo.md) |
+| 007 | Almacenamiento y respaldos | RAID 5 mdadm + ext4 con cuotas; Samba/NFS; pg_dump + rclone a Azure Blob | B | Sección B.7 · [`ADR-007`](../adr/ADR-007-almacenamiento-respaldos.md) |
+| 008+ | *(monitoreo…)* | *(por definir)* | C | Sección C.7 |
 
 ## 0.7 Indicadores y tiempos de recuperación del equipo
 
@@ -92,7 +94,8 @@ Todo vive en un repositorio git con un único punto de entrada (`nexo.ps1` en Wi
 | --- | --- | --- | --- | --- | --- |
 | Xalapa — VM completa | A | 35 min 39 s | 25 / 25 | `changed=0` | 14 s + 35 min 39 s |
 | Xalapa — contenedor Keycloak | A | — | 25 / 25 | `changed=0` | 2 min 28 s |
-| Coatepec — *(componente)* | B | | | | |
+| Coatepec — VM completa | B | ≈ 3.5 min (imagen base creada) | 33 / 33 | `changed=0` | 3.0 min (destrucción → servicio verificado) |
+| Coatepec — disco del RAID | B | — | 33 / 33 | `changed=0` | 1.8 min (alerta por correo en 27 s) |
 | Córdoba / Huatusco — *(componente)* | C | | | | |
 | Nube — portal de trazabilidad | C | | | | |
 

@@ -1,0 +1,18 @@
+# Gestionado por Ansible (rol mail, sede {{ sede }})
+Syslog                  yes
+SyslogSuccess           yes
+UMask                   007
+UserID                  opendkim
+PidFile                 /run/opendkim/opendkim.pid
+Socket                  inet:8891@localhost
+Mode                    sv
+Canonicalization        relaxed/simple
+Domain                  {{ mail_domain }}
+Selector                {{ dkim_selector }}
+KeyFile                 {{ dkim_dir }}/{{ dkim_selector }}.private
+InternalHosts           refile:{{ dkim_dir }}/internal_hosts
+OversignHeaders         From
+AuthservID              {{ mail_fqdn }}
+AlwaysAddARHeader       yes
+# Resolver (libunbound): reenviar al dnsmasq local y permitir el TLD reservado .test (unbound lo bloquea por defecto)
+ResolverConfiguration   {{ dkim_dir }}/unbound.conf

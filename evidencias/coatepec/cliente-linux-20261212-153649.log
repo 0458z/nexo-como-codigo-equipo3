@@ -1,0 +1,36 @@
+Cliente Linux: cliente-coatepec 10.10.20.20/16 - 2026-12-12 15:36:47
+
+=== Montaje NFS desde el cliente Linux ===
+TARGET                  SOURCE                              FSTYPE OPTIONS
+/mnt/nas/administracion 10.10.20.10:/srv/nas/administracion nfs4   rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen
+/mnt/nas/produccion     10.10.20.10:/srv/nas/produccion     nfs4   rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen
+/mnt/nas/calidad        10.10.20.10:/srv/nas/calidad        nfs4   rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen
+[OK]    pedro escribe en produccion: si (esperado si)
+[OK]    pedro escribe en administracion: no (esperado no)
+[OK]    ana escribe en administracion: si (esperado si)
+[OK]    lucia escribe en calidad: si (esperado si)
+[OK]    lucia escribe en produccion: no (esperado no)
+[OK]    root escribe en produccion: no (esperado no)
+Contenido de produccion visto por pedro (UID/GID numericos):
+total 8
+-rw-r--r-- 1 2002 3002 41 Dec 12  2026 prueba-nfs-pedro.txt
+-rw-rw---- 1 2002 3002 53 Dec 12 15:35 prueba-windows-pedro.txt
+
+=== Correo por la red: SMTP (envio) e IMAP (recepcion) ===
+[OK]    SMTP: ana envia a pedro via 10.10.20.10:25
+[OK]    IMAP: pedro encuentra el mensaje (#2) en su buzon
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=sierraverde.test;
+	s=lab; t=1797111409;
+	bh=ETuCq7fxxdrCiafpf0xPItUnT0XvWzYrfpgyEFx58Xk=;
+	h=From:To:Subject:From;
+	b=13a2aVmWuNwMOCwAX2BRSLcVAn7g7/Aut1V+rdMkN+wYardQe+nqH3evt9V0Z4rKs
+	 JV7gAjwTLvgkrMPTFWBNaeGVZWPPeHnzEUBSI7iG0eB0LAMFXKkkabQiHMF9bqsUNE
+	 IUt5hZO5uOm4aNlOciqCGwJK0cv3vDPMCoB0ljDTpvLsDphft3sdYtOSd+rvlugyvr
+	 YC4HkRkPTn9r1YOblFV6jdgme81mh9KA56e84uF4eSwyGVxgk5jf92ZY783l29fsLS
+	 O6+5dTrnyWHaszwxKvuO8AZ5+BkugWk/w08YXuE4Pp3GAhX5DMi+sazPpeLoHPKh+z
+	 z7tZVGMiPfBdQ==
+From: ana@sierraverde.test
+Subject: Prueba desde cliente 1797111408
+
+
+RESULTADO: 0 falla(s)

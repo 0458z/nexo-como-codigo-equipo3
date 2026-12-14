@@ -1,0 +1,120 @@
+- name: Preconfigurar Postfix (debconf)
+  ansible.builtin.debconf: { name: postfix, question: "{{ item.q }}", vtype: "{{ item.t }}", value: "{{ item.v }}" }
+  loop:
+    - { q: postfix/main_mailer_type, t: select, v: "Internet Site" }
+    - { q: postfix/mailname,         t: string, v: "{{ mail_domain }}" }
+
+- name: Paquetes de correo
+  ansible.builtin.apt:
+    name: [postfix, dovecot-imapd, opendkim, opendkim-tools, mailutils, python3-dkim, openssl]
+    state: present
+
+- name: /etc/mailname
+  ansible.builtin.copy: { dest: /etc/mailname, content: "{{ mail_domain }}\n", mode: "0644" }
+  notify: reiniciar postfix
+
+# ---------------------------------------------------------------- DKIM (llave estable entre reconstrucciones)
+- name: Directorio DKIM
+  ansible.builtin.file: { path: "{{ dkim_dir }}", state: directory, owner: opendkim, group: opendkim, mode: "0750" }
+
+- name: Instalar la llave DKIM guardada en secrets (si existe)
+  ansible.builtin.copy:
+    dest: "{{ dkim_dir }}/{{ dkim_selector }}.private"
+    content: "{{ nexo_dkim_private_key }}"
+    owner: opendkim
+    group: opendkim
+    mode: "0600"
+  when: nexo_dkim_private_key | default('') | length > 0
+  no_log: true
+  notify: reiniciar opendkim
+
+- name: Generar llave DKIM solo si no existe (primera construccion)
+  ansible.builtin.command: opendkim-genkey -b 2048 -d {{ mail_domain }} -s {{ dkim_selector }} -D {{ dkim_dir }}
+  args: { creates: "{{ dkim_dir }}/{{ dkim_selector }}.private" }
+  notify: reiniciar opendkim
+
+- name: Permisos de la llave DKIM
+  ansible.builtin.file: { path: "{{ dkim_dir }}/{{ dkim_selector }}.private", owner: opendkim, group: opendkim, mode: "0600" }
+
+- name: Derivar la llave publica DKIM de la privada
+  ansible.builtin.shell: set -o pipefail; openssl rsa -in {{ dkim_dir }}/{{ dkim_selector }}.private -pubout -outform DER 2>/dev/null | base64 -w0
+  args: { executable: /bin/bash }
+  register: dkim_pub
+  changed_when: false
+
+- name: Registro DKIM en trozos de 250 caracteres (limite de 255 por cadena TXT)
+  ansible.builtin.set_fact:
+    dkim_txt_value: "v=DKIM1; h=sha256; k=rsa; p={{ dkim_pub.stdout }}"
+    dkim_txt_chunks: "{{ ('v=DKIM1; h=sha256; k=rsa; p=' ~ dkim_pub.stdout) | batch(250) | map('join') | list }}"
+
+- name: Hosts internos que OpenDKIM firma
+  ansible.builtin.copy:
+    dest: "{{ dkim_dir }}/internal_hosts"
+    content: "127.0.0.1\n::1\n{{ lab_network }}\n{{ hostonly_network }}\n"
+    mode: "0644"
+  notify: reiniciar opendkim
+
+- name: Resolver de OpenDKIM (libunbound -> dnsmasq local)
+  ansible.builtin.template: { src: unbound.conf.j2, dest: "{{ dkim_dir }}/unbound.conf", mode: "0644" }
+  notify: reiniciar opendkim
+
+- name: opendkim.conf
+  ansible.builtin.template: { src: opendkim.conf.j2, dest: /etc/opendkim.conf, mode: "0644" }
+  notify: reiniciar opendkim
+
+- name: Socket de OpenDKIM en /etc/default (Debian lo pasa con -p y tiene prioridad sobre opendkim.conf)
+  ansible.builtin.lineinfile:
+    path: /etc/default/opendkim
+    regexp: '^#?SOCKET='
+    line: 'SOCKET=inet:8891@localhost'
+  register: opendkim_default
+
+- name: Regenerar la unidad systemd de OpenDKIM a partir de /etc/default
+  ansible.builtin.shell: /lib/opendkim/opendkim.service.generate && systemctl daemon-reload
+  when: opendkim_default is changed
+  notify: reiniciar opendkim
+
+# ---------------------------------------------------------------- Postfix
+- name: Postfix main.cf
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/main.cf
+    regexp: '^{{ item.k }}\s*='
+    line: "{{ item.k }} = {{ item.v }}"
+  loop:
+    - { k: myhostname,        v: "{{ mail_fqdn }}" }
+    - { k: mydomain,          v: "{{ mail_domain }}" }
+    - { k: myorigin,          v: "$mydomain" }
+    - { k: mydestination,     v: "$mydomain, $myhostname, {{ vm_hostname }}, localhost" }
+    - { k: mynetworks,        v: "{{ mail_networks }}" }
+    - { k: inet_interfaces,   v: all }
+    - { k: inet_protocols,    v: ipv4 }
+    - { k: home_mailbox,      v: "Maildir/" }
+    - { k: mailbox_command,   v: "" }
+    - { k: milter_default_action, v: accept }
+    - { k: milter_protocol,   v: "6" }
+    - { k: smtpd_milters,     v: "inet:localhost:8891" }
+    - { k: non_smtpd_milters, v: "inet:localhost:8891" }
+    - { k: smtpd_relay_restrictions, v: "permit_mynetworks, reject_unauth_destination" }
+    - { k: message_size_limit, v: "26214400" }
+  loop_control: { label: "{{ item.k }}" }
+  notify: reiniciar postfix
+
+- name: Alias (root, postmaster, dmarc y mdadm llegan a {{ mail_admin }})
+  ansible.builtin.lineinfile:
+    path: /etc/aliases
+    regexp: '^{{ item }}:'
+    line: "{{ item }}: {{ mail_admin }}"
+  loop: [root, postmaster, dmarc, mdadm, abuse]
+  notify: newaliases
+
+# ---------------------------------------------------------------- Dovecot (IMAP)
+- name: Dovecot - Maildir y autenticacion local
+  ansible.builtin.template: { src: dovecot-nexo.conf.j2, dest: /etc/dovecot/conf.d/99-nexo.conf, mode: "0644" }
+  notify: reiniciar dovecot
+
+- name: Registros DNS que A debe publicar (contrato con el DNS interno)
+  ansible.builtin.template: { src: dns-records.txt.j2, dest: "{{ state_dir }}/dns-records.txt", mode: "0644" }
+
+- name: Servicios de correo activos
+  ansible.builtin.service: { name: "{{ item }}", state: started, enabled: true }
+  loop: [opendkim, postfix, dovecot]
