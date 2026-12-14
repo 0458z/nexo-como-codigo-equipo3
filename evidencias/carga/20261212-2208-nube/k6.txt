@@ -1,0 +1,40 @@
+time="2026-12-13T04:12:03Z" level=warning msg="Insufficient VUs, reached 400 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=escalones
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✗ 'p(95)<800' p(95)=4.72s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 19924   54.697665/s
+    checks_succeeded...: 100.00% 19924 out of 19924
+    checks_failed......: 0.00%   0 out of 19924
+
+    ✓ respuesta 200
+
+    HTTP
+    http_req_duration..............: avg=3.09s min=162.6ms  med=4.47s p(90)=4.67s p(95)=4.72s p(99)=4.77s max=4.92s
+      { expected_response:true }...: avg=3.09s min=162.6ms  med=4.47s p(90)=4.67s p(95)=4.72s p(99)=4.77s max=4.92s
+    http_req_failed................: 0.00%  0 out of 19924
+    http_reqs......................: 19924  54.697665/s
+
+    EXECUTION
+    dropped_iterations.............: 17137  47.046471/s
+    iteration_duration.............: avg=3.09s min=162.78ms med=4.47s p(90)=4.67s p(95)=4.72s p(99)=4.77s max=4.92s
+    iterations.....................: 19924  54.697665/s
+    vus............................: 27     min=0          max=400
+    vus_max........................: 400    min=20         max=400
+
+    NETWORK
+    data_received..................: 13 MB  36 kB/s
+    data_sent......................: 1.6 MB 4.3 kB/s
+
+
+
+time="2026-12-13T04:14:18Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"

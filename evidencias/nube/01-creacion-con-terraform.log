@@ -1,0 +1,970 @@
+﻿[NEXO] Acción: up  Sede: todas  Inicio: 12/12/2026 17:05:26
+
+>>> vagrant up --provision
+Bringing machine 'xalapa' up with 'virtualbox' provider...
+Bringing machine 'cordoba' up with 'virtualbox' provider...
+Bringing machine 'huatusco' up with 'virtualbox' provider...
+==> xalapa: Running provisioner: bootstrap (shell)...
+    xalapa: Running: C:/Users/crist/AppData/Local/Temp/vagrant-shell20261212-28696-rd07rg.sh
+    xalapa: [NEXO] Debian GNU/Linux 13 (trixie) | ansible [core 2.19.11]
+==> xalapa: Running provisioner: ansible (ansible_local)...
+    xalapa: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Xalapa - identidad, directorio y DNS] *******************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'xalapa' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [xalapa]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [xalapa]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [xalapa]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [xalapa]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [xalapa]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [xalapa]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [xalapa]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+ok: [xalapa] => (item=eth1)
+skipping: [xalapa] => (item=br-39b1721bb598) 
+skipping: [xalapa] => (item=eth0) 
+skipping: [xalapa] => (item=veth72de543) 
+skipping: [xalapa] => (item=veth74465ea) 
+skipping: [xalapa] => (item=lo) 
+skipping: [xalapa] => (item=veth06a7698) 
+skipping: [xalapa] => (item=vethb7d7b39) 
+skipping: [xalapa] => (item=docker0) 
+skipping: [xalapa] => (item=veth45228ea) 
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [xalapa] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [xalapa]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [xalapa]
+
+TASK [comun : Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube] ***
+ok: [xalapa]
+
+TASK [comun : Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)] ***
+ok: [xalapa]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [xalapa]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [xalapa]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [xalapa]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [xalapa]
+
+TASK [dns : Directorios del DNS] ***********************************************
+ok: [xalapa] => (item=/opt/nexo/dns)
+ok: [xalapa] => (item=/opt/nexo/dns/zonas)
+
+TASK [dns : Calcular número de serie de las zonas a partir de su contenido (idempotente)] ***
+ok: [xalapa]
+
+TASK [dns : Configuración de BIND] *********************************************
+ok: [xalapa]
+
+TASK [dns : Zona directa sierraverde.test] *************************************
+ok: [xalapa]
+
+TASK [dns : Zona inversa 10.10.in-addr.arpa] ***********************************
+ok: [xalapa]
+
+TASK [dns : Contenedor DNS (BIND 9)] *******************************************
+ok: [xalapa]
+
+TASK [dns : Aplicar cambios de zona antes de seguir] ***************************
+
+TASK [dns : Verificar sintaxis de las zonas] ***********************************
+ok: [xalapa]
+
+TASK [dns : Esperar a que el DNS responda] *************************************
+ok: [xalapa]
+
+TASK [ldap : Volúmenes persistentes del directorio] ****************************
+ok: [xalapa] => (item=nexo-ldap-datos)
+ok: [xalapa] => (item=nexo-ldap-config)
+
+TASK [ldap : Contenedor OpenLDAP] **********************************************
+ok: [xalapa]
+
+TASK [ldap : Esperar a que el directorio acepte conexiones] ********************
+ok: [xalapa]
+
+TASK [ldap : OU por sede] ******************************************************
+ok: [xalapa] => (item=Xalapa)
+ok: [xalapa] => (item=Coatepec)
+ok: [xalapa] => (item=Cordoba)
+ok: [xalapa] => (item=Huatusco)
+
+TASK [ldap : OU de usuarios y equipos dentro de cada sede] *********************
+ok: [xalapa] => (item=Usuarios/Xalapa)
+ok: [xalapa] => (item=Equipos/Xalapa)
+ok: [xalapa] => (item=Usuarios/Coatepec)
+ok: [xalapa] => (item=Equipos/Coatepec)
+ok: [xalapa] => (item=Usuarios/Cordoba)
+ok: [xalapa] => (item=Equipos/Cordoba)
+ok: [xalapa] => (item=Usuarios/Huatusco)
+ok: [xalapa] => (item=Equipos/Huatusco)
+
+TASK [ldap : OU globales (Grupos y Servicios)] *********************************
+ok: [xalapa] => (item=Grupos)
+ok: [xalapa] => (item=Servicios)
+
+TASK [ldap : Usuarios] *********************************************************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=rsolis)
+ok: [xalapa] => (item=imendoza)
+ok: [xalapa] => (item=turibe)
+ok: [xalapa] => (item=preyes)
+
+TASK [ldap : Atributos de usuario (corrige deriva)] ****************************
+ok: [xalapa] => (item=zeta)
+ok: [xalapa] => (item=rsolis)
+ok: [xalapa] => (item=imendoza)
+ok: [xalapa] => (item=turibe)
+ok: [xalapa] => (item=preyes)
+
+TASK [ldap : Contraseña inicial de los usuarios (desde secretos)] **************
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [ldap : Calcular DN de los miembros de cada grupo] ************************
+ok: [xalapa]
+
+TASK [ldap : Grupos] ***********************************************************
+ok: [xalapa] => (item=grp-ti)
+ok: [xalapa] => (item=grp-trazabilidad)
+ok: [xalapa] => (item=grp-intranet)
+ok: [xalapa] => (item=grp-correo)
+ok: [xalapa] => (item=grp-monitoreo)
+
+TASK [ldap : Membresía exacta de los grupos (corrige deriva)] ******************
+ok: [xalapa] => (item=grp-ti)
+ok: [xalapa] => (item=grp-trazabilidad)
+ok: [xalapa] => (item=grp-intranet)
+ok: [xalapa] => (item=grp-correo)
+ok: [xalapa] => (item=grp-monitoreo)
+
+TASK [keycloak : Volumen persistente de la base de datos de Keycloak] **********
+ok: [xalapa]
+
+TASK [keycloak : Base de datos de Keycloak (PostgreSQL)] ***********************
+ok: [xalapa]
+
+TASK [keycloak : Keycloak] *****************************************************
+ok: [xalapa]
+
+TASK [keycloak : Esperar a que Keycloak esté listo] ****************************
+ok: [xalapa]
+
+TASK [keycloak : Realm sierraverde] ********************************************
+ok: [xalapa]
+
+TASK [keycloak : Federación de usuarios con OpenLDAP (solo lectura)] ***********
+ok: [xalapa]
+
+TASK [keycloak : Ámbito de cliente "groups" (oauth2-proxy lo solicita al filtrar por grupo)] ***
+ok: [xalapa]
+
+TASK [keycloak : Clientes OIDC (servicios con inicio de sesión único)] *********
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [keycloak : Ámbitos por defecto de cada cliente (incluye "groups")] *******
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+ok: [xalapa] => (item=(censored due to no_log))
+
+TASK [keycloak : Sincronizar usuarios y grupos desde LDAP] *********************
+included: /vagrant/ansible/roles/keycloak/tasks/sincronizar.yml for xalapa
+
+TASK [keycloak : Token de administración] **************************************
+ok: [xalapa]
+
+TASK [keycloak : Identificador de la federación LDAP] **************************
+ok: [xalapa]
+
+TASK [keycloak : Mapeador de grupos] *******************************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronizar grupos LDAP -> Keycloak] **************************
+ok: [xalapa]
+
+TASK [keycloak : Sincronización completa de usuarios] **************************
+ok: [xalapa]
+
+TASK [keycloak : Resultado de la sincronización] *******************************
+ok: [xalapa] => {
+    "msg": "0 imported users, 5 updated users"
+}
+
+TASK [intranet : Aplicación de intranet (backend)] *****************************
+ok: [xalapa]
+
+TASK [intranet : Proxy de autenticación OIDC (oauth2-proxy)] *******************
+ok: [xalapa]
+
+TASK [intranet : Esperar a la intranet (debe redirigir al inicio de sesión)] ***
+ok: [xalapa]
+
+PLAY RECAP *********************************************************************
+xalapa                     : ok=57   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+==> cordoba: Running provisioner: windows (shell)...
+    cordoba: Running: sedes/cordoba/configurar.ps1 as C:\tmp\vagrant-shell.ps1
+    cordoba: [NEXO] Configurando cor-win01 (Microsoft Windows Server 2025 Standard Evaluation)
+    cordoba: [NEXO] ok:     zona horaria
+    cordoba: [NEXO] ok:     nombre de la interfaz
+    cordoba: [NEXO] ok:     IP 10.10.30.10/16
+    cordoba: [NEXO] ok:     DNS 10.10.10.10
+    cordoba: [NEXO] ok:     sufijo sierraverde.test
+    cordoba: [NEXO] ok:     regla de firewall NEXO-Ping
+    cordoba: [NEXO] ok:     regla de firewall NEXO-Zabbix-Agente
+    cordoba: [NEXO] ok:     agente de Zabbix instalado
+    cordoba: [NEXO] ok:     configuración del agente
+    cordoba: [NEXO] cordoba : changed=0
+==> huatusco: Running provisioner: bootstrap (shell)...
+    huatusco: Running: C:/Users/crist/AppData/Local/Temp/vagrant-shell20261212-28696-nl3nu0.sh
+    huatusco: [NEXO] Debian GNU/Linux 13 (trixie) | ansible [core 2.19.11]
+==> huatusco: Running provisioner: ansible (ansible_local)...
+    huatusco: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Huatusco - monitoreo y portal de trazabilidad] **********************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'huatusco' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [huatusco]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [huatusco]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [huatusco]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [huatusco]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [huatusco]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [huatusco]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [huatusco]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [huatusco] => (item=veth3544b14) 
+skipping: [huatusco] => (item=br-69f73fdb4aa5) 
+skipping: [huatusco] => (item=eth0) 
+skipping: [huatusco] => (item=vetha434d17) 
+skipping: [huatusco] => (item=veth8757612) 
+skipping: [huatusco] => (item=vethf3872bf) 
+skipping: [huatusco] => (item=wg0) 
+skipping: [huatusco] => (item=veth2f52218) 
+ok: [huatusco] => (item=eth1)
+skipping: [huatusco] => (item=lo) 
+skipping: [huatusco] => (item=docker0) 
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [huatusco] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [huatusco]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [huatusco]
+
+TASK [comun : Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube] ***
+ok: [huatusco]
+
+TASK [comun : Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)] ***
+ok: [huatusco]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [huatusco]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [huatusco]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [huatusco]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [huatusco] => (item=zeta)
+ok: [huatusco] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Volumen persistente de la base de datos de Zabbix] *******
+ok: [huatusco]
+
+TASK [zabbix_server : Base de datos de Zabbix (PostgreSQL)] ********************
+ok: [huatusco]
+
+TASK [zabbix_server : Servidor Zabbix (los agentes de todas las sedes se reportan al puerto 10051)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Tablero web de Zabbix] ***********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Esperar a la API de Zabbix (la primera vez crea su base de datos)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Carpetas del script de configuración y de las plantillas] ***
+ok: [huatusco] => (item=/opt/nexo/monitoreo)
+ok: [huatusco] => (item=/opt/nexo/monitoreo/plantillas)
+
+TASK [zabbix_server : Script de configuración de Zabbix] ***********************
+ok: [huatusco]
+
+TASK [zabbix_server : Plantillas de Zabbix (por ejemplo, la de Coatepec)] ******
+ok: [huatusco]
+
+TASK [zabbix_server : Configurar Zabbix por su API (contraseña, correo, plantillas y autorregistro)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Resultado de la configuración de Zabbix] *****************
+ok: [huatusco] => {
+    "zbx_cfg.stdout_lines": [
+        "[zabbix] API disponible (Zabbix 7.0.32)",
+        "[zabbix] Sesión iniciada como Admin (contraseña ya configurada)",
+        "[zabbix] Correo de alertas: 10.10.20.10:25 sin TLS ni autenticación",
+        "[zabbix] Las alertas llegarán a ana@sierraverde.test",
+        "[zabbix] Autorregistro 'sierraverde' actualizada",
+        "[zabbix] Autorregistro 'linux' actualizada -> Linux by Zabbix agent active",
+        "[zabbix] Autorregistro 'windows' actualizada -> Windows by Zabbix agent active",
+        "[zabbix] AVISO: La plantilla «NEXO Sede» no existe todavía (regla 'coatepec')",
+        "[zabbix] Configuración de Zabbix completa"
+    ]
+}
+
+TASK [zabbix_agent : Agente 2 de Zabbix (paquete de Debian)] *******************
+ok: [huatusco]
+
+TASK [zabbix_agent : Servidor, nombre del equipo y metadata de autorregistro] ***
+ok: [huatusco] => (item={'clave': 'Server', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'ServerActive', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'Hostname', 'valor': 'hua-mon01'})
+ok: [huatusco] => (item={'clave': 'HostMetadata', 'valor': 'sierraverde linux huatusco'})
+
+TASK [zabbix_agent : Agente encendido y al arranque de la VM] ******************
+ok: [huatusco]
+
+TASK [portal : Carpeta del portal] *********************************************
+ok: [huatusco]
+
+TASK [portal : Copiar el código del portal] ************************************
+ok: [huatusco]
+
+TASK [portal : Construir la imagen del portal (solo si cambió el código)] ******
+ok: [huatusco]
+
+TASK [portal : Volumen persistente de la base de datos del portal] *************
+ok: [huatusco]
+
+TASK [portal : Base de datos del portal (PostgreSQL 17)] ***********************
+ok: [huatusco]
+
+TASK [portal : Portal de trazabilidad] *****************************************
+ok: [huatusco]
+
+TASK [portal : Esperar a que el portal conteste en /salud] *********************
+ok: [huatusco]
+
+TASK [tunel_nube : ¿Existe la configuración del túnel generada por la nube?] ***
+ok: [huatusco]
+
+TASK [tunel_nube : Herramientas de WireGuard] **********************************
+ok: [huatusco]
+
+TASK [tunel_nube : Configuración del túnel (wg0)] ******************************
+ok: [huatusco]
+
+TASK [tunel_nube : Túnel encendido y al arranque de la VM] *********************
+ok: [huatusco]
+
+PLAY RECAP *********************************************************************
+huatusco                   : ok=42   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+>>> sedes\nube\crear.ps1 
+[NUBE] Suscripción de Azure: Azure for Students
+[NUBE] Región y tamaño guardados: chilecentral / Standard_B2als_v2
+[NUBE] Región: chilecentral  Tamaño de VM: Standard_B2als_v2  (portal: https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com)
+[NUBE] terraform init/apply en sedes\nube\respaldos
+Initializing the backend...
+
+Initializing provider plugins...
+- Reusing version 4.81.0 of hashicorp/azurerm from the dependency lock file
+- Reusing version 3.9.1 of hashicorp/random from the dependency lock file
+- Reusing version 2.9.1 of hashicorp/local from the dependency lock file
+- Using previously-installed hashicorp/random v3.9.1
+- Using previously-installed hashicorp/local v2.9.1
+- Using previously-installed hashicorp/azurerm v4.81.0
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+random_string.sufijo: Refreshing state... [id=xua69w]
+azurerm_resource_group.respaldos: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg]
+azurerm_storage_account.respaldos: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg/providers/Microsoft.Storage/storageAccounts/nexorespaldosxua69w]
+azurerm_storage_container.trazabilidad: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-respaldos-rg/providers/Microsoft.Storage/storageAccounts/nexorespaldosxua69w/blobServices/default/containers/respaldos-trazabilidad]
+data.azurerm_storage_account_blob_container_sas.coatepec: Reading...
+data.azurerm_storage_account_blob_container_sas.restauracion: Reading...
+data.azurerm_storage_account_blob_container_sas.restauracion: Read complete after 0s [id=93a2cdaf5b2e9d3e207d300a524abf4ea7557939a2c392c92d2159ae0c38202d]
+data.azurerm_storage_account_blob_container_sas.coatepec: Read complete after 0s [id=cf1c91a67f38aea9b5d5f77fa7b189723658cf5b4163290f649cab07c655db6b]
+local_sensitive_file.sas_coatepec: Refreshing state... [id=a0fed457d37d6f3123c4beaf618d3c525db60998]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+contenedor = "respaldos-trazabilidad"
+cuenta = "nexorespaldosxua69w"
+sas_restauracion = <sensitive>
+url_contenedor = "https://nexorespaldosxua69w.blob.core.windows.net/respaldos-trazabilidad"
+[NUBE] terraform init/apply en sedes\nube\infra
+Initializing the backend...
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Reusing version 2.8.1 of hashicorp/archive from the dependency lock file
+- Reusing version 0.4.1 of ojford/wireguard from the dependency lock file
+- Reusing version 4.81.0 of hashicorp/azurerm from the dependency lock file
+- Reusing version 4.4.2 of hashicorp/tls from the dependency lock file
+- Reusing version 2.9.1 of hashicorp/local from the dependency lock file
+- Reusing version 3.6.3 of hashicorp/http from the dependency lock file
+- Using previously-installed hashicorp/http v3.6.3
+- Using previously-installed hashicorp/archive v2.8.1
+- Using previously-installed ojford/wireguard v0.4.1
+- Using previously-installed hashicorp/azurerm v4.81.0
+- Using previously-installed hashicorp/tls v4.4.2
+- Using previously-installed hashicorp/local v2.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+data.terraform_remote_state.respaldos: Reading...
+data.terraform_remote_state.respaldos: Read complete after 0s
+wireguard_asymmetric_key.nube: Refreshing state... [id=d7CGA7oNRXcGyWQTmIFV6ib715jMkJzRERzideI/DkQ=]
+wireguard_asymmetric_key.huatusco: Refreshing state... [id=kOHs4N4MIrwQ1bD1jPHe+YnHWcia6vtSPAIAuw/0VRY=]
+data.http.mi_ip: Reading...
+tls_private_key.ssh: Refreshing state... [id=e766d403724d78933ca3b16df7b1d3fed593c274]
+data.archive_file.portal: Reading...
+local_sensitive_file.ssh: Refreshing state... [id=5be67afdf68db085783454e8e9ae59b0f3416e6b]
+data.archive_file.portal: Read complete after 0s [id=cbce7ce6f0337a7d6135760841f5cd9df3f613f1]
+data.http.mi_ip: Read complete after 0s [id=https://api.ipify.org]
+azurerm_resource_group.nube: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg]
+azurerm_public_ip.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip]
+azurerm_virtual_network.nube: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet]
+azurerm_network_security_group.portal: Refreshing state... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg]
+local_sensitive_file.wireguard_huatusco: Refreshing state... [id=d21deaa869660a5594607a1e2bb506a7cf792f7f]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # azurerm_linux_virtual_machine.portal will be created
+  + resource "azurerm_linux_virtual_machine" "portal" {
+      + admin_username                                         = "nexoadmin"
+      + allow_extension_operations                             = (known after apply)
+      + bypass_platform_safety_checks_on_user_schedule_enabled = false
+      + computer_name                                          = "nube-portal01"
+      + custom_data                                            = (sensitive value)
+      + disable_password_authentication                        = true
+      + disk_controller_type                                   = (known after apply)
+      + extensions_time_budget                                 = "PT1H30M"
+      + id                                                     = (known after apply)
+      + location                                               = "chilecentral"
+      + max_bid_price                                          = -1
+      + name                                                   = "nube-portal01"
+      + network_interface_ids                                  = (known after apply)
+      + os_managed_disk_id                                     = (known after apply)
+      + patch_assessment_mode                                  = (known after apply)
+      + patch_mode                                             = (known after apply)
+      + platform_fault_domain                                  = -1
+      + priority                                               = "Regular"
+      + private_ip_address                                     = (known after apply)
+      + private_ip_addresses                                   = (known after apply)
+      + provision_vm_agent                                     = (known after apply)
+      + public_ip_address                                      = (known after apply)
+      + public_ip_addresses                                    = (known after apply)
+      + resource_group_name                                    = "nexo-nube-chilecentral-rg"
+      + size                                                   = "Standard_B2als_v2"
+      + tags                                                   = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+      + virtual_machine_id                                     = (known after apply)
+      + vm_agent_platform_updates_enabled                      = (known after apply)
+
+      + admin_ssh_key {
+          + public_key = <<-EOT
+                ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCo8YhQditCT7/eDRObTJfIY4c0oyQqyziL21/pjSiMHSOQH4hQpBT8AdeGCiGvslqet/+ovC+TxJ9jz0/go9iCGCJdNyHBskXsW5Vaxq6KeLhYtTiSTdF8mvBaSfjsWBMzfArwg2aU7Vms1a2FA79HKO5UfiuwZuR+seCKyYMLph0Jx86vrujSRz2K1BeQsDfKMk2YpoNHADvKdXpMGD7sHentwcZeI3A4PfWKXTw2PcMkQy0PUNBdKBvkE9Wx3n+tezDQBctkKzf1lTbQOfqmlx07myHI4qEwnSbi4F4HQOGDv+PtKEDBBC4fURegZ9KOGDcO78KrFF3+YOd1rshXAbgN3mHvgZndXvUYy+sRIiY1MIsf49MDpkr9rrVS1h5Y14K1NYoeODqBIl+YRMUeqdLrK7mzMipkpOfMpxLBcTDMlRlhpHKqtGuIKH3g8Rd6KZK5VXx4JIEgTDE1HDANt0OVhD0ChpQf2qRSa8UqnRj8yKT+AHfGqaeabaqVyQzPUSO7543l0oIjPKV4fTgQOoiPUStzQtqlHOO9ghswqqmh8e1cGDfzdViaVl8rsVuDRh1HF6m4Gky/zFc6KdguICAe60bU1agK+ona7T4CvfRKwk2OCONgxiMnebUG1rfpTvMpjKqVWozpHSeMMAZXWn44tVt+udcjW5/0ZwgPhw==
+            EOT
+          + username   = "nexoadmin"
+        }
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = 30
+          + id                        = (known after apply)
+          + name                      = (known after apply)
+          + storage_account_type      = "Standard_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "ubuntu-24_04-lts"
+          + publisher = "Canonical"
+          + sku       = "server"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+  # azurerm_network_interface.portal will be created
+  + resource "azurerm_network_interface" "portal" {
+      + accelerated_networking_enabled = false
+      + applied_dns_servers            = (known after apply)
+      + id                             = (known after apply)
+      + internal_domain_name_suffix    = (known after apply)
+      + ip_forwarding_enabled          = false
+      + location                       = "chilecentral"
+      + mac_address                    = (known after apply)
+      + name                           = "nexo-portal-nic"
+      + private_ip_address             = (known after apply)
+      + private_ip_addresses           = (known after apply)
+      + resource_group_name            = "nexo-nube-chilecentral-rg"
+      + tags                           = {
+          + "componente"  = "portal-trazabilidad"
+          + "costo"       = "azure-for-students"
+          + "equipo"      = "equipo3"
+          + "proyecto"    = "nexo-como-codigo"
+          + "responsable" = "integrante-c"
+        }
+      + virtual_machine_id             = (known after apply)
+
+      + ip_configuration {
+          + gateway_load_balancer_frontend_ip_configuration_id = (known after apply)
+          + name                                               = "principal"
+          + primary                                            = (known after apply)
+          + private_ip_address                                 = "10.10.100.10"
+          + private_ip_address_allocation                      = "Static"
+          + private_ip_address_version                         = "IPv4"
+          + public_ip_address_id                               = (known after apply)
+          + subnet_id                                          = (known after apply)
+        }
+    }
+
+  # azurerm_network_security_group.portal must be replaced
+-/+ resource "azurerm_network_security_group" "portal" {
+      ~ id                  = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg" -> (known after apply)
+        name                = "nexo-portal-nsg"
+      ~ resource_group_name = "nexo-nube-rg" -> "nexo-nube-chilecentral-rg" # forces replacement
+        tags                = {
+            "componente"  = "portal-trazabilidad"
+            "costo"       = "azure-for-students"
+            "equipo"      = "equipo3"
+            "proyecto"    = "nexo-como-codigo"
+            "responsable" = "integrante-c"
+        }
+        # (2 unchanged attributes hidden)
+    }
+
+  # azurerm_public_ip.portal must be replaced
+-/+ resource "azurerm_public_ip" "portal" {
+      ~ fqdn                    = "sierraverde-portal-eq3.chilecentral.cloudapp.azure.com" -> (known after apply)
+      ~ id                      = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip" -> (known after apply)
+      ~ ip_address              = "57.156.59.188" -> (known after apply)
+      - ip_tags                 = {} -> null
+        name                    = "nexo-portal-ip"
+      ~ resource_group_name     = "nexo-nube-rg" -> "nexo-nube-chilecentral-rg" # forces replacement
+        tags                    = {
+            "componente"  = "portal-trazabilidad"
+            "costo"       = "azure-for-students"
+            "equipo"      = "equipo3"
+            "proyecto"    = "nexo-como-codigo"
+            "responsable" = "integrante-c"
+        }
+      - zones                   = [] -> null
+        # (11 unchanged attributes hidden)
+    }
+
+  # azurerm_resource_group.nube must be replaced
+-/+ resource "azurerm_resource_group" "nube" {
+      ~ id         = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg" -> (known after apply)
+      ~ name       = "nexo-nube-rg" -> "nexo-nube-chilecentral-rg" # forces replacement
+        tags       = {
+            "componente"  = "portal-trazabilidad"
+            "costo"       = "azure-for-students"
+            "equipo"      = "equipo3"
+            "proyecto"    = "nexo-como-codigo"
+            "responsable" = "integrante-c"
+        }
+        # (2 unchanged attributes hidden)
+    }
+
+  # azurerm_subnet.portal will be created
+  + resource "azurerm_subnet" "portal" {
+      + address_prefixes                              = [
+          + "10.10.100.0/24",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "portal"
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "nexo-nube-chilecentral-rg"
+      + virtual_network_name                          = "nexo-nube-vnet"
+    }
+
+  # azurerm_subnet_network_security_group_association.portal will be created
+  + resource "azurerm_subnet_network_security_group_association" "portal" {
+      + id                        = (known after apply)
+      + network_security_group_id = (known after apply)
+      + subnet_id                 = (known after apply)
+    }
+
+  # azurerm_virtual_network.nube must be replaced
+-/+ resource "azurerm_virtual_network" "nube" {
+      ~ dns_servers                    = [] -> (known after apply)
+      - flow_timeout_in_minutes        = 0 -> null
+      ~ guid                           = "d1428444-22fa-4139-9841-ce4f076d9620" -> (known after apply)
+      ~ id                             = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet" -> (known after apply)
+        name                           = "nexo-nube-vnet"
+      ~ resource_group_name            = "nexo-nube-rg" -> "nexo-nube-chilecentral-rg" # forces replacement
+      ~ subnet                         = [
+          - {
+              - address_prefixes                              = [
+                  - "10.10.100.0/24",
+                ]
+              - default_outbound_access_enabled               = true
+              - delegation                                    = []
+              - id                                            = "/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal"
+              - name                                          = "portal"
+              - private_endpoint_network_policies             = "Disabled"
+              - private_link_service_network_policies_enabled = true
+              - service_endpoint_policy_ids                   = []
+              - service_endpoints                             = []
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+        tags                           = {
+            "componente"  = "portal-trazabilidad"
+            "costo"       = "azure-for-students"
+            "equipo"      = "equipo3"
+            "proyecto"    = "nexo-como-codigo"
+            "responsable" = "integrante-c"
+        }
+        # (5 unchanged attributes hidden)
+    }
+
+  # local_sensitive_file.wireguard_huatusco must be replaced
+-/+ resource "local_sensitive_file" "wireguard_huatusco" {
+      ~ content              = (sensitive value) # forces replacement
+      ~ content_base64sha256 = "pyiJLXcmHa6qBWoxSpSdtHBzqL05JTfwZcrR9Q1mSyQ=" -> (known after apply)
+      ~ content_base64sha512 = "kw4OSXAEuLS/5Kd9qYeAPjR+57YFdiWHbaJSzRK02Mtck6FefnTBLzWaylaIgs7w91AY18YZP0jCldTGAC1rjQ==" -> (known after apply)
+      ~ content_md5          = "5101acfb3a5215d3d4edb59e257d65ac" -> (known after apply)
+      ~ content_sha1         = "d21deaa869660a5594607a1e2bb506a7cf792f7f" -> (known after apply)
+      ~ content_sha256       = "a728892d77261daeaa056a314a949db47073a8bd392537f065cad1f50d664b24" -> (known after apply)
+      ~ content_sha512       = "930e0e497004b8b4bfe4a77da987803e347ee7b6057625876da252cd12b4d8cb5c93a15e7e74c12f359aca568882cef0f75018d7c6193f48c295d4c6002d6b8d" -> (known after apply)
+      ~ id                   = "d21deaa869660a5594607a1e2bb506a7cf792f7f" -> (known after apply)
+        # (3 unchanged attributes hidden)
+    }
+
+Plan: 9 to add, 0 to change, 5 to destroy.
+
+Changes to Outputs:
+  ~ ip_publica           = "57.156.59.188" -> (known after apply)
+  ~ ssh_emergencia       = "ssh -i secrets/nube-ssh.pem nexoadmin@57.156.59.188" -> (known after apply)
+local_sensitive_file.wireguard_huatusco: Destroying... [id=d21deaa869660a5594607a1e2bb506a7cf792f7f]
+local_sensitive_file.wireguard_huatusco: Destruction complete after 0s
+azurerm_public_ip.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip]
+azurerm_virtual_network.nube: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet]
+azurerm_network_security_group.portal: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg]
+azurerm_virtual_network.nube: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-...Network/virtualNetworks/nexo-nube-vnet, 00m10s elapsed]
+azurerm_public_ip.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-...twork/publicIPAddresses/nexo-portal-ip, 00m10s elapsed]
+azurerm_network_security_group.portal: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-.../networkSecurityGroups/nexo-portal-nsg, 00m10s elapsed]
+azurerm_public_ip.portal: Destruction complete after 12s
+azurerm_network_security_group.portal: Destruction complete after 12s
+azurerm_virtual_network.nube: Destruction complete after 12s
+azurerm_resource_group.nube: Destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg]
+azurerm_resource_group.nube: Still destroying... [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-rg, 00m10s elapsed]
+azurerm_resource_group.nube: Destruction complete after 14s
+azurerm_resource_group.nube: Creating...
+azurerm_resource_group.nube: Still creating... [00m10s elapsed]
+azurerm_resource_group.nube: Still creating... [00m20s elapsed]
+azurerm_resource_group.nube: Creation complete after 27s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg]
+azurerm_virtual_network.nube: Creating...
+azurerm_public_ip.portal: Creating...
+azurerm_network_security_group.portal: Creating...
+azurerm_network_security_group.portal: Creation complete after 5s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkSecurityGroups/nexo-portal-nsg]
+azurerm_virtual_network.nube: Creation complete after 8s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet]
+azurerm_subnet.portal: Creating...
+azurerm_public_ip.portal: Still creating... [00m10s elapsed]
+azurerm_public_ip.portal: Creation complete after 10s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/publicIPAddresses/nexo-portal-ip]
+local_sensitive_file.wireguard_huatusco: Creating...
+local_sensitive_file.wireguard_huatusco: Creation complete after 0s [id=68f24992b7222181f692bc6535ed55bc3662d589]
+azurerm_subnet.portal: Creation complete after 7s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_subnet_network_security_group_association.portal: Creating...
+azurerm_network_interface.portal: Creating...
+azurerm_subnet_network_security_group_association.portal: Creation complete after 7s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/virtualNetworks/nexo-nube-vnet/subnets/portal]
+azurerm_network_interface.portal: Creation complete after 10s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Network/networkInterfaces/nexo-portal-nic]
+azurerm_linux_virtual_machine.portal: Creating...
+azurerm_linux_virtual_machine.portal: Still creating... [00m10s elapsed]
+azurerm_linux_virtual_machine.portal: Still creating... [00m20s elapsed]
+azurerm_linux_virtual_machine.portal: Creation complete after 28s [id=/subscriptions/047e3ccb-e31f-4df5-aa13-aa9667176b15/resourceGroups/nexo-nube-chilecentral-rg/providers/Microsoft.Compute/virtualMachines/nube-portal01]
+
+Apply complete! Resources: 9 added, 0 changed, 5 destroyed.
+
+Outputs:
+
+ip_privada = "10.10.100.10"
+ip_publica = "68.211.147.6"
+ssh_emergencia = "ssh -i secrets/nube-ssh.pem nexoadmin@68.211.147.6"
+uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback"
+url_portal = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com"
+ip_privada = "10.10.100.10"
+ip_publica = "68.211.147.6"
+ssh_emergencia = "ssh -i secrets/nube-ssh.pem nexoadmin@68.211.147.6"
+uri_retorno_keycloak = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com/callback"
+url_portal = "https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com"
+[NUBE] Listo. El portal tarda 3-5 minutos más en instalarse dentro de la VM (cloud-init).
+
+>>> vagrant provision huatusco --provision-with ansible
+==> huatusco: Running provisioner: ansible (ansible_local)...
+    huatusco: Running ansible-playbook...
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The '--inventory-file' argument is deprecated. This feature will be removed from ansible-core version 2.23. Use -i or --inventory instead.
+
+PLAY [Sede Huatusco - monitoreo y portal de trazabilidad] **********************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'huatusco' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [huatusco]
+
+TASK [comun : Nombre de host de la sede] ***************************************
+ok: [huatusco]
+
+TASK [comun : Resolución local del propio nombre] ******************************
+ok: [huatusco]
+
+TASK [comun : Zona horaria] ****************************************************
+ok: [huatusco]
+
+TASK [comun : Paquetes base] ***************************************************
+ok: [huatusco]
+
+TASK [comun : Usuario administrativo de la sede (credenciales desde secretos)] ***
+ok: [huatusco]
+
+TASK [comun : Permitir inicio de sesión SSH con contraseña (laboratorio)] ******
+ok: [huatusco]
+
+TASK [comun : Localizar la interfaz en modo puente por su MAC] *****************
+skipping: [huatusco] => (item=lo) 
+skipping: [huatusco] => (item=vetha434d17) 
+skipping: [huatusco] => (item=eth0) 
+skipping: [huatusco] => (item=wg0) 
+skipping: [huatusco] => (item=veth2f52218) 
+skipping: [huatusco] => (item=br-69f73fdb4aa5) 
+skipping: [huatusco] => (item=veth8757612) 
+skipping: [huatusco] => (item=veth3544b14) 
+skipping: [huatusco] => (item=vethf3872bf) 
+ok: [huatusco] => (item=eth1)
+skipping: [huatusco] => (item=docker0) 
+
+TASK [comun : Comprobar que se encontró la interfaz puente] ********************
+ok: [huatusco] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [comun : Servicio que asigna la IP del plan 10.10.0.0/16 a la interfaz puente] ***
+ok: [huatusco]
+
+TASK [comun : Habilitar IP de sede] ********************************************
+ok: [huatusco]
+
+TASK [comun : Hook de ifupdown que reaplica la IP de sede cada vez que la interfaz sube] ***
+ok: [huatusco]
+
+TASK [comun : Asegurar que la IP de sede está presente ahora (tras reinicios de Vagrant)] ***
+ok: [huatusco]
+
+TASK [comun : Directorio base de NEXO] *****************************************
+ok: [huatusco]
+
+TASK [docker : Motor de contenedores (Docker de Debian)] ***********************
+ok: [huatusco]
+
+TASK [docker : Docker activo al arranque] **************************************
+ok: [huatusco]
+
+TASK [docker : Usuarios administrativos en el grupo docker] ********************
+ok: [huatusco] => (item=zeta)
+ok: [huatusco] => (item=vagrant)
+
+TASK [docker : Red de contenedores de la sede] *********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Volumen persistente de la base de datos de Zabbix] *******
+ok: [huatusco]
+
+TASK [zabbix_server : Base de datos de Zabbix (PostgreSQL)] ********************
+ok: [huatusco]
+
+TASK [zabbix_server : Servidor Zabbix (los agentes de todas las sedes se reportan al puerto 10051)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Tablero web de Zabbix] ***********************************
+ok: [huatusco]
+
+TASK [zabbix_server : Esperar a la API de Zabbix (la primera vez crea su base de datos)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Carpetas del script de configuración y de las plantillas] ***
+ok: [huatusco] => (item=/opt/nexo/monitoreo)
+ok: [huatusco] => (item=/opt/nexo/monitoreo/plantillas)
+
+TASK [zabbix_server : Script de configuración de Zabbix] ***********************
+ok: [huatusco]
+
+TASK [zabbix_server : Plantillas de Zabbix (por ejemplo, la de Coatepec)] ******
+ok: [huatusco]
+
+TASK [zabbix_server : Configurar Zabbix por su API (contraseña, correo, plantillas y autorregistro)] ***
+ok: [huatusco]
+
+TASK [zabbix_server : Resultado de la configuración de Zabbix] *****************
+ok: [huatusco] => {
+    "zbx_cfg.stdout_lines": [
+        "[zabbix] API disponible (Zabbix 7.0.32)",
+        "[zabbix] Sesión iniciada como Admin (contraseña ya configurada)",
+        "[zabbix] Correo de alertas: 10.10.20.10:25 sin TLS ni autenticación",
+        "[zabbix] Las alertas llegarán a ana@sierraverde.test",
+        "[zabbix] Autorregistro 'sierraverde' actualizada",
+        "[zabbix] Autorregistro 'linux' actualizada -> Linux by Zabbix agent active",
+        "[zabbix] Autorregistro 'windows' actualizada -> Windows by Zabbix agent active",
+        "[zabbix] AVISO: La plantilla «NEXO Sede» no existe todavía (regla 'coatepec')",
+        "[zabbix] Configuración de Zabbix completa"
+    ]
+}
+
+TASK [zabbix_agent : Agente 2 de Zabbix (paquete de Debian)] *******************
+ok: [huatusco]
+
+TASK [zabbix_agent : Servidor, nombre del equipo y metadata de autorregistro] ***
+ok: [huatusco] => (item={'clave': 'Server', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'ServerActive', 'valor': '10.10.40.10'})
+ok: [huatusco] => (item={'clave': 'Hostname', 'valor': 'hua-mon01'})
+ok: [huatusco] => (item={'clave': 'HostMetadata', 'valor': 'sierraverde linux huatusco'})
+
+TASK [zabbix_agent : Agente encendido y al arranque de la VM] ******************
+ok: [huatusco]
+
+TASK [portal : Carpeta del portal] *********************************************
+ok: [huatusco]
+
+TASK [portal : Copiar el código del portal] ************************************
+ok: [huatusco]
+
+TASK [portal : Construir la imagen del portal (solo si cambió el código)] ******
+ok: [huatusco]
+
+TASK [portal : Volumen persistente de la base de datos del portal] *************
+ok: [huatusco]
+
+TASK [portal : Base de datos del portal (PostgreSQL 17)] ***********************
+ok: [huatusco]
+
+TASK [portal : Portal de trazabilidad] *****************************************
+ok: [huatusco]
+
+TASK [portal : Esperar a que el portal conteste en /salud] *********************
+ok: [huatusco]
+
+TASK [tunel_nube : ¿Existe la configuración del túnel generada por la nube?] ***
+ok: [huatusco]
+
+TASK [tunel_nube : Herramientas de WireGuard] **********************************
+ok: [huatusco]
+
+TASK [tunel_nube : Configuración del túnel (wg0)] ******************************
+changed: [huatusco]
+
+TASK [tunel_nube : Túnel encendido y al arranque de la VM] *********************
+ok: [huatusco]
+
+RUNNING HANDLER [tunel_nube : Reiniciar el túnel] ******************************
+changed: [huatusco]
+
+PLAY RECAP *********************************************************************
+huatusco                   : ok=43   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+[NEXO] up -> OK en 6 min 54 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\up-20261212-170526.log)

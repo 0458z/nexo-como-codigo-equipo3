@@ -1,0 +1,62 @@
+﻿[NEXO] Acción: carga  Sede: todas  Inicio: 12/12/2026 22:08:08
+
+>>> vagrant ssh huatusco -c sudo bash /vagrant/tests/carga/ejecutar-carga.sh nube
+== NEXO - prueba de carga del portal (nube, 2026-12-12 22:08:12) ==
+   URL: https://sierraverde-portal-eq3.chilecentral.cloudapp.azure.com
+   Escalones (peticiones/s): 5,10,25,50,100,150,200,300 · 40 s estables por escalón
+time="2026-12-13T04:12:03Z" level=warning msg="Insufficient VUs, reached 400 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=escalones
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✗ 'p(95)<800' p(95)=4.72s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 19924   54.697665/s
+    checks_succeeded...: 100.00% 19924 out of 19924
+    checks_failed......: 0.00%   0 out of 19924
+
+    ✓ respuesta 200
+
+    HTTP
+    http_req_duration..............: avg=3.09s min=162.6ms  med=4.47s p(90)=4.67s p(95)=4.72s p(99)=4.77s max=4.92s
+      { expected_response:true }...: avg=3.09s min=162.6ms  med=4.47s p(90)=4.67s p(95)=4.72s p(99)=4.77s max=4.92s
+    http_req_failed................: 0.00%  0 out of 19924
+    http_reqs......................: 19924  54.697665/s
+
+    EXECUTION
+    dropped_iterations.............: 17137  47.046471/s
+    iteration_duration.............: avg=3.09s min=162.78ms med=4.47s p(90)=4.67s p(95)=4.72s p(99)=4.77s max=4.92s
+    iterations.....................: 19924  54.697665/s
+    vus............................: 27     min=0          max=400
+    vus_max........................: 400    min=20         max=400
+
+    NETWORK
+    data_received..................: 13 MB  36 kB/s
+    data_sent......................: 1.6 MB 4.3 kB/s
+
+
+
+time="2026-12-13T04:14:18Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"
+
+   Resultados por escalón (SLO: p95 < 800 ms y errores < 1 %)
+   objetivo/s  real/s   p50 ms   p95 ms   p99 ms  errores %  descartadas  cumple
+            5     5.0    172.1    175.5    178.3       0.00            0      sí
+           10    10.0    171.8    175.8    180.8       0.00            0      sí
+           25    25.0    171.2    175.3    179.3       0.00            0      sí
+           50    50.0    170.7    177.1    192.1       0.00            0      sí
+          100    86.1   1846.5   3067.0   3188.9       0.00          278      no
+          150    88.1   4509.1   4738.8   4758.2       0.00         2478      no
+          200    87.5   4553.7   4764.9   4787.9       0.00         4503      no
+          300    87.3   4559.4   4751.0   4783.4       0.00         8363      no
+   CAPACIDAD SOSTENIDA (cumple el SLO): 50 peticiones/s  ·  19924 peticiones en total
+   Zabbix (nube-portal01): 41 valores exportados; CPU máxima observada 99.8 %
+   k6 terminó con código 99 (99 = se superó un umbral del SLO; es lo esperado al buscar el límite)
+   Evidencia: evidencias/carga/20261212-2208-nube
+[NEXO] carga -> OK en 6 min 22 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\carga-20261212-220808.log)

@@ -1,0 +1,42 @@
+clave,nombre,unidad,clock,valor
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797134662,1.052246
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797134722,0.384277
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797134782,0.32959
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797134842,0.119141
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797134902,0.114746
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797134962,0.040039
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797135022,0.625488
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797135082,2.515137
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797135142,3.723145
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797135202,5.076172
+"system.cpu.load[all,avg1]",Load average (1m avg),,1797135262,5.421875
+system.cpu.util,CPU utilization,%,1797134677,2.126165999999998
+system.cpu.util,CPU utilization,%,1797134737,1.169590999999997
+system.cpu.util,CPU utilization,%,1797134797,2.714668000000003
+system.cpu.util,CPU utilization,%,1797134857,1.6040100000000024
+system.cpu.util,CPU utilization,%,1797134917,3.461827999999997
+system.cpu.util,CPU utilization,%,1797134977,8.381527000000006
+system.cpu.util,CPU utilization,%,1797135037,22.576562999999993
+system.cpu.util,CPU utilization,%,1797135097,64.306835
+system.cpu.util,CPU utilization,%,1797135157,99.833083
+system.cpu.util,CPU utilization,%,1797135217,99.824752
+"net.if.in[""eth0"",errors]",Interface eth0: Inbound packets with errors,,1797134719,0
+"net.if.in[""eth0"",errors]",Interface eth0: Inbound packets with errors,,1797134899,0
+"net.if.in[""eth0"",errors]",Interface eth0: Inbound packets with errors,,1797135079,0
+"net.if.in[""eth0"",errors]",Interface eth0: Inbound packets with errors,,1797135259,0
+"net.if.in[""eth0""]",Interface eth0: Bits received,bps,1797134901,13808
+"net.if.in[""eth0""]",Interface eth0: Bits received,bps,1797135081,42192
+"net.if.in[""eth0""]",Interface eth0: Bits received,bps,1797135261,159432
+"net.if.out[""eth0"",dropped]",Interface eth0: Outbound packets discarded,,1797134723,0
+"net.if.out[""eth0"",dropped]",Interface eth0: Outbound packets discarded,,1797134903,0
+"net.if.out[""eth0"",dropped]",Interface eth0: Outbound packets discarded,,1797135083,0
+"net.if.out[""eth0"",dropped]",Interface eth0: Outbound packets discarded,,1797135263,0
+"net.if.out[""eth0"",errors]",Interface eth0: Outbound packets with errors,,1797134725,0
+"net.if.out[""eth0"",errors]",Interface eth0: Outbound packets with errors,,1797134905,0
+"net.if.out[""eth0"",errors]",Interface eth0: Outbound packets with errors,,1797135085,0
+"net.if.out[""eth0"",errors]",Interface eth0: Outbound packets with errors,,1797135265,0
+"net.if.out[""eth0""]",Interface eth0: Bits sent,bps,1797134907,25984
+"net.if.out[""eth0""]",Interface eth0: Bits sent,bps,1797135087,176040
+"net.if.in[""eth0"",dropped]",Interface eth0: Inbound packets discarded,,1797134729,0
+"net.if.in[""eth0"",dropped]",Interface eth0: Inbound packets discarded,,1797134909,0
+"net.if.in[""eth0"",dropped]",Interface eth0: Inbound packets discarded,,1797135089,0

@@ -1,0 +1,34 @@
+﻿[NEXO] Acción: validar  Sede: cordoba  Inicio: 12/12/2026 16:02:41
+
+>>> vagrant winrm cordoba -e -c powershell -NoProfile -ExecutionPolicy Bypass -File C:\vagrant\tests\validar-cordoba.ps1
+== NEXO - validación sede Córdoba (COR-WIN01, 2026-12-12 16:02:56) ==
+
+   SO: Microsoft Windows Server 2025 Standard Evaluation (10.0.26100)
+
+-- Sistema
+
+  [OK]    Sistema operativo Windows Server 2025
+
+  [OK]    Nombre del equipo cor-win01
+
+  [OK]    Zona horaria de México
+
+-- Red
+
+  [OK]    IP 10.10.30.10/16 en la interfaz NEXO-Sede
+
+  [OK]    DNS de la sede = 10.10.10.10 (Xalapa)
+
+  [OK]    Resuelve xal-idm01.sierraverde.test
+
+-- Monitoreo
+
+  [OK]    Servicio Zabbix Agent 2 en ejecución
+
+  [OK]    Agente con metadata de autorregistro
+
+  [OK]    Llega al servidor Zabbix 10.10.40.10:10051
+
+== Resultado: 9 correctas, 0 fallidas ==
+
+[NEXO] validar -> OK en 0 min 18 s  (log: C:\Users\crist\nexo-como-codigo-equipo3\logs\validar-20261212-160241.log)
