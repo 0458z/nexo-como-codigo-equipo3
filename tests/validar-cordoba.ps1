@@ -32,5 +32,5 @@ if (Test-NetConnection 10.10.20.10 -Port 445 -InformationLevel Quiet -WarningAct
 } else {
   Write-Host "  [INFO]  El NAS 10.10.20.10 (Coatepec) no responde en el puerto 445: se prueba cuando su VM esté en la red"
 }
-Write-Host "== Resultado: $ok correctas, $falla fallidas ==
+Write-Host "== Resultado: $ok correctas, $falla fallidas =="
 if ($falla -gt 0) { exit 1 }

@@ -117,6 +117,15 @@ function Leer-Secreto([string]$clave) {
   }
   return $null
 }
+# El NAS puede tardar unos segundos en responder justo después de crear o reiniciar Coatepec:
+# hasta 2 intentos antes de dejarlo "pendiente"
+function NAS-Responde([string]$ip) {
+  for ($i = 1; $i -le 2; $i++) {
+    if (Test-NetConnection $ip -Port 445 -InformationLevel Quiet -WarningAction SilentlyContinue) { return $true }
+    if ($i -lt 2) { Start-Sleep -Seconds 10 }
+  }
+  return $false
+}
 $recurso = "\\$NasIp\$NasRecurso"
 $mapeo = Get-SmbGlobalMapping -RemotePath $recurso -ErrorAction SilentlyContinue
 if ($mapeo -and $mapeo.Status -eq 'OK') { Ok "NAS $recurso en $NasUnidad" }
@@ -125,7 +134,7 @@ else {
   if (-not $claveNas -or $claveNas -like 'CAMBIAR*') { $claveNas = Leer-Secreto 'smb_user_password' }   # nombre anterior de la clave
   if (-not $claveNas -or $claveNas -like 'CAMBIAR*') {
     Write-Host "[NEXO] pendiente: falta coatepec_smb_password en secrets\secretos.yml (NAS sin montar)"
-  } elseif (-not (Test-NetConnection $NasIp -Port 445 -InformationLevel Quiet -WarningAction SilentlyContinue)) {
+  } elseif (-not (NAS-Responde $NasIp)) {
     Write-Host "[NEXO] pendiente: el NAS $NasIp no responde en el puerto 445 (se monta en la siguiente provisión)"
   } else {
     if ($mapeo) { Remove-SmbGlobalMapping -RemotePath $recurso -Force }
