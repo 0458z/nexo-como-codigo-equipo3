@@ -1,0 +1,6 @@
+---
+# Agente de Zabbix para cualquier sede Linux (Debian 13).
+# Uso en el playbook de otra sede: agregar "- zabbix_agent" a la lista de roles.
+zabbix_servidor: 10.10.40.10                                   # hua-mon01 (Huatusco)
+zabbix_nombre_equipo: "{{ sede.hostname | default(inventory_hostname) }}"
+zabbix_metadata: "sierraverde linux {{ sede_clave | default('') }}"   # la usa el autorregistro

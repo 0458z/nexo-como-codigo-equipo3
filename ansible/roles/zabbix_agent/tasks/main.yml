@@ -1,0 +1,28 @@
+---
+# Instala y configura el AGENTE de Zabbix: el programa que le reporta al
+# servidor de Huatusco. Con "sierraverde" en la metadata, el servidor da de alta
+# al equipo solo (autorregistro) y le enlaza las plantillas que le tocan.
+- name: Agente 2 de Zabbix (paquete de Debian)
+  ansible.builtin.apt:
+    name: zabbix-agent2
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Servidor, nombre del equipo y metadata de autorregistro
+  ansible.builtin.lineinfile:
+    path: /etc/zabbix/zabbix_agent2.conf
+    regexp: "^#?\\s*{{ item.clave }}="
+    line: "{{ item.clave }}={{ item.valor }}"
+  loop:
+    - { clave: Server, valor: "{{ zabbix_servidor }}" }
+    - { clave: ServerActive, valor: "{{ zabbix_servidor }}" }
+    - { clave: Hostname, valor: "{{ zabbix_nombre_equipo }}" }
+    - { clave: HostMetadata, valor: "{{ zabbix_metadata }}" }
+  notify: Reiniciar el agente de Zabbix
+
+- name: Agente encendido y al arranque de la VM
+  ansible.builtin.systemd:
+    name: zabbix-agent2
+    enabled: true
+    state: started

@@ -1,0 +1,29 @@
+---
+# Túnel WireGuard laboratorio <-> nube (extremo de hua-mon01).
+# La configuración la genera Terraform al crear la nube (secrets/wireguard-huatusco.conf).
+# Si la nube todavía no existe, este rol no hace nada.
+- name: ¿Existe la configuración del túnel generada por la nube?
+  ansible.builtin.stat:
+    path: "{{ playbook_dir }}/../secrets/wireguard-huatusco.conf"
+  register: tunel_conf
+
+- name: Túnel hacia la nube
+  when: tunel_conf.stat.exists
+  block:
+    - name: Herramientas de WireGuard
+      ansible.builtin.apt:
+        name: [wireguard-tools, iptables]
+        state: present
+
+    - name: Configuración del túnel (wg0)
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../secrets/wireguard-huatusco.conf"
+        dest: /etc/wireguard/wg0.conf
+        mode: "0600"
+      notify: Reiniciar el túnel
+
+    - name: Túnel encendido y al arranque de la VM
+      ansible.builtin.systemd:
+        name: wg-quick@wg0
+        enabled: true
+        state: started

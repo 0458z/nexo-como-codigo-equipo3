@@ -1,0 +1,16 @@
+---
+# Ruta hacia la nube (10.10.100.0/24) a través de hua-mon01, para las sedes
+# que necesitan INICIAR conexiones hacia la nube (p. ej. Coatepec para respaldar
+# la base del portal). Uso: agregar "- ruta_nube" a los roles del playbook.
+- name: Script que reaplica la ruta cada vez que sube la interfaz
+  ansible.builtin.template:
+    src: nexo-ruta-nube.j2
+    dest: /etc/network/if-up.d/nexo-ruta-nube
+    mode: "0755"
+
+- name: Ruta presente ahora
+  ansible.builtin.shell: |
+    ip route show 10.10.100.0/24 | grep -q 'via 10.10.40.10' \
+      || { ip route replace 10.10.100.0/24 via 10.10.40.10 && echo AGREGADA; }
+  register: ruta_nube
+  changed_when: "'AGREGADA' in ruta_nube.stdout"
