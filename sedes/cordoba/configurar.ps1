@@ -102,7 +102,8 @@ Set-Service -Name $servicio -StartupType Automatic
 
 # 7. Cliente del NAS de Coatepec (Integrante B): unidad Z: -> \\10.10.20.10\administracion como SIERRAVERDE\ana.
 #    Mapeo GLOBAL (New-SmbGlobalMapping): sirve a todos los usuarios del servidor y sobrevive reinicios.
-#    La contraseña se lee de secrets\secretos.yml (clave smb_user_password) por la carpeta compartida
+#    La contraseña se lee de secrets\secretos.yml (clave coatepec_smb_password, la misma que aplica
+#    cot-mail01 de la Parte B) por la carpeta compartida
 #    de Vagrant; nunca viaja en la línea de comandos ni se imprime.
 function Leer-Secreto([string]$clave) {
   $archivo = 'C:\vagrant\secrets\secretos.yml'
@@ -120,9 +121,10 @@ $recurso = "\\$NasIp\$NasRecurso"
 $mapeo = Get-SmbGlobalMapping -RemotePath $recurso -ErrorAction SilentlyContinue
 if ($mapeo -and $mapeo.Status -eq 'OK') { Ok "NAS $recurso en $NasUnidad" }
 else {
-  $claveNas = Leer-Secreto 'smb_user_password'
-  if (-not $claveNas) {
-    Write-Host "[NEXO] pendiente: falta smb_user_password en secrets\secretos.yml (NAS sin montar)"
+  $claveNas = Leer-Secreto 'coatepec_smb_password'
+  if (-not $claveNas -or $claveNas -like 'CAMBIAR*') { $claveNas = Leer-Secreto 'smb_user_password' }   # nombre anterior de la clave
+  if (-not $claveNas -or $claveNas -like 'CAMBIAR*') {
+    Write-Host "[NEXO] pendiente: falta coatepec_smb_password en secrets\secretos.yml (NAS sin montar)"
   } elseif (-not (Test-NetConnection $NasIp -Port 445 -InformationLevel Quiet -WarningAction SilentlyContinue)) {
     Write-Host "[NEXO] pendiente: el NAS $NasIp no responde en el puerto 445 (se monta en la siguiente provisión)"
   } else {
